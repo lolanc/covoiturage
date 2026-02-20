@@ -1,4 +1,4 @@
-#Convention de codage#
+# Convention de codage
 
 ## Indentation
 
@@ -8,9 +8,9 @@
 
 ## Langue
 
-Le français sera utilisé pour la nomenclature des fonctions et des variables, pour la documentation ainsi que pour les commentaires
+Le français sera utilisé pour la nomenclature des fonctions, des variables, des branches, pour la documentation ainsi que les commentaires.
 
-## Style des noms de fonctions, classes, attributs ...
+## Style des noms de fonctions, fichiers, classes, et variables
 
 ### Sprint boot :
 
@@ -54,7 +54,20 @@ if ( x = y ) {
 
 - Les modifications doivent être poussées régulièrement sur le dépôt distant
 
-- Chaque développeur doit se créer un branche et faire ses modifications sur cette branche
+- Chaque développeur doit nommer ses branches conformément aux bonnes pratiques de git, soit :
+  - le nom de la branche doit entièrement être en minuscule, avec un tiret entre chaque mot
+  - le nom de la branche doit faire moins de 50 caractères
+  - Le nom de la branche doit être précédé de son type, séparé par un `/`
+    Les types que nous utiliserons probablements le plus sont :
+
+  ```
+    feature: Développement d'une nouvelle fonctionnalité
+    bugfix: Correction d’un bug
+    hotfix: Correction d’un bug critique
+    chore: Tâches de configuration ou de nettoyage
+  ```
+
+  _Exemple :_ `feature/creer-un-compte`
 
 - Chaque développeur doit faire un merge request après qu'il ait poussé son code
 
