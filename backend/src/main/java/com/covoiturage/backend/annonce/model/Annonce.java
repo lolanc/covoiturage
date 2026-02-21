@@ -2,8 +2,6 @@ package com.covoiturage.backend.annonce.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.cglib.core.Local;
-
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 import jakarta.persistence.Column;
