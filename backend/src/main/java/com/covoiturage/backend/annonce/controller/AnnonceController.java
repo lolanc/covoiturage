@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.service.AnnonceService;
@@ -31,5 +32,10 @@ public class AnnonceController {
         List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart, lieuArrivee, date);
         return ResponseEntity.ok(annonces);
     }
-
+    
+    @GetMapping("/conducteurs/{conducteurId}")
+    public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(@PathVariable Long conducteurId) {
+    List<Annonce> annonces = annonceService.getAnnoncesDuConducteur(conducteurId);
+    return ResponseEntity.ok(annonces);
+}
 }

@@ -43,6 +43,7 @@ __screenshots__/
 Thumbs.db
 
 # Java / jdk binaries
-openJdk-25
+openJdk-25/
 jdk
 *.dll
+
