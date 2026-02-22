@@ -19,6 +19,4 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
         int placesMin
     );
 
-    // Annonces d’un conducteur
-    List<Annonce> findByConducteurId(Long conducteurId);
 }

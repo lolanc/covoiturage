@@ -22,7 +22,7 @@ public class AnnonceService {
                 .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
                         lieuDepart, lieuArrivee, date, 0);
     }
-   
+    
 
     // méthode pour afficher les annonces du conducteur
     public List<Annonce> getAnnoncesDuConducteur(Long conducteurId) {

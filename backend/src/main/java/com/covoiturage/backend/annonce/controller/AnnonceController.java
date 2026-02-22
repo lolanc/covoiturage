@@ -32,10 +32,6 @@ public class AnnonceController {
         List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart, lieuArrivee, date);
         return ResponseEntity.ok(annonces);
     }
+
     
-    @GetMapping("/conducteurs/{conducteurId}")
-    public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(@PathVariable Long conducteurId) {
-    List<Annonce> annonces = annonceService.getAnnoncesDuConducteur(conducteurId);
-    return ResponseEntity.ok(annonces);
-}
 }

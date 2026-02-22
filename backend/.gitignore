@@ -34,3 +34,6 @@ build/
 
 ### Fichier base de données ###
 *.db
+
+.vscode/
+openJdk-25/
