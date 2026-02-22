@@ -1,0 +1,174 @@
+.page {
+  padding: 32px;
+  background: #f7f8fb;
+  min-height: 100vh;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    Arial,
+    sans-serif;
+  color: #0f172a;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: 44px;
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 44px;
+}
+
+.status {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #e9fbf1;
+  color: #117a37;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.price {
+  text-align: right;
+}
+
+.priceValue {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.priceLabel {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.routeBlock {
+  display: grid;
+  gap: 22px;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.icon.depart {
+  background: rgba(16, 185, 129, 0.12);
+  color: #0f766e;
+}
+
+.icon.arrivee {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+}
+.smallLabel {
+  font-size: 12px;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+}
+
+.place {
+  font-size: 20px;
+  font-weight: 750;
+  margin-top: 2px;
+}
+
+.divider {
+  height: 1px;
+  background: #eef2f7;
+  margin: 16px 0 12px;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta {
+  display: flex;
+  gap: 18px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.metaItem {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.metaIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+}
+
+.placesRestantes {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  background: #f1f5f9;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+@media (max-width: 920px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,4 +18,7 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
         LocalDateTime date,
         int placesMin
     );
+
+    // Annonces d’un conducteur
+    List<Annonce> findByConducteurId(Long conducteurId);
 }
