@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "utilisateur")
@@ -15,13 +16,20 @@ public class Utilisateur {
     private Long id;
 
     @Column(nullable = false)
+    @NotNull
     private String nom;
 
     @Column(nullable = false)
+    @NotNull
     private String prenom;
 
     @Column(unique = true, nullable = false)
+    @NotNull
     private String email;
+
+    public Utilisateur() {
+        // Constructeur par défaut requis par JPA
+    }
 
     public Long getId() {
         return id;
