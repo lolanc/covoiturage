@@ -13,6 +13,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "reservation")
@@ -33,12 +35,18 @@ public class Reservation {
     private String statut;
 
     @Column(nullable = false)
+    @Positive(message = "Vous devez réserver au moins une place.")
     private int nombrePlaces;
 
     @Column(nullable = false)
+    @NotNull(message = "La date et l'heure de la réservation sont requises.")
     private LocalDateTime dateHeureReservation;
 
     private LocalDateTime dateHeureDecision;
+
+    public Reservation() {
+        // Constructeur par défaut nécessaire pour JPA
+    }
 
     public Long getIdReservation() {
         return idReservation;
