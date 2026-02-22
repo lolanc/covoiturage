@@ -24,4 +24,8 @@ public class AnnonceService {
     }
     
 
+    // méthode pour afficher les annonces du conducteur
+    public List<Annonce> getAnnoncesDuConducteur(Long conducteurId) {
+        return annonceRepository.findByConducteurId(conducteurId);
+    }
 }
