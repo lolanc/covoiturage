@@ -36,6 +36,7 @@
 }
 
 .card {
+  position: relative;
   background: white;
   border-radius: 18px;
   padding: 18px 18px 14px;
@@ -165,6 +166,35 @@
   background: #f1f5f9;
   padding: 8px 12px;
   border-radius: 12px;
+}
+.reservation-bouton{
+    position: absolute;
+    display: block;
+    top: 40%;
+    right: 20px;
+    z-index: 10;
+}
+#reservation{
+  background-color:rgb(164, 201, 212);
+  border-radius: 15px;
+  border : none;
+  padding: 10px 25px;
+  text-align: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: large;
+  font-weight: 600;
+  box-shadow: 0 10px 15px rgba(15, 23, 42, 0.10);
+  
+}
+#reservation:hover{
+  background-color:rgb(196, 210, 214);
+  transition: 0ms;
+  cursor: pointer;
+}
+#reservation:active{
+  transform: translateY(2px) scale(0.98);
 }
 
 @media (max-width: 920px) {

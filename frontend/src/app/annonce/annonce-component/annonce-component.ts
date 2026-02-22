@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component , Output, Input , EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {MatButtonModule} from '@angular/material/button'
+
 
 type AnnonceUI = {
   lieuDepart: string;
@@ -42,6 +44,7 @@ export class AnnonceComponent {
     },
   ];
   openedDesc = new Set<number>();
+  @Output() onReserve = new EventEmitter<any>();
 
   toggleDesc(i: number) {
     if (this.openedDesc.has(i)) {
@@ -53,5 +56,8 @@ export class AnnonceComponent {
 
   isDescOpen(i: number) {
     return this.openedDesc.has(i);
+  }
+  reserverOnClick(annonce:any){
+    this.onReserve.emit(annonce);
   }
 }
