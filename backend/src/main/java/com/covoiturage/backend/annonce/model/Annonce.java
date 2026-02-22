@@ -2,8 +2,6 @@ package com.covoiturage.backend.annonce.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.cglib.core.Local;
-
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 import jakarta.persistence.Column;
@@ -14,6 +12,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "annonce")
@@ -27,28 +30,49 @@ public class Annonce {
     private Utilisateur conducteur;
 
     @Column(nullable = false)
+    @NotBlank
     private String lieuDepart;
 
     @Column(nullable = false)
+    @NotBlank
     private String lieuArrivee;
 
     @Column(nullable = false)
+    @NotNull
+    @Future
     private LocalDateTime dateHeureDepart;
 
     @Column(nullable = false)
+    @Min(1)
     private int nombrePlacesTotal;
 
     @Column(nullable = false)
     private int nombrePlacesRestantes;
 
     @Column(nullable = false)
+    @Positive
     private double prixParPlace;
 
     @Column(nullable = false)
+    @NotNull
     private LocalDateTime dateHeureCreation;
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    public Annonce() {
+        // Constructeur par défaut requis par JPA
+    }
+
+    public Annonce(String lieuDepart, String lieuArrivee, LocalDateTime dateHeureDepart, int nombrePlacesTotal,
+            double prixParPlace, String description) {
+        this.lieuDepart = lieuDepart;
+        this.lieuArrivee = lieuArrivee;
+        this.dateHeureDepart = dateHeureDepart;
+        this.nombrePlacesTotal = nombrePlacesTotal;
+        this.prixParPlace = prixParPlace;
+        this.description = description;
+    }
 
     public Long getId() {
         return id;
