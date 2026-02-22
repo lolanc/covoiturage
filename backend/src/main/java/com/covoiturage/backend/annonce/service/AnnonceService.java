@@ -22,5 +22,6 @@ public class AnnonceService {
                 .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
                         lieuDepart, lieuArrivee, date, 0);
     }
+    
 
 }

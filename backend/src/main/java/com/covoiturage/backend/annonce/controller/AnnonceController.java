@@ -31,5 +31,6 @@ public class AnnonceController {
         List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart, lieuArrivee, date);
         return ResponseEntity.ok(annonces);
     }
+
     
 }

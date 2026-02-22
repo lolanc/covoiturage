@@ -18,4 +18,5 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
         LocalDateTime date,
         int placesMin
     );
+
 }
