@@ -2,14 +2,12 @@ package com.covoiturage.backend.reservation.service;
 
 import java.util.Optional;
 
-import org.apache.catalina.connector.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
-import com.covoiturage.backend.annonce.service.AnnonceService;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;

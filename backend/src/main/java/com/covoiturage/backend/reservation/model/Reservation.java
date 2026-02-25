@@ -29,20 +29,23 @@ public class Reservation {
     @JoinColumn(name = "id_passager", nullable = false)
     private Utilisateur passager;
 
-    @Column(nullable = false)
+    @Column(name = "statut", nullable = false)
     private String statut = "EN ATTENTE";
 
-    @Column(nullable = false)
+    @Column(name = "nombre_places", nullable = false)
     private int nombrePlaces;
 
-    @Column(nullable = false)
+    @Column(name ="date_heure_reservation",columnDefinition = "TEXT", nullable = false)
     private LocalDateTime dateHeureReservation;
 
+    @Column(name ="date_heure_decision")
     private LocalDateTime dateHeureDecision;
 
     @PrePersist
     protected void onCreate() {
-        this.dateHeureReservation = LocalDateTime.now();
+        if (dateHeureReservation == null) {
+            dateHeureReservation = LocalDateTime.now();
+        }
     }
 
     public Long getIdReservation() {

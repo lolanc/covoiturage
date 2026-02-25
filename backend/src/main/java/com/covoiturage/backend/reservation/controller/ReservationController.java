@@ -10,12 +10,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.service.AnnonceService;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.model.ReservationRequest;
 import com.covoiturage.backend.reservation.service.ReservationService;
-import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 
 @RestController
@@ -24,11 +22,9 @@ import com.covoiturage.backend.utilisateur.model.Utilisateur;
 public class ReservationController {
 
     private final ReservationService reservationService;
-    private final AnnonceService annonceService;
 
-    public ReservationController( ReservationService reservationService, AnnonceService annonceService){
+    public ReservationController( ReservationService reservationService){
         this.reservationService = reservationService;
-        this.annonceService = annonceService;
     }
 
     @GetMapping( "/reservation/{idReservation}" )
