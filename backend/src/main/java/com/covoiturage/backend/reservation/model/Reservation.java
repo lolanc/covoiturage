@@ -1,7 +1,6 @@
 package com.covoiturage.backend.reservation.model;
 
 import java.time.LocalDateTime;
-
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
@@ -12,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -30,7 +30,7 @@ public class Reservation {
     private Utilisateur passager;
 
     @Column(nullable = false)
-    private String statut;
+    private String statut = "EN ATTENTE";
 
     @Column(nullable = false)
     private int nombrePlaces;
@@ -39,6 +39,11 @@ public class Reservation {
     private LocalDateTime dateHeureReservation;
 
     private LocalDateTime dateHeureDecision;
+
+    @PrePersist
+    protected void onCreate() {
+        this.dateHeureReservation = LocalDateTime.now();
+    }
 
     public Long getIdReservation() {
         return idReservation;
