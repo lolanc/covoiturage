@@ -70,4 +70,9 @@ export class ReservationService {
             params: { conducteurId: conducteurId.toString() }
         });
     }
+
+    // Annuler une réservation
+    annulerReservation(reservationId: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${reservationId}`);
+    }
 }

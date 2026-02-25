@@ -70,4 +70,20 @@ export class ReservationComponent implements OnInit {
       minute: '2-digit'
     });
   }
+
+  annulerReservation(reservationId: number) {
+    if (confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')) {
+      this.reservationService.annulerReservation(reservationId).subscribe({
+        next: () => {
+          // Recharger les réservations après annulation
+          this.chargerReservations();
+        },
+        error: (err) => {
+          console.error('Erreur lors de l\'annulation', err);
+          alert('Impossible d\'annuler la réservation');
+        }
+      });
+    }
+  }
+
 }

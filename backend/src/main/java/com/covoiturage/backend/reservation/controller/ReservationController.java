@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -30,7 +31,6 @@ import com.covoiturage.backend.reservation.service.ReservationService;
  * URL de base : /api/reservations
  */
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/reservations")
 public class ReservationController {
 
@@ -171,6 +171,22 @@ public class ReservationController {
             Map<String, String> error = new HashMap<>();
             error.put("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+    }
+
+    /**
+     * Annule une réservation (suppression).
+     * 
+     * @param id identifiant de la réservation à annuler
+     * @return réponse vide avec statut 204 No Content
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> annulerReservation(@PathVariable Long id) {
+        try {
+            reservationService.annulerReservation(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
         }
     }
 }

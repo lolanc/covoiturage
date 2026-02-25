@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
@@ -203,5 +204,29 @@ public class ReservationService {
 
         // 5. Sauvegarder et retourner la réservation
         return reservationRepository.save(reservation);
+    }
+
+    /**
+     * Annule (supprime) une réservation.
+     *
+     * @param reservationId identifiant de la réservation à annuler
+     * @throws RuntimeException si la réservation n'existe pas
+     */
+    @Transactional
+    public void annulerReservation(Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new RuntimeException("Réservation non trouvée"));
+        
+        // Si la réservation était acceptée, il faut remettre les places disponibles
+        if ("ACCEPTEE".equals(reservation.getStatut())) {
+            Annonce annonce = reservation.getAnnonce();
+            annonce.setNombrePlacesRestantes(
+                annonce.getNombrePlacesRestantes() + reservation.getNombrePlaces()
+            );
+            annonceRepository.save(annonce);
+        }
+        
+        // Supprimer la réservation
+        reservationRepository.delete(reservation);
     }
 }
