@@ -1,13 +1,14 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReservationService, Reservation } from '../reservation.service';
+import { FormsModule } from '@angular/forms';
+import { ReservationService, Reservation } from '../reservation-module';
 
 @Component({
   selector: 'app-reservation-component',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './reservation-component.html',
-  styleUrl: './reservation-component.css'
+  styleUrl: './reservation-component.css',
 })
 export class ReservationComponent implements OnInit {
   ongletActif = signal<'EN_ATTENTE' | 'ACCEPTEES'>('EN_ATTENTE');
@@ -18,7 +19,10 @@ export class ReservationComponent implements OnInit {
   // ID du passager (à remplacer par l'authentification réelle)
   passagerId = 2; // Ramatoulaye pour les tests
 
-  constructor(private reservationService: ReservationService) { }
+  openedDetails = new Set<number>();
+
+
+  constructor(private readonly reservationService: ReservationService) { }
 
   ngOnInit() {
     this.chargerReservations();
@@ -84,6 +88,18 @@ export class ReservationComponent implements OnInit {
         }
       });
     }
+  }
+
+  toggleDetails(reservationId: number) {
+    if (this.openedDetails.has(reservationId)) {
+      this.openedDetails.delete(reservationId);
+    } else {
+      this.openedDetails.add(reservationId);
+    }
+  }
+
+  isDetailsOpen(reservationId: number) {
+    return this.openedDetails.has(reservationId);
   }
 
 }

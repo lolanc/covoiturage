@@ -4,6 +4,20 @@
         <p class="subtitle">Gérez vos réservations de covoiturage</p>
     </div>
 
+    <!-- Sélecteur temporaire -->
+    <div class="selectorWrapper">
+        <label class="selectorLabel" for="passagerSelect">
+            Voir comme :
+        </label>
+        <select id="passagerSelect" [(ngModel)]="passagerId" (change)="chargerReservations()" class="selectorSelect">
+            <option [value]="1">Olivier</option>
+            <option [value]="2">Ramatoulaye</option>
+            <option [value]="3">Annie</option>
+            <option [value]="4">Marie</option>
+            <option [value]="5">Pierre</option>
+        </select>
+    </div>
+
     <!-- Tabs -->
     <div class="tabsContainer">
         <button class="tab" [class.active]="ongletActif() === 'EN_ATTENTE'" (click)="changerOnglet('EN_ATTENTE')">
@@ -86,15 +100,23 @@
                 </div>
             </div>
 
-            <!-- Description (si existe) -->
-            <div class="description" *ngIf="reservation.annonce.description">
-                {{ reservation.annonce.description }}
-            </div>
-
             <!-- Actions -->
             <div class="actions">
-                <button class="btnPrimary">Voir les détails</button>
+                <button class="btnPrimary" (click)="toggleDetails(reservation.idReservation)">
+                    {{ isDetailsOpen(reservation.idReservation) ? 'Masquer les détails' : 'Voir les détails' }}
+                </button>
                 <button class="btnSecondary" (click)="annulerReservation(reservation.idReservation)">Annuler</button>
+            </div>
+
+            <!-- Détails -->
+            <div class="detailsSection" *ngIf="isDetailsOpen(reservation.idReservation)">
+                <div class="detailsContent">
+                    <p><strong>Réservé le :</strong> {{ formatDate(reservation.dateHeureReservation) }} à {{
+                        formatHeure(reservation.dateHeureReservation) }}</p>
+                    <p><strong>Email conducteur :</strong> {{ reservation.annonce.conducteur.email }}</p>
+                    <p *ngIf="reservation.annonce.description"><strong>Description :</strong> {{
+                        reservation.annonce.description }}</p>
+                </div>
             </div>
 
         </article>
@@ -169,16 +191,25 @@
                 </div>
             </div>
 
-            <!-- Description (si existe) -->
-            <div class="description" *ngIf="reservation.annonce.description">
-                {{ reservation.annonce.description }}
-            </div>
-
             <!-- Actions -->
             <div class="actions">
-                <button class="btnPrimary">Voir les détails</button>
+                <button class="btnPrimary" (click)="toggleDetails(reservation.idReservation)">
+                    {{ isDetailsOpen(reservation.idReservation) ? 'Masquer les détails' : 'Voir les détails' }}
+                </button>
                 <button class="btnSecondary" (click)="annulerReservation(reservation.idReservation)">Annuler</button>
             </div>
+
+            <!-- Détails -->
+            <div class="detailsSection" *ngIf="isDetailsOpen(reservation.idReservation)">
+                <div class="detailsContent">
+                    <p><strong>Réservé le :</strong> {{ formatDate(reservation.dateHeureReservation) }} à {{
+                        formatHeure(reservation.dateHeureReservation) }}</p>
+                    <p><strong>Email conducteur :</strong> {{ reservation.annonce.conducteur.email }}</p>
+                    <p *ngIf="reservation.annonce.description"><strong>Description :</strong> {{
+                        reservation.annonce.description }}</p>
+                </div>
+            </div>
+
         </article>
 
         <div *ngIf="reservationsAcceptees().length === 0" class="emptyState">

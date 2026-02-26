@@ -24,6 +24,23 @@
     font-size: 16px;
 }
 
+/* Sélecteur temporaire */
+.selectorWrapper {
+    margin-top: 16px;
+}
+
+.selectorLabel {
+    font-size: 14px;
+    color: #64748b;
+    margin-right: 8px;
+}
+
+.selectorSelect {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
 /* Tabs */
 .tabsContainer {
     display: flex;
@@ -327,4 +344,27 @@
         flex-direction: column;
         align-items: stretch;
     }
+}
+
+/* Détails section */
+.detailsSection {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.detailsContent {
+    font-size: 14px;
+    color: #475569;
+}
+
+.detailsContent p {
+    margin: 8px 0;
+}
+
+.detailsContent strong {
+    color: #0f172a;
+    font-weight: 600;
 }
