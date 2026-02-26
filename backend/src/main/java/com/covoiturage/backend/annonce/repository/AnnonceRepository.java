@@ -10,6 +10,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
-    List<Annonce> findByIdConducteurAndDateHeureDepartBetween(Long idConducteur, LocalDateTime dateHeureDepartDebut,
+    List<Annonce> findByConducteur_IdAndDateHeureDepartBetween(Long idConducteur, LocalDateTime dateHeureDepartDebut,
             LocalDateTime dateHeureDepartFin);
 }
