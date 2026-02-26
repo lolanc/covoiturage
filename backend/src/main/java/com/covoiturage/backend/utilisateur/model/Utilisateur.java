@@ -31,6 +31,12 @@ public class Utilisateur {
         // Constructeur par défaut requis par JPA
     }
 
+    public Utilisateur(String prenom, String nom, String email) {
+        this.prenom = prenom;
+        this.nom = nom;
+        this.email = email;
+    }
+
     public Long getId() {
         return id;
     }

@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -38,6 +39,7 @@ public class Annonce {
     private String lieuArrivee;
 
     @Column(nullable = false)
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     @NotNull
     @Future
     private LocalDateTime dateHeureDepart;
@@ -54,6 +56,7 @@ public class Annonce {
     private double prixParPlace;
 
     @Column(nullable = false)
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     @NotNull
     private LocalDateTime dateHeureCreation;
 
