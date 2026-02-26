@@ -2,37 +2,54 @@ package com.covoiturage.backend.annonce.service;
 
 import java.time.LocalDateTime;
 
+import org.springframework.stereotype.Service;
+
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
-import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
+import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
+@Service
 public class AnnonceService {
 
     private AnnonceRepository annonceRepository;
-    private UtilisateurRepository utilisateurRepository;
+    private UtilisateurService utilisateurService;
+    private static final String MESSAGE_SUCCES = "Votre annonce a été créée avec succès !";
+    private static final String MESSAGE_ECHEC = "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure de départ est prévu dans la même plage horaire !";
+    private static final String MESSAGE_ECHEC_LIEU = "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !";
 
-    public AnnonceService(AnnonceRepository annonceRepository, UtilisateurRepository utilisateurRepository) {
+    public AnnonceService(AnnonceRepository annonceRepository,
+            UtilisateurService utilisateurService) {
         this.annonceRepository = annonceRepository;
-        this.utilisateurRepository = utilisateurRepository;
+        this.utilisateurService = utilisateurService;
     }
 
     public String creerAnnonce(Annonce annonce, String prenom, String nom) {
-        String messageSucces = "Votre annonce a été créée avec succès !";
-        String messageEchec = "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure de départ est prévu dans la même plage horaire !";
-        String messageEchecLieu = "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !";
-        Long idConducteur = this.utilisateurRepository.findByPrenomAndNom(prenom, nom).getId();
+        Utilisateur conducteur = this.utilisateurService.rechercherOuCreerUtilisateur(prenom, nom);
+
+        if (!validerLieuxTrajet(annonce.getLieuDepart(), annonce.getLieuArrivee())) {
+            return MESSAGE_ECHEC_LIEU;
+        } else if (verifierChevauchementTrajets(annonce, conducteur)) {
+            annonce.setConducteur(conducteur);
+            annonce.setDateHeureCreation(LocalDateTime.now());
+            annonce.setNombrePlacesRestantes(annonce.getNombrePlacesTotal());
+            this.annonceRepository.save(annonce);
+            return MESSAGE_SUCCES;
+        }
+        return MESSAGE_ECHEC;
+    }
+
+    private boolean validerLieuxTrajet(String lieuDepart, String lieuArrivee) {
+        return !lieuDepart.equals(lieuArrivee);
+    }
+
+    private boolean verifierChevauchementTrajets(Annonce annonce, Utilisateur conducteur) {
         LocalDateTime dateHeureDepartDebut = annonce.getDateHeureDepart().minusHours(2);
         LocalDateTime dateHeureDepartFin = annonce.getDateHeureDepart().plusHours(2);
-
-        if (annonce.getLieuDepart().equals(annonce.getLieuArrivee())) {
-            return messageEchecLieu;
-        } else if (this.annonceRepository
-                .findByIdConducteurAndDateHeureDepartBetween(idConducteur, dateHeureDepartDebut, dateHeureDepartFin)
-                .isEmpty()) {
-            this.annonceRepository.save(annonce);
-            return messageSucces;
-        }
-        return messageEchec;
+        return this.annonceRepository
+                .findByConducteur_IdAndDateHeureDepartBetween(conducteur.getId(), dateHeureDepartDebut,
+                        dateHeureDepartFin)
+                .isEmpty();
     }
 
 }
