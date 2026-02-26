@@ -182,12 +182,12 @@
 .reservationsToggle {
   width: 100%;
   padding: 12px 16px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: #000000;
+  border: 1px solid #000000;
   border-radius: 12px;
   font-size: 15px;
   font-weight: 600;
-  color: #0f172a;
+  color: #ffffff;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -197,7 +197,7 @@
 }
 
 .reservationsToggle:hover {
-  background: #e2e8f0;
+  background: #2a333f;
 }
 
 .reservationsBadge {
