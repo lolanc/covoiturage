@@ -3,6 +3,16 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReservationService, Reservation } from '../reservation-module';
 
+/**
+ * Composant responsable de l'affichage et de la gestion
+ * des réservations d’un passager.
+ *
+ * Il permet :
+ * - d'afficher les réservations en attente et acceptées
+ * - de changer d’onglet
+ * - d’annuler une réservation
+ * - d’afficher/masquer les détails d’une réservation
+ */
 @Component({
   selector: 'app-reservation-component',
   standalone: true,
@@ -11,23 +21,42 @@ import { ReservationService, Reservation } from '../reservation-module';
   styleUrl: './reservation-component.css',
 })
 export class ReservationComponent implements OnInit {
+
+  /** Onglet actuellement actif */
   ongletActif = signal<'EN_ATTENTE' | 'ACCEPTEES'>('EN_ATTENTE');
+
+  /** Liste des réservations en attente */
   reservationsEnAttente = signal<Reservation[]>([]);
+
+  /** Liste des réservations acceptées */
   reservationsAcceptees = signal<Reservation[]>([]);
+
+  /** Indique si les données sont en cours de chargement */
   loading = signal(false);
 
-  // ID du passager (à remplacer par l'authentification réelle)
-  passagerId = 2; // Ramatoulaye pour les tests
+  /**
+   * Identifiant du passager courant.
+   * À remplacer par une authentification réelle.
+   */
+  passagerId = 2;
 
+  /** Ensemble des IDs dont les détails sont actuellement ouverts */
   openedDetails = new Set<number>();
-
 
   constructor(private readonly reservationService: ReservationService) { }
 
+  /**
+   * Méthode appelée à l'initialisation du composant.
+   * Charge les réservations du passager.
+   */
   ngOnInit() {
     this.chargerReservations();
   }
 
+  /**
+   * Charge les réservations en attente et acceptées
+   * depuis le service backend.
+   */
   chargerReservations() {
     this.loading.set(true);
 
@@ -54,10 +83,16 @@ export class ReservationComponent implements OnInit {
       });
   }
 
+  /**
+   * Change l’onglet actif (EN_ATTENTE ou ACCEPTEES).
+   */
   changerOnglet(onglet: 'EN_ATTENTE' | 'ACCEPTEES') {
     this.ongletActif.set(onglet);
   }
 
+  /**
+   * Formate une date au format local français canadien.
+   */
   formatDate(dateStr: string): string {
     const date = new Date(dateStr);
     return date.toLocaleDateString('fr-CA', {
@@ -67,6 +102,9 @@ export class ReservationComponent implements OnInit {
     });
   }
 
+  /**
+   * Formate l'heure au format local français canadien.
+   */
   formatHeure(dateStr: string): string {
     const date = new Date(dateStr);
     return date.toLocaleTimeString('fr-CA', {
@@ -75,11 +113,14 @@ export class ReservationComponent implements OnInit {
     });
   }
 
+  /**
+   * Annule une réservation après confirmation utilisateur.
+   * Recharge la liste après succès.
+   */
   annulerReservation(reservationId: number) {
     if (confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')) {
       this.reservationService.annulerReservation(reservationId).subscribe({
         next: () => {
-          // Recharger les réservations après annulation
           this.chargerReservations();
         },
         error: (err) => {
@@ -90,6 +131,9 @@ export class ReservationComponent implements OnInit {
     }
   }
 
+  /**
+   * Ouvre ou ferme l’affichage des détails d’une réservation.
+   */
   toggleDetails(reservationId: number) {
     if (this.openedDetails.has(reservationId)) {
       this.openedDetails.delete(reservationId);
@@ -98,8 +142,10 @@ export class ReservationComponent implements OnInit {
     }
   }
 
+  /**
+   * Indique si les détails d’une réservation sont affichés.
+   */
   isDetailsOpen(reservationId: number) {
     return this.openedDetails.has(reservationId);
   }
-
 }
