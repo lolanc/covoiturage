@@ -28,7 +28,7 @@ export class AnnonceComponent implements OnInit {
       lieuDepart: 'Montréal',
       lieuArrivee: 'Québec',
       dateHeureDepart: new Date('2026-03-01T08:00:00'),
-      nombrePlacesRestantes: 3,
+      nombrePlacesRestantes: 2,
       nombrePlacesTotal: 4,
       prixParPlace: 25,
       statut: 'Disponible',
@@ -106,6 +106,13 @@ export class AnnonceComponent implements OnInit {
         this.chargerReservations(annonceIndex);
       }
     }
+  }
+
+  getStatutAnnonce(annonce: AnnonceUI): string {
+    if (annonce.nombrePlacesRestantes === 0) {
+      return 'Complet';
+    }
+    return 'Disponible';
   }
 
   isReservationsOpen(i: number) {

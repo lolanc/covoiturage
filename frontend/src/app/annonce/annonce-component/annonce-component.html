@@ -7,7 +7,7 @@
   <div class="grid">
     <article class="card" *ngFor="let a of annonces; let i = index">
       <div class="cardTop">
-        <span class="status">{{ a.statut }}</span>
+        <span class="status">{{ getStatutAnnonce(a) }}</span>
 
         <div class="price">
           <div class="priceValue">{{ a.prixParPlace }} $</div>
