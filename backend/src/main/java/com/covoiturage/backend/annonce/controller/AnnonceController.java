@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.service.AnnonceService;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/annonces")
 public class AnnonceController {
