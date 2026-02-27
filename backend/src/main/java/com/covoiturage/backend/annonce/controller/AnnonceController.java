@@ -22,14 +22,10 @@ public class AnnonceController {
     }
 
     @PostMapping("/annoncer")
-    public ResponseEntity<String> posterUneAnnonce(@Valid @RequestBody Annonce annonce, @RequestParam String prenom,
+    public ResponseEntity<Void> posterUneAnnonce(@Valid @RequestBody Annonce annonce, @RequestParam String prenom,
             @RequestParam String nom) {
-        String message = this.annonceService.creerAnnonce(annonce, prenom, nom);
-        if (message.contains("Erreur")) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
-        } else {
-            return ResponseEntity.status(HttpStatus.OK).body(message);
-        }
+        this.annonceService.creerAnnonce(annonce, prenom, nom);
+        return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
 }
