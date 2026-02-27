@@ -28,7 +28,7 @@ export class AnnonceComponent implements OnInit {
   loading = false;
   errorMessage: string | null = null;
 
-  conducteurId = 1; // 🔥 À rendre dynamique plus tard
+  conducteurId = 1; //
 
   constructor(private annonceService: AnnonceService) {}
 
