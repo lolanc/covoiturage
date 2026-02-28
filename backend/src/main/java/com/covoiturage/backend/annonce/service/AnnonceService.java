@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
+import com.covoiturage.backend.exception.ChevauchementTrajetsException;
+import com.covoiturage.backend.exception.LieuxIdentiquesException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
@@ -14,9 +16,6 @@ public class AnnonceService {
 
     private AnnonceRepository annonceRepository;
     private UtilisateurService utilisateurService;
-    private static final String MESSAGE_SUCCES = "Votre annonce a été créée avec succès !";
-    private static final String MESSAGE_ECHEC = "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure de départ est prévu dans la même plage horaire !";
-    private static final String MESSAGE_ECHEC_LIEU = "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !";
 
     public AnnonceService(AnnonceRepository annonceRepository,
             UtilisateurService utilisateurService) {
@@ -24,19 +23,20 @@ public class AnnonceService {
         this.utilisateurService = utilisateurService;
     }
 
-    public String creerAnnonce(Annonce annonce, String prenom, String nom) {
+    public void creerAnnonce(Annonce annonce, String prenom, String nom) {
+        if (!validerLieuxTrajet(annonce.getLieuDepart(), annonce.getLieuArrivee())) {
+            throw new LieuxIdentiquesException();
+        }
         Utilisateur conducteur = this.utilisateurService.rechercherOuCreerUtilisateur(prenom, nom);
 
-        if (!validerLieuxTrajet(annonce.getLieuDepart(), annonce.getLieuArrivee())) {
-            return MESSAGE_ECHEC_LIEU;
-        } else if (verifierChevauchementTrajets(annonce, conducteur)) {
-            annonce.setConducteur(conducteur);
-            annonce.setDateHeureCreation(LocalDateTime.now());
-            annonce.setNombrePlacesRestantes(annonce.getNombrePlacesTotal());
-            this.annonceRepository.save(annonce);
-            return MESSAGE_SUCCES;
+        if (!verifierChevauchementTrajets(annonce, conducteur)) {
+            throw new ChevauchementTrajetsException();
         }
-        return MESSAGE_ECHEC;
+
+        annonce.setConducteur(conducteur);
+        annonce.setDateHeureCreation(LocalDateTime.now());
+        annonce.setNombrePlacesRestantes(annonce.getNombrePlacesTotal());
+        this.annonceRepository.save(annonce);
     }
 
     private boolean validerLieuxTrajet(String lieuDepart, String lieuArrivee) {
@@ -44,11 +44,10 @@ public class AnnonceService {
     }
 
     private boolean verifierChevauchementTrajets(Annonce annonce, Utilisateur conducteur) {
-        LocalDateTime dateHeureDepartDebut = annonce.getDateHeureDepart().minusHours(2);
-        LocalDateTime dateHeureDepartFin = annonce.getDateHeureDepart().plusHours(2);
         return this.annonceRepository
-                .findByConducteur_IdAndDateHeureDepartBetween(conducteur.getId(), dateHeureDepartDebut,
-                        dateHeureDepartFin)
+                .findByConducteur_IdAndDateHeureDepartBetween(conducteur.getId(),
+                        annonce.getDateHeureDepart().minusHours(2),
+                        annonce.getDateHeureDepart().plusHours(2))
                 .isEmpty();
     }
 
