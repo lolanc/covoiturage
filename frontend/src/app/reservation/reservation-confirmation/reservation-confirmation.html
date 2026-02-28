@@ -1,0 +1,63 @@
+<div class="booking-container">
+  <h2>Confirmez votre réservation</h2>
+  <p class="subtitle">Veuillez vérifier les détails de votre trajet avant de confirmer</p>
+
+  <div class="card trip-card">
+    <div class="header-row">
+      <div class="user-info">
+        <div class="avatar">MD</div>
+        <div>
+          <h3>Marie Dubois</h3>
+          <span class="rating">★ 4.8 • 127 avis</span>
+        </div>
+      </div>
+      <div class="price-header">
+        <span class="total-amount">{{ nombreDePassager * prixParPlace }}$ CAD</span>
+        <div class="passenger-selector">
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="route-details">
+      <div class="timeline">
+        <div class="stop">
+          <span class="time">14:30</span>
+          <span class="dot blue"></span>
+          <span class="location">Paris, Gare de Lyon</span>
+        </div>
+        <div class="line"></div>
+        <div class="stop">
+          <span class="time">18:45</span>
+          <span class="dot green"></span>
+          <span class="location">Lyon, Part-Dieu</span>
+        </div>
+      </div>
+      <div class="date-info">
+        Samedi 15 mars 2026<br>
+        <small>4h 15min</small>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="car-info">
+      <i class="car-icon">🚗</i> Renault Megane • Grise • AB 123 CD
+    </div>
+  </div>
+
+  <div class="card info-card">
+    <h3> Informations passager</h3>
+    <div class="info-grid">
+      <span>Nom</span> <strong>Jean Martin</strong>
+      <span>Email</span> <strong>jean.martin@email.fr</strong>
+      <span>Téléphone</span> <strong>1235673902</strong>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button class="btn-secondary">Modifier la réservation</button>
+    <button class="btn-primary" (click)="confirmer()">Confirmer et réserver</button>
+  </div>
+</div>
