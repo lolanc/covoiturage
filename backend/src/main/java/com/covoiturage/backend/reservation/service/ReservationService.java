@@ -29,7 +29,7 @@ public class ReservationService {
         this.utilisateurRepository = utilisateurRepository;
     }
     
-    public Optional<Reservation> obtenirReservationParId( Long idReservation ) {
+    public Optional<Reservation> obtenirReservationParId(Long idReservation ) {
         return reservationRepository.findById( idReservation );
     }
       /**
@@ -53,7 +53,7 @@ public class ReservationService {
             //Validation du nombre de places restantes
             if (annonce.getNombrePlacesRestantes() < nombrePlaces) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                     "Nombre de places insuffisantes pour ce trajet"
+                     "Nombre de places insuffisantes pour ce trajet."
                 );
             }
             annonce.setNombrePlacesRestantes(annonce.getNombrePlacesRestantes() - nombrePlaces);

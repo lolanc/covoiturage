@@ -39,6 +39,10 @@ public class Utilisateur {
         return email;
     }
 
+    public void setId(Long id){
+        this.id = id;
+    }
+    
     public void setNom(String nom) {
         this.nom = nom;
     }
