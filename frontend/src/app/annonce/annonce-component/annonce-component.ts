@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AnnonceService, Reservation } from '../annonce-module';
+import { AnnonceService, Reservation, Annonce } from '../annonce-module';
 
 type AnnonceUI = {
   id: number;
@@ -22,29 +22,9 @@ type AnnonceUI = {
   styleUrls: ['./annonce-component.css'],
 })
 export class AnnonceComponent implements OnInit {
-  annonces: AnnonceUI[] = [
-    {
-      id: 1,
-      lieuDepart: 'Montréal',
-      lieuArrivee: 'Québec',
-      dateHeureDepart: new Date('2026-03-01T08:00:00'),
-      nombrePlacesRestantes: 2,
-      nombrePlacesTotal: 4,
-      prixParPlace: 25,
-      statut: 'Disponible',
-    },
-    {
-      id: 2,
-      lieuDepart: 'Laval',
-      lieuArrivee: 'Trois-Rivières',
-      dateHeureDepart: new Date('2026-03-02T10:00:00'),
-      nombrePlacesRestantes: 2,
-      nombrePlacesTotal: 3,
-      prixParPlace: 25,
-      statut: 'Disponible',
-      description: 'Depart devant le metro. Bagages legers seulement.',
-    },
-  ];
+  annonces: AnnonceUI[] = [];
+  loading = false;
+  errorMessage: string | null = null;
 
   openedDesc = new Set<number>();
   openedReservations = new Set<number>();
@@ -53,16 +33,44 @@ export class AnnonceComponent implements OnInit {
   detailsCharges = new Set<number>();
   loadingReservations = new Set<number>();
 
-
-  //---------------------------------------------------------
   conducteurId = 1; // Olivier - à rendre dynamique plus tard
-  //---------------------------------------------------------
 
-  constructor(private readonly annonceService: AnnonceService) { }
+  constructor(private annonceService: AnnonceService) { }
 
-  ngOnInit() {
-    this.annonces.forEach((annonce, index) => {
-      this.chargerCountReservations(index);
+  ngOnInit(): void {
+    this.chargerAnnonces();
+  }
+
+  chargerAnnonces(): void {
+    this.loading = true;
+    this.errorMessage = null;
+
+    this.annonceService.getAnnoncesDuConducteur(this.conducteurId).subscribe({
+      next: (data: Annonce[]) => {
+        this.annonces = data.map((a) => ({
+          id: a.id,
+          lieuDepart: a.lieuDepart,
+          lieuArrivee: a.lieuArrivee,
+          dateHeureDepart: new Date(a.dateHeureDepart),
+          nombrePlacesRestantes: a.nombrePlacesRestantes,
+          nombrePlacesTotal: a.nombrePlacesTotal,
+          prixParPlace: a.prixParPlace,
+          description: a.description,
+          statut: a.nombrePlacesRestantes === 0 ? 'Complet' : 'Disponible',
+        }));
+
+        // Charger le count des réservations pour chaque annonce
+        this.annonces.forEach((annonce, index) => {
+          this.chargerCountReservations(index);
+        });
+
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erreur chargement annonces', err);
+        this.errorMessage = 'Impossible de charger les annonces.';
+        this.loading = false;
+      },
     });
   }
 
@@ -106,13 +114,6 @@ export class AnnonceComponent implements OnInit {
         this.chargerReservations(annonceIndex);
       }
     }
-  }
-
-  getStatutAnnonce(annonce: AnnonceUI): string {
-    if (annonce.nombrePlacesRestantes === 0) {
-      return 'Complet';
-    }
-    return 'Disponible';
   }
 
   isReservationsOpen(i: number) {
@@ -159,6 +160,13 @@ export class AnnonceComponent implements OnInit {
 
   isLoadingReservations(annonceId: number) {
     return this.loadingReservations.has(annonceId);
+  }
+
+  getStatutAnnonce(annonce: AnnonceUI): string {
+    if (annonce.nombrePlacesRestantes === 0) {
+      return 'Complet';
+    }
+    return 'Disponible';
   }
 
   accepterReservation(reservationId: number, annonceId: number) {
