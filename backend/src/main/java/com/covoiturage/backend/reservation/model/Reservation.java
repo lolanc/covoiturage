@@ -1,7 +1,6 @@
 package com.covoiturage.backend.reservation.model;
 
 import java.time.LocalDateTime;
-
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
@@ -12,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

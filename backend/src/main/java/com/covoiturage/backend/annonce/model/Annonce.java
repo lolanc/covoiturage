@@ -124,6 +124,10 @@ public class Annonce {
         return nombrePlacesRestantes;
     }
 
+    public void setId(Long newId){
+        this.id = newId;
+    }
+
     public void setNombrePlacesRestantes(int nombrePlacesRestantes) {
         this.nombrePlacesRestantes = nombrePlacesRestantes;
     }
