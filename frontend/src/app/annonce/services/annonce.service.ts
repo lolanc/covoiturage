@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environnement } from '../../environnements/environnements';
-import { PublicationAnnonce } from './models/annonce.model';
+import { environnement } from '../../../environnements/environnements';
+import { PublicationAnnonce } from '../models/annonce.model';
 
 export interface Utilisateur {
   id: number;

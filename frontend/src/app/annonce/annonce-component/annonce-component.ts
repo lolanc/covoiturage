@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AnnonceService, Annonce } from '../annonce.service';
+import { AnnonceService } from '../services/annonce.service';
+import { Annonce } from '../annonce-module';
 
 type AnnonceUI = {
   id: number;

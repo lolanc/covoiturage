@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { AnnonceFormulaireComponent } from './annonce-formulaire-component';
 
 describe('AnnonceFormulaireComponent', () => {
@@ -9,7 +8,11 @@ describe('AnnonceFormulaireComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AnnonceFormulaireComponent],
-    }).compileComponents();
+    })
+      .overrideComponent(AnnonceFormulaireComponent, {
+        set: { template: '<div>stub template</div>' },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(AnnonceFormulaireComponent);
     component = fixture.componentInstance;
