@@ -1,8 +1,6 @@
 package com.covoiturage.backend.annonce.model;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 import jakarta.persistence.AttributeConverter;
@@ -28,16 +26,6 @@ public class ConvertisseurDateHeureLocaleEnTexte implements AttributeConverter<L
         }
 
         String valeurNormalisee = valeurBaseDeDonnees.trim();
-
-        if (valeurNormalisee.matches("\\d+")) {
-            long millisecondesEpoch = Long.parseLong(valeurNormalisee);
-            return Instant.ofEpochMilli(millisecondesEpoch).atZone(ZoneId.systemDefault()).toLocalDateTime();
-        }
-
-        try {
-            return LocalDateTime.parse(valeurNormalisee, FORMAT_SQL);
-        } catch (Exception _) {
-            return LocalDateTime.parse(valeurNormalisee, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        }
+        return LocalDateTime.parse(valeurNormalisee, FORMAT_SQL);
     }
 }
