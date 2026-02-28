@@ -1,1 +1,40 @@
-<p>annonce works!</p>
+<div class="recherche-trajet">
+  <h2>Rechercher un trajet</h2>
+  <form (ngSubmit)="rechercher()">
+    <label>
+      Départ:
+      <select [(ngModel)]="depart" name="depart" required>
+        <option value="" disabled selected>Choisissez une ville</option>
+        <option *ngFor="let ville of villes" [value]="ville">{{ ville }}</option>
+      </select>
+    </label>
+
+    <label>
+      Arrivée:
+      <select [(ngModel)]="arrivee" name="arrivee" required>
+        <option value="" disabled selected>Choisissez une ville</option>
+        <option *ngFor="let ville of villes" [value]="ville">{{ ville }}</option>
+      </select>
+    </label>
+
+    <label>
+      Date:
+      <input type="date" [(ngModel)]="date" name="date" required>
+    </label>
+
+    <button type="submit">Rechercher</button>
+  </form>
+
+  <div *ngIf="trajets.length > 0" class="resultats">
+    <h3>Résultats :</h3>
+    <ul>
+      <li *ngFor="let t of trajets">
+        {{ t.lieuDepart }} → {{ t.lieuArrivee }} le {{ t.dateHeureDepart | date:'dd/MM/yyyy HH:mm' }}
+      </li>
+    </ul>
+  </div>
+
+  <div *ngIf="trajets.length === 0 && depart && arrivee && date">
+    Aucun trajet trouvé.
+  </div>
+</div>

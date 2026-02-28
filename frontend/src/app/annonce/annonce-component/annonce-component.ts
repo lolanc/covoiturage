@@ -1,11 +1,33 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AnnonceService } from '../annonce.service';
 
 @Component({
   selector: 'app-annonce',
-  imports: [],
-  templateUrl: './annonce.html',
-  styleUrl: './annonce.css',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './annonce-component.html',
+  styleUrls: ['./annonce-component.css']
 })
-export class Annonce {
+export class AnnonceComponent {
 
+  villes = ['Montréal', 'Québec', 'Laval', 'Longueuil', 'Sherbrooke'];
+
+  depart = '';
+  arrivee = '';
+  date = '';
+
+  trajets: any[] = [];
+
+  constructor(private annonceService: AnnonceService) {}
+
+  rechercher(): void {
+    this.annonceService
+      .rechercher(this.depart, this.arrivee, this.date)
+      .subscribe({
+        next: (data) => this.trajets = data,
+        error: (err) => console.error('Erreur de recherche', err)
+      });
+  }
 }
