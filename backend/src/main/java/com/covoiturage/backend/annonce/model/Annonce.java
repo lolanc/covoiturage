@@ -57,7 +57,6 @@ public class Annonce {
 
     @Column(nullable = false)
     @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
-    @NotNull
     private LocalDateTime dateHeureCreation;
 
     @Column(columnDefinition = "TEXT")
