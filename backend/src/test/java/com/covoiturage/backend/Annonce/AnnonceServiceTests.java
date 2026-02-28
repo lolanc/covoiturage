@@ -38,12 +38,10 @@ class AnnonceServiceTests {
         private AnnonceService annonceService;
 
         private Utilisateur olivierDesjardins;
-        private Utilisateur independanceNdiaye;
 
         @BeforeEach
         void setUp() {
                 olivierDesjardins = new Utilisateur("Olivier", "Desjardins", "olivier.desjardins@gmail.com");
-                independanceNdiaye = new Utilisateur("Independance", "Ndiaye", "independance.ndiaye@gmail.com");
         }
 
         @Test
