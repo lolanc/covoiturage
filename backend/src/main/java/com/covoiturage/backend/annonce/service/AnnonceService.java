@@ -1,11 +1,11 @@
 package com.covoiturage.backend.annonce.service;
 
 import java.time.LocalDateTime;
-
+import java.util.List;
 import org.springframework.stereotype.Service;
-
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
+
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
@@ -13,9 +13,8 @@ import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
 @Service
 public class AnnonceService {
-
-    private AnnonceRepository annonceRepository;
     private UtilisateurService utilisateurService;
+    private final AnnonceRepository annonceRepository;
 
     public AnnonceService(AnnonceRepository annonceRepository,
             UtilisateurService utilisateurService) {
@@ -51,4 +50,14 @@ public class AnnonceService {
                 .isEmpty();
     }
 
+    public List<Annonce> rechercherAnnonces(String lieuDepart, String lieuArrivee, LocalDateTime date) {
+        return annonceRepository
+                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
+                        lieuDepart, lieuArrivee, date, 0);
+    }
+
+    // méthode pour afficher les annonces du conducteur
+    public List<Annonce> getAnnoncesDuConducteur(Long conducteurId) {
+        return annonceRepository.findByConducteurId(conducteurId);
+    }
 }

@@ -1,1 +1,149 @@
-<p>annonce works!</p>
+<div class="page">
+  <div class="header">
+    <h1 class="title">Mes Annonces</h1>
+    <p class="subtitle">Gérez vos trajets publiés</p>
+  </div>
+
+  <div class="grid">
+    <article class="card" *ngFor="let a of annonces; let i = index">
+      <div class="cardTop">
+        <span class="status">{{ getStatutAnnonce(a) }}</span>
+
+        <div class="price">
+          <div class="priceValue">{{ a.prixParPlace }} $</div>
+          <div class="priceLabel">par place</div>
+        </div>
+      </div>
+
+      <div class="routeBlock">
+        <div class="row">
+          <div class="icon depart">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
+            </svg>
+          </div>
+          <div>
+            <div class="smallLabel">DÉPART</div>
+            <div class="place">{{ a.lieuDepart }}</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="icon arrivee">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
+            </svg>
+          </div>
+          <div>
+            <div class="smallLabel">ARRIVÉE</div>
+            <div class="place">{{ a.lieuArrivee }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="bottom">
+        <div class="meta">
+          <div class="metaItem">
+            <div class="metaIcon">📅</div>
+            <div>{{ a.dateHeureDepart | date: 'dd MMMM yyyy' }}</div>
+          </div>
+
+          <div class="metaItem">
+            <div class="metaIcon">🕒</div>
+            <div>{{ a.dateHeureDepart | date: 'HH:mm' }}</div>
+          </div>
+        </div>
+
+        <div class="placesRestantes">
+          {{ a.nombrePlacesRestantes }}/{{ a.nombrePlacesTotal }} places restantes
+        </div>
+      </div>
+
+      <!-- Description toggle -->
+      <div *ngIf="a.description" class="descSection">
+        <button type="button" class="descToggle" (click)="toggleDesc(i)">
+          {{ isDescOpen(i) ? 'Masquer la description' : 'Voir description' }}
+        </button>
+
+        <div class="descContent" *ngIf="isDescOpen(i)">
+          {{ a.description }}
+        </div>
+      </div>
+
+      <!-- Bouton Voir les réservations -->
+      <div class="reservationsToggleContainer">
+        <button type="button" class="reservationsToggle" (click)="toggleReservations(i)">
+          {{ isReservationsOpen(i) ? '▲ Masquer les réservations' : '▼ Voir les réservations' }}
+          <span class="reservationsBadge" *ngIf="!isReservationsOpen(i) && getTotalReservations(a.id) > 0">
+            {{ getTotalReservations(a.id) }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Section réservations (collapse) -->
+      <div class="reservationsSection" *ngIf="isReservationsOpen(i)">
+        <div *ngIf="isLoadingReservations(a.id)" class="reservationsLoading">
+          Chargement des réservations...
+        </div>
+
+        <div *ngIf="!isLoadingReservations(a.id)">
+          <!-- Réservations EN ATTENTE -->
+          <div *ngIf="getReservations(a.id).enAttente.length > 0" class="reservationsGroup">
+            <h4 class="reservationsGroupTitle">En attente ({{ getReservations(a.id).enAttente.length }})</h4>
+
+            <div class="reservationCard" *ngFor="let res of getReservations(a.id).enAttente">
+              <div class="reservationHeader">
+                <div class="reservationPassager">
+                  <div class="reservationAvatar">{{ res.passager.prenom[0] }}{{ res.passager.nom[0] }}</div>
+                  <div>
+                    <div class="reservationName">{{ res.passager.prenom }} {{ res.passager.nom }}</div>
+                    <div class="reservationPlaces">{{ res.nombrePlaces }} place<span
+                        *ngIf="res.nombrePlaces > 1">s</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reservationActions">
+                <button class="btnAccept" (click)="accepterReservation(res.idReservation, a.id)">
+                  Accepter
+                </button>
+                <button class="btnRefuse" (click)="refuserReservation(res.idReservation, a.id)">
+                  Refuser
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Réservations ACCEPTÉES -->
+          <div *ngIf="getReservations(a.id).acceptees.length > 0" class="reservationsGroup">
+            <h4 class="reservationsGroupTitle">Acceptées ({{ getReservations(a.id).acceptees.length }})</h4>
+
+            <div class="reservationCard reservationCardAccepted" *ngFor="let res of getReservations(a.id).acceptees">
+              <div class="reservationHeader">
+                <div class="reservationPassager">
+                  <div class="reservationAvatar">{{ res.passager.prenom[0] }}{{ res.passager.nom[0] }}</div>
+                  <div>
+                    <div class="reservationName">{{ res.passager.prenom }} {{ res.passager.nom }}</div>
+                    <div class="reservationPlaces">{{ res.nombrePlaces }} place<span
+                        *ngIf="res.nombrePlaces > 1">s</span></div>
+                  </div>
+                </div>
+                <div class="reservationStatusBadge">Acceptée</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aucune réservation -->
+          <div *ngIf="getReservations(a.id).enAttente.length === 0 && getReservations(a.id).acceptees.length === 0"
+            class="reservationsEmpty">
+            Aucune réservation pour cette annonce
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
