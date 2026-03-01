@@ -39,6 +39,10 @@ export class AnnonceService {
 
   constructor(private readonly http: HttpClient) { }
 
+  getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
+    return this.http.get<Annonce[]>(`${this.apiUrl}/annonces/conducteurs/${conducteurId}`);
+  }
+
   // Réservations pour une annonce (conducteur)
   getReservationsEnAttentePourAnnonce(conducteurId: number): Observable<Reservation[]> {
     return this.http.get<Reservation[]>(`${this.apiUrl}/reservations/conducteurs/${conducteurId}/en-attente`);

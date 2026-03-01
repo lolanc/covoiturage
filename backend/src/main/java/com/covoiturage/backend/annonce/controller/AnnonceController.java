@@ -18,6 +18,8 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 
@@ -39,6 +41,11 @@ public class AnnonceController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
+@GetMapping("/conducteurs/{conducteurId}")
+public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(@PathVariable Long conducteurId) {
+    List<Annonce> annonces = annonceService.getAnnoncesDuConducteur(conducteurId);
+    return ResponseEntity.ok(annonces);
+}
     @GetMapping("/recherche")
     public ResponseEntity<List<Annonce>> rechercherAnnonces(
             @RequestParam String lieuDepart,
