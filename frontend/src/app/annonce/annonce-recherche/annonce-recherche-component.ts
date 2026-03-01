@@ -4,13 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { AnnonceService } from '../annonce.service';
 
 @Component({
-  selector: 'app-annonce',
+  selector: 'app-annonce-recherche',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './annonce-component.html',
+  templateUrl: './annonce-recherche-component.html',
   styleUrls: ['./annonce-recherche-component.css']
 })
-export class AnnonceComponent {
+export class AnnonceRechercheComponent {
 
   villes = ['Montréal', 'Québec', 'Laval', 'Longueuil', 'Sherbrooke'];
 

@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnonceComponent } from '../annonce-recherche/annonce-recherche-component';
+import { AnnonceRechercheComponent } from '../annonce-recherche/annonce-recherche-component';
 
-describe('AnnonceComponent', () => {
-  let component: AnnonceComponent;
-  let fixture: ComponentFixture<AnnonceComponent>;
+describe('AnnonceRechercheComponent', () => {
+  let component: AnnonceRechercheComponent;
+  let fixture: ComponentFixture<AnnonceRechercheComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnnonceComponent]
+      imports: [AnnonceRechercheComponent]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AnnonceComponent);
+    fixture = TestBed.createComponent(AnnonceRechercheComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
