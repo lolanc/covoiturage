@@ -39,6 +39,8 @@ export class AnnonceService {
 
   constructor(private readonly http: HttpClient) { }
 
+
+  // Récupérer les annonces du conducteur
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
     return this.http.get<Annonce[]>(`${this.apiUrl}/annonces/conducteurs/${conducteurId}`);
   }
