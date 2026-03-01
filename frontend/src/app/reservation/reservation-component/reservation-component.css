@@ -1,0 +1,370 @@
+/* Reprendre le style exact de ton collègue */
+.page {
+    padding: 32px;
+    background: #f7f8fb;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: #0f172a;
+}
+
+.header {
+    margin-bottom: 24px;
+}
+
+.title {
+    font-size: 44px;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.subtitle {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 16px;
+}
+
+/* Sélecteur temporaire */
+.selectorWrapper {
+    margin-top: 16px;
+}
+
+.selectorLabel {
+    font-size: 14px;
+    color: #64748b;
+    margin-right: 8px;
+}
+
+.selectorSelect {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+/* Tabs */
+.tabsContainer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.tab {
+    padding: 12px 24px;
+    border: none;
+    background: white;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.tab:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.tab.active {
+    background: #0f172a;
+    color: white;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.tabBadge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tab:not(.active) .tabBadge {
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+.tabBadgeGreen {
+    background: #10b981 !important;
+    color: white !important;
+}
+
+/* Grid */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(320px, 1fr));
+    gap: 24px;
+}
+
+/* Card */
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px 18px 14px;
+    border: 1px solid #eef2f7;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.cardTop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+/* Status badges */
+.statusPending {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #78350f;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.statusAccepted {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #d1fae5;
+    color: #065f46;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.price {
+    text-align: right;
+}
+
+.priceValue {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.priceLabel {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+/* Route */
+.routeBlock {
+    display: grid;
+    gap: 22px;
+}
+
+.row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.icon.depart {
+    background: rgba(16, 185, 129, 0.12);
+    color: #0f766e;
+}
+
+.icon.arrivee {
+    background: rgba(239, 68, 68, 0.1);
+    color: #b91c1c;
+}
+
+.smallLabel {
+    font-size: 12px;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+}
+
+.place {
+    font-size: 20px;
+    font-weight: 750;
+    margin-top: 2px;
+}
+
+.divider {
+    height: 1px;
+    background: #eef2f7;
+    margin: 16px 0 12px;
+}
+
+/* Meta */
+.meta {
+    display: flex;
+    gap: 18px;
+    color: #475569;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.metaItem {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.metaIcon {
+    width: 26px;
+    height: 26px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    display: grid;
+    place-items: center;
+}
+
+/* Driver */
+.driverSection {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.driverInfo {
+    flex: 1;
+}
+
+.driverName {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.driverRating {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* Description */
+.description {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+/* Actions */
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.btnPrimary {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #0f172a;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btnPrimary:hover {
+    background: #1e293b;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.btnSecondary {
+    flex: 1;
+    padding: 12px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btnSecondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* Empty state */
+.emptyState {
+    text-align: center;
+    padding: 48px;
+    color: #64748b;
+    font-size: 16px;
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tabsContainer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* Détails section */
+.detailsSection {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.detailsContent {
+    font-size: 14px;
+    color: #475569;
+}
+
+.detailsContent p {
+    margin: 8px 0;
+}
+
+.detailsContent strong {
+    color: #0f172a;
+    font-weight: 600;
+}
