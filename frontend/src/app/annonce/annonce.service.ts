@@ -6,8 +6,6 @@ import { HttpParams } from '@angular/common/http';
 @Injectable({ providedIn: 'root' })
 export class AnnonceService {
 
-private apiUrl = 'http://localhost:8080/api/trajets';
-
 constructor(private http: HttpClient) {}
 
 rechercher(depart: string, arrivee: string, date: string): Observable<any[]> {
