@@ -1,7 +1,5 @@
 package com.covoiturage.backend.reservation.controller;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -146,7 +144,7 @@ class ReservationControllerTest {
         when(reservationService.accepterReservation(1L, 1L)).thenReturn(reservation);
 
         mockMvc.perform(put("/api/reservations/1/accepter")
-                        .param("conducteurId", "1"))
+                .param("conducteurId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("ACCEPTEE"));
     }
@@ -157,7 +155,7 @@ class ReservationControllerTest {
                 .thenThrow(new ReservationNotFoundException());
 
         mockMvc.perform(put("/api/reservations/999/accepter")
-                        .param("conducteurId", "1"))
+                .param("conducteurId", "1"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
     }
@@ -168,7 +166,7 @@ class ReservationControllerTest {
                 .thenThrow(new ConducteurNonAutoriseException());
 
         mockMvc.perform(put("/api/reservations/1/accepter")
-                        .param("conducteurId", "999"))
+                .param("conducteurId", "999"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
     }
@@ -179,7 +177,7 @@ class ReservationControllerTest {
                 .thenThrow(new PlacesInsuffisantesException());
 
         mockMvc.perform(put("/api/reservations/1/accepter")
-                        .param("conducteurId", "1"))
+                .param("conducteurId", "1"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
     }
@@ -193,7 +191,7 @@ class ReservationControllerTest {
         when(reservationService.refuserReservation(1L, 1L)).thenReturn(reservation);
 
         mockMvc.perform(put("/api/reservations/1/refuser")
-                        .param("conducteurId", "1"))
+                .param("conducteurId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("REFUSEE"));
     }
@@ -204,7 +202,7 @@ class ReservationControllerTest {
                 .thenThrow(new ReservationNotFoundException());
 
         mockMvc.perform(put("/api/reservations/999/refuser")
-                        .param("conducteurId", "1"))
+                .param("conducteurId", "1"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").exists());
     }
