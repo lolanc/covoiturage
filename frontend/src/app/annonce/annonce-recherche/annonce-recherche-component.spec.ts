@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnonceComponent } from '../annonce-recherche/annonce-component';
+import { AnnonceComponent } from '../annonce-recherche/annonce-recherche-component';
 
 describe('AnnonceComponent', () => {
   let component: AnnonceComponent;

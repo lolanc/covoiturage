@@ -8,7 +8,7 @@ import { AnnonceService } from '../annonce.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './annonce-component.html',
-  styleUrls: ['./annonce-component.css']
+  styleUrls: ['./annonce-recherche-component.css']
 })
 export class AnnonceComponent {
 
