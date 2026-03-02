@@ -1,0 +1,59 @@
+<app-header-component></app-header-component>
+
+<div class="recherche-trajet">
+  <h2>Rechercher un trajet</h2>
+  <form (ngSubmit)="rechercher()">
+    <label>
+      Départ:
+      <select [(ngModel)]="depart" name="depart" required>
+        <option value="" disabled selected>Choisissez une ville</option>
+        <option *ngFor="let ville of villes" [value]="ville">{{ ville }}</option>
+      </select>
+    </label>
+
+    <label>
+      Arrivée:
+      <select [(ngModel)]="arrivee" name="arrivee" required>
+        <option value="" disabled selected>Choisissez une ville</option>
+        <option *ngFor="let ville of villes" [value]="ville">{{ ville }}</option>
+      </select>
+    </label>
+
+    <label>
+      Date:
+      <input type="date" [(ngModel)]="date" name="date" required>
+    </label>
+
+    <button type="submit">Rechercher</button>
+  </form>
+</div>
+
+<div class="results">
+  <ng-container *ngIf="rechercheEffectuee; else toutesAnnonces">
+    <h2>Résultats de recherche</h2>
+
+    <div *ngIf="trajets.length === 0" class="no-result">
+      Aucun trajet ne correspond à votre recherche.
+      <button (click)="reinitialiser()">Voir toutes les annonces</button>
+    </div>
+
+    <div class="grid" *ngIf="trajets.length > 0">
+      <app-annonce-carte-component 
+        *ngFor="let t of trajets" 
+        [annonce]="t"
+      >
+      </app-annonce-carte-component>
+    </div>
+  </ng-container>
+
+  <ng-template #toutesAnnonces>
+    <h2>Toutes les annonces disponibles</h2>
+    <div class="grid">
+      <app-annonce-carte-component 
+        *ngFor="let a of annonces" 
+        [annonce]="a"
+        >
+      </app-annonce-carte-component>
+    </div>
+  </ng-template>
+</div>
