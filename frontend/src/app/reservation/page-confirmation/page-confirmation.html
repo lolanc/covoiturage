@@ -5,10 +5,10 @@
     </div>
     
     <h1>Réservation confirmée !</h1>
-    <p>Votre demande a bien été envoyée à {{nomConducteur}}</p>
+    <p>Votre demande a bien été envoyée à {{prenomConducteur}} {{nomConducteur}}</p>
     
     <div class="next-steps">
-      <p>Un email de confirmation contenant les détails du trajet a été envoyé à <strong>jean.martin@email.fr</strong>.</p>
+      <p>Un email de confirmation contenant les détails du trajet a été envoyé à <strong>{{utilisateur?.email}}</strong>.</p>
     </div>
 
     <div class="action-buttons">

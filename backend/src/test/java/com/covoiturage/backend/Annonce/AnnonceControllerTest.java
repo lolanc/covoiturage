@@ -25,6 +25,10 @@ class AnnonceControllerTest {
     @InjectMocks
     private AnnonceController annonceController;
 
+    /**
+     * Vérifie que le contrôleur retourne un statut 201 lors de la publication
+     * d'une annonce valide et délègue la création au service.
+     */
     @Test
     void testPosterUneAnnonce_AnnonceValide() {
         Annonce annonce = new Annonce();

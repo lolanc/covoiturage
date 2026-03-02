@@ -1,17 +1,35 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router'
+import { Router, RouterLink, ActivatedRoute } from '@angular/router'
 
 
 @Component({
   selector: 'app-page-confirmation',
-  imports: [RouterLink],
+  imports: [ RouterLink],
   templateUrl: './page-confirmation.html',
   styleUrl: './page-confirmation.css',
 })
 export class PageConfirmation {
 nomConducteur: any;
+prenomConducteur: any;
+utilisateur : any;
   constructor(private router: Router){
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras.state as {
+      utilisateur: any;  conducteur:any;
+};
 
+    if (state) {
+      this.utilisateur = state.utilisateur;
+      this.prenomConducteur = state.conducteur.prenom;
+      this.nomConducteur = state.conducteur.nom;
+    }
+
+  }
+  ngOnInit() {
+ 
+    if (!this.utilisateur) {
+      console.warn("Pas de données de réservation trouvées, retour à l'accueil.");
+    }
   }
 
   goToHome() {

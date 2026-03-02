@@ -34,12 +34,28 @@ public class AnnonceController {
     public AnnonceController(AnnonceService annonceService) {
         this.annonceService = annonceService;
     }
+
+    /**
+     * Récupère la liste de toutes les annonces disponibles.
+     *
+     * @return réponse HTTP 200 contenant la liste des annonces
+     */
     @GetMapping
-    public ResponseEntity<List<Annonce>> getAllAnnonces(){
+    public ResponseEntity<List<Annonce>> getAllAnnonces() {
         List<Annonce> annonces = annonceService.getAll();
         return ResponseEntity.ok(annonces);
     }
 
+    /**
+     * Publie une nouvelle annonce pour un conducteur identifié par son prénom et
+     * son
+     * nom.
+     *
+     * @param annonce annonce à créer
+     * @param prenom  prénom du conducteur
+     * @param nom     nom du conducteur
+     * @return réponse HTTP 201 si la création est réussie
+     */
     @PostMapping("/annoncer")
     public ResponseEntity<Void> posterUneAnnonce(@Valid @RequestBody Annonce annonce, @RequestParam String prenom,
             @RequestParam String nom) {
@@ -47,12 +63,27 @@ public class AnnonceController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
+    /**
+     * Récupère toutes les annonces publiées par un conducteur donné.
+     *
+     * @param conducteurId identifiant du conducteur
+     * @return réponse HTTP 200 contenant les annonces du conducteur
+     */
     @GetMapping("/conducteurs/{conducteurId}")
     public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(@PathVariable Long conducteurId) {
         List<Annonce> annonces = annonceService.getAnnoncesDuConducteur(conducteurId);
         return ResponseEntity.ok(annonces);
     }
 
+    /**
+     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée et une date
+     * de départ.
+     *
+     * @param lieuDepart  lieu de départ recherché
+     * @param lieuArrivee lieu d'arrivée recherché
+     * @param date        date et heure de départ recherchées
+     * @return réponse HTTP 200 contenant les annonces correspondantes
+     */
     @GetMapping("/recherche")
     public ResponseEntity<List<Annonce>> rechercherAnnonces(
             @RequestParam String lieuDepart,

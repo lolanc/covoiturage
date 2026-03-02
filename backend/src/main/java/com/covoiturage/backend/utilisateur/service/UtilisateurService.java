@@ -13,6 +13,13 @@ public class UtilisateurService {
         this.utilisateurRepository = utilisateurRepository;
     }
 
+    /**
+     * Recherche un utilisateur par prénom et nom, ou le crée s'il n'existe pas.
+     *
+     * @param prenom prénom de l'utilisateur
+     * @param nom    nom de famille de l'utilisateur
+     * @return l'utilisateur existant ou nouvellement créé
+     */
     public Utilisateur rechercherOuCreerUtilisateur(String prenom, String nom) {
         Utilisateur utilisateur = this.utilisateurRepository.findByPrenomAndNom(prenom, nom);
         if (utilisateur == null) {

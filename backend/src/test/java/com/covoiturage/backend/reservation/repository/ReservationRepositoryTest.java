@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.covoiturage.backend.reservation.repository.ReservationRepository;
-
 /**
  * Tests d'intégration pour le ReservationRepository.
  * 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject} from '@angular/core';
+import { Component, inject, OnInit} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router , ActivatedRoute , RouterLink } from '@angular/router';
 import { AnnonceService } from '../../annonce/annonce.service';
@@ -14,7 +14,7 @@ import { ReservationService } from '../service/reservation-service';
   templateUrl: './reservation-confirmation.html',
   styleUrl: './reservation-confirmation.css',
 })
-export class ReservationConfirmation {
+export class ReservationConfirmation implements OnInit {
   nombreDePassager: any;
   prixParPlace: any;
   annonce: any;
@@ -23,11 +23,7 @@ export class ReservationConfirmation {
  
   constructor(private readonly router: Router
       , private route: ActivatedRoute
-      , private annonceService: AnnonceService
-  ) {
-    
-
-    }
+      , private annonceService: AnnonceService) {}
 
     ngOnInit() {
       //--Code pour tester les données utilisateur --à implémenter au sprint 2 --
@@ -64,7 +60,13 @@ export class ReservationConfirmation {
       this.reservationService.creerReservation(this.annonce.id, request).subscribe({
         next: (response) => {
           console.log('Réservation réussie!', response);
-          this.router.navigate(['/reservation-confirmation-reussie']);
+          this.router.navigate(['/reservation-confirmation-reussie'], {
+            state: {
+              utilisateur : this.utilisateur,
+              conducteur : this.annonce?.conducteur
+            }
+          
+          });
         },
         error: (err) => {
           console.error('Erreur lors de la réservation', err);
@@ -72,6 +74,7 @@ export class ReservationConfirmation {
         }
       });
     }
+
 
     get totalCAD(): number {
       return this.nombreDePassager * (this.annonce?.prixParPlace || 0);
