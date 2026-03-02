@@ -31,28 +31,28 @@ public class Annonce {
     private Utilisateur conducteur;
 
     @Column(nullable = false)
-    @NotBlank
+    @NotBlank(message = "Erreur: Le lieu de départ est obligatoire.")
     private String lieuDepart;
 
     @Column(nullable = false)
-    @NotBlank
+    @NotBlank(message = "Erreur: Le lieu d'arrivée est obligatoire.")
     private String lieuArrivee;
 
     @Column(nullable = false)
     @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
-    @NotNull
-    @Future
+    @NotNull(message = "Erreur: La date et l'heure de départ sont obligatoires.")
+    @Future(message = "Erreur: La date et l'heure de départ doivent être postérieure à maintenant.")
     private LocalDateTime dateHeureDepart;
 
     @Column(nullable = false)
-    @Min(1)
+    @Min(value = 1, message = "Erreur: Le nombre de places doit être au moins égal à 1.")
     private int nombrePlacesTotal;
 
     @Column(nullable = false)
     private int nombrePlacesRestantes;
 
     @Column(nullable = false)
-    @Positive
+    @Positive(message = "Erreur: Le prix par place doit être strictement positif.")
     private double prixParPlace;
 
     @Column(nullable = false)
@@ -124,7 +124,7 @@ public class Annonce {
         return nombrePlacesRestantes;
     }
 
-    public void setId(Long newId){
+    public void setId(Long newId) {
         this.id = newId;
     }
 
