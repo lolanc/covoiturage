@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ReservationRequest} from '../model/reservation-request.model'
+import { ReservationRequest} from '../model/reservation-request.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,9 +12,9 @@ export class ReservationService {
 
   constructor(private readonly http: HttpClient) { }
 
-
+ 
   creerReservation(idAnnonce: number, request: ReservationRequest): Observable<any> {
-    const url = `${this.baseUrl}/annonces/${idAnnonce}/reserver`;
+    const url = `${this.baseUrl}/reservations/${idAnnonce}/reserver`;
     return this.http.post(url, request);
   }
 

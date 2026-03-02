@@ -1,5 +1,6 @@
 export interface ReservationRequest {
-  utilisateurId: number; 
+  idAnnonce: number;
+  utilisateurId: number;
   nombrePlaces: number; 
 }
 

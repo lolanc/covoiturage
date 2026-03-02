@@ -41,7 +41,7 @@
       <app-annonce-carte-component 
         *ngFor="let t of trajets" 
         [annonce]="t"
-      >
+      ><button id="reservation" (click)="reserver(t.id)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-container>
@@ -52,7 +52,7 @@
       <app-annonce-carte-component 
         *ngFor="let a of annonces" 
         [annonce]="a"
-        >
+        ><button id="reservation" (click)="reserver(a.id)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-template>

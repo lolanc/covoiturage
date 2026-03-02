@@ -1,63 +1,88 @@
-<div class="booking-container">
+<app-header-component></app-header-component>
+<div class="booking-container" *ngIf="annonce">
   <h2>Confirmez votre réservation</h2>
-  <p class="subtitle">Veuillez vérifier les détails de votre trajet avant de confirmer</p>
+  <p class="subtitle">
+    Veuillez vérifier les détails de votre trajet avant de confirmer
+  </p>
 
+  <!-- Trip Card -->
   <div class="card trip-card">
     <div class="header-row">
       <div class="user-info">
-        <div class="avatar">MD</div>
+        <div class="avatar">
+          {{ annonce.conducteur?.nom?.charAt(0) }}{{ annonce.conducteur?.prenom?.charAt(0) }}
+        </div>
         <div>
-          <h3>Marie Dubois</h3>
-          <span class="rating">★ 4.8 • 127 avis</span>
+          <h3>{{ annonce.conducteur?.prenom }} {{ annonce.conducteur?.nom }}</h3>
+          <span class="rating">
+            ★ {{ annonce.conducteur?.note || 'N/A' }} • {{ annonce.conducteur?.avis || 0 }} avis
+          </span>
         </div>
       </div>
+
+      
+
       <div class="price-header">
-        <span class="total-amount">{{ nombreDePassager * prixParPlace }}$ CAD</span>
-        <div class="passenger-selector">
-        </div>
+        <span class="total-amount">
+          {{ (nombreDePassager || 1) * (annonce?.prix || 0) }}$ CAD
+        </span>
       </div>
     </div>
+    <br>
+    <div class="selection-card">
+        <label for="passagers">Nombre de passagers :</label>
+        <select id="passagers" [(ngModel)]="nombreDePassager" name="passagers" class="passenger-select">
+          <option *ngFor="let n of [1,2,3,4,5,6,7,8].slice(0, annonce?.nombrePlacesRestantes)" [value]="n">
+            {{ n }}
+          </option>
+        </select>
+      </div>
 
-    <hr>
+    <hr />
 
+    <!-- Route Details -->
     <div class="route-details">
       <div class="timeline">
         <div class="stop">
-          <span class="time">14:30</span>
+          
           <span class="dot blue"></span>
-          <span class="location">Paris, Gare de Lyon</span>
+          <span class="location">{{ annonce?.lieuDepart }}</span>
         </div>
+
         <div class="line"></div>
+
         <div class="stop">
-          <span class="time">18:45</span>
           <span class="dot green"></span>
-          <span class="location">Lyon, Part-Dieu</span>
+          <span class="location">{{ annonce.lieuArrivee }}</span>
         </div>
       </div>
+
       <div class="date-info">
-        Samedi 15 mars 2026<br>
-        <small>4h 15min</small>
+        <span class="date">{{ annonce?.dateHeureDepart | date:'fullDate': '' : 'fr-CA' }}</span><br>
+        <span class="time">{{ annonce?.dateHeureDepart | date:'HH : mm' }}</span><br>
       </div>
     </div>
 
-    <hr>
+    <hr />
 
-    <div class="car-info">
-      <i class="car-icon">🚗</i> Renault Megane • Grise • AB 123 CD
-    </div>
-  </div>
-
+  <!-- Passenger Info -->
   <div class="card info-card">
-    <h3> Informations passager</h3>
+    <h3>Informations passager</h3>
     <div class="info-grid">
-      <span>Nom</span> <strong>Jean Martin</strong>
-      <span>Email</span> <strong>jean.martin@email.fr</strong>
-      <span>Téléphone</span> <strong>1235673902</strong>
+      <span>Nom</span> <strong>{{ utilisateur?.nom }}</strong>
+      <span>Email</span> <strong>{{ utilisateur?.email }}</strong>
+      <span>Téléphone</span> <strong>{{ utilisateur?.telephone }}</strong>
     </div>
   </div>
 
+  <!-- Buttons -->
   <div class="button-group">
-    <button class="btn-secondary">Modifier la réservation</button>
-    <button class="btn-primary" (click)="confirmer()">Confirmer et réserver</button>
+    <button class="btn-secondary" routerLink="/rechercher">
+      Modifier la réservation
+    </button>
+    <button class="btn-primary" (click)="confirmer()">
+      Confirmer et réserver
+    </button>
   </div>
 </div>
+<app-footer-component></app-footer-component>

@@ -1,43 +1,80 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router , ActivatedRoute , RouterLink } from '@angular/router';
+import { AnnonceService } from '../../annonce/annonce.service';
+import { HeaderComponent } from '../../header-component/header-component';
+import { FooterComponent } from '../../footer-component/footer-component';
+import { ReservationService } from '../service/reservation-service';
 
 @Component({
   selector: 'app-reservation-confirmation',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent, RouterLink],
+  providers: [ReservationService],
   templateUrl: './reservation-confirmation.html',
   styleUrl: './reservation-confirmation.css',
 })
 export class ReservationConfirmation {
   nombreDePassager: any;
   prixParPlace: any;
-  annonceSelectionnee : any;
-
-  constructor(private readonly router: Router) {
+  annonce: any;
+  utilisateur: any;
+  private reservationService = inject(ReservationService);
+ 
+  constructor(private readonly router: Router
+      , private route: ActivatedRoute
+      , private annonceService: AnnonceService
+  ) {
     
-      const navigation = this.router.getCurrentNavigation();
-      this.annonceSelectionnee = navigation?.extras.state?.['data'];
+
     }
 
     ngOnInit() {
-
-      if (!this.annonceSelectionnee) {
-        //temporaire --> nécessite la page recherche trajet
-        this.annonceSelectionnee = {
-          conducteur: { nom: 'Dubois', prenom: 'Marie' },
-          prixParPlace: 25,
-          lieuDepart: 'Montréal, Berri-UQAM',
-          lieuArrivee: 'Québec, Université de Laval'
-        };
+      //--Code pour tester les données utilisateur --à implémenter au sprint 2 --
+      this.utilisateur = {
+        id: 1, 
+        nom: 'Test', 
+        prenom: 'Passager',
+        email: 'test@example.com',
+        telephone: '514-000-0000'
+      };
+      const id = this.route.snapshot.paramMap.get('id');
+      this.nombreDePassager = 1;
+      if (id) {
+        this.annonceService.getById(+id).subscribe(data => {
+          this.annonce = data;
+        });
       }
     }
+
+  
     confirmer(){
-      this.router.navigate(['/reservation-confirmation-reussie']);
+
+      if (!this.nombreDePassager || this.nombreDePassager < 1) {
+        alert('Veuillez sélectionner au moins un passager.');
+        return;
+      }
+      const request = {
+      idAnnonce : this.annonce.id,
+      utilisateurId: this.utilisateur?.id, 
+      nombrePlaces: Number(this.nombreDePassager)
+      
+      };
+    
+      this.reservationService.creerReservation(this.annonce.id, request).subscribe({
+        next: (response) => {
+          console.log('Réservation réussie!', response);
+          this.router.navigate(['/reservation-confirmation-reussie']);
+        },
+        error: (err) => {
+          console.error('Erreur lors de la réservation', err);
+          alert('Une erreur est survenue. Veuillez réessayer.');
+        }
+      });
     }
 
     get totalCAD(): number {
-      return this.nombreDePassager * (this.annonceSelectionnee?.prixParPlace || 0);
+      return this.nombreDePassager * (this.annonce?.prixParPlace || 0);
     }
 
 }

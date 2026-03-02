@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnonceRechercheComponent } from '../annonce-recherche/annonce-recherche-component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { AnnonceCarteComponent } from '../annonce-carte-component/annonce-carte-component';
 
 describe('AnnonceRechercheComponent', () => {
   let component: AnnonceRechercheComponent;
@@ -7,7 +9,7 @@ describe('AnnonceRechercheComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnnonceRechercheComponent]
+      imports: [AnnonceRechercheComponent, HttpClientTestingModule, AnnonceCarteComponent]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnonceRechercheComponent);

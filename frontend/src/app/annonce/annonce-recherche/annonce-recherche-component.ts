@@ -4,6 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { AnnonceService } from '../annonce.service';
 import { HeaderComponent } from "../../header-component/header-component";
 import { AnnonceCarteComponent } from '../annonce-carte-component/annonce-carte-component';
+import { Router } from '@angular/router'
+import { ReservationService } from '../../reservation/service/reservation-service';
+
+
 
 @Component({
   selector: 'app-annonce-recherche',
@@ -24,8 +28,12 @@ export class AnnonceRechercheComponent {
   annonces: any[] = []; 
   rechercheEffectuee = false;
 
-  constructor(private annonceService: AnnonceService) {}
+  constructor(private annonceService: AnnonceService, private router  : Router, private reservationService : ReservationService) {}
 
+  reserver(idAnnonce : number){
+    
+    this.router.navigate(['/reservation-confirmation',idAnnonce]);
+  }
   ngOnInit(): void {
     this.chargerAnnonces();
   }
