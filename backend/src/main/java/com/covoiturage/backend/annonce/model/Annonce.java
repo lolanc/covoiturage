@@ -18,6 +18,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.DecimalMin;
 
 @Entity
 @Table(name = "annonce")
@@ -52,7 +53,7 @@ public class Annonce {
     private int nombrePlacesRestantes;
 
     @Column(nullable = false)
-    @Positive(message = "Erreur: Le prix par place doit être strictement positif.")
+    @DecimalMin(value = "0", message = "Erreur: Le prix par place doit être strictement positif.")
     private double prixParPlace;
 
     @Column(nullable = false)
