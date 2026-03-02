@@ -2,11 +2,10 @@ package com.covoiturage.backend.annonce.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.cglib.core.Local;
-
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,6 +13,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.DecimalMin;
 
 @Entity
 @Table(name = "annonce")
@@ -27,28 +32,50 @@ public class Annonce {
     private Utilisateur conducteur;
 
     @Column(nullable = false)
+    @NotBlank(message = "Erreur: Le lieu de départ est obligatoire.")
     private String lieuDepart;
 
     @Column(nullable = false)
+    @NotBlank(message = "Erreur: Le lieu d'arrivée est obligatoire.")
     private String lieuArrivee;
 
     @Column(nullable = false)
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
+    @NotNull(message = "Erreur: La date et l'heure de départ sont obligatoires.")
+    @Future(message = "Erreur: La date et l'heure de départ doivent être postérieure à maintenant.")
     private LocalDateTime dateHeureDepart;
 
     @Column(nullable = false)
+    @Min(value = 1, message = "Erreur: Le nombre de places doit être au moins égal à 1.")
     private int nombrePlacesTotal;
 
     @Column(nullable = false)
     private int nombrePlacesRestantes;
 
     @Column(nullable = false)
+    @DecimalMin(value = "0", message = "Erreur: Le prix par place doit être strictement positif.")
     private double prixParPlace;
 
     @Column(nullable = false)
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     private LocalDateTime dateHeureCreation;
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    public Annonce() {
+        // Constructeur par défaut requis par JPA
+    }
+
+    public Annonce(String lieuDepart, String lieuArrivee, LocalDateTime dateHeureDepart, int nombrePlacesTotal,
+            double prixParPlace, String description) {
+        this.lieuDepart = lieuDepart;
+        this.lieuArrivee = lieuArrivee;
+        this.dateHeureDepart = dateHeureDepart;
+        this.nombrePlacesTotal = nombrePlacesTotal;
+        this.prixParPlace = prixParPlace;
+        this.description = description;
+    }
 
     public Long getId() {
         return id;
@@ -96,6 +123,10 @@ public class Annonce {
 
     public int getNombrePlacesRestantes() {
         return nombrePlacesRestantes;
+    }
+
+    public void setId(Long newId) {
+        this.id = newId;
     }
 
     public void setNombrePlacesRestantes(int nombrePlacesRestantes) {

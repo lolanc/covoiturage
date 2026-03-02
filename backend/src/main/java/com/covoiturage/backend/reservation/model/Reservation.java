@@ -1,7 +1,6 @@
 package com.covoiturage.backend.reservation.model;
 
 import java.time.LocalDateTime;
-
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
@@ -13,20 +12,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 /**
  * Entité JPA représentant une réservation de covoiturage.
  * 
- * Une réservation est créée par un passager sur une annonce publiée par un conducteur.
- * Elle traverse différents statuts (EN ATTENTE, ACCEPTEE, REFUSEE) au fil du temps
- * et peut être annulée. Le nombre de places réservées impacte le compteur de places
+ * Une réservation est créée par un passager sur une annonce publiée par un
+ * conducteur.
+ * Elle traverse différents statuts (EN ATTENTE, ACCEPTEE, REFUSEE) au fil du
+ * temps
+ * et peut être annulée. Le nombre de places réservées impacte le compteur de
+ * places
  * disponibles de l'annonce associée.
  * 
  */
 @Entity
 @Table(name = "reservation")
 public class Reservation {
-    
+
     /**
      * Identifiant unique de la réservation.
      * Généré automatiquement par la base de données.
@@ -67,6 +71,7 @@ public class Reservation {
      * disponibles dans l'annonce au moment de la réservation.
      */
     @Column(nullable = false)
+    @Positive(message = "Vous devez réserver au moins une place.")
     private int nombrePlaces;
 
     /**
@@ -74,6 +79,7 @@ public class Reservation {
      * Correspond au moment où le passager a effectué sa demande.
      */
     @Column(nullable = false)
+    @NotNull(message = "La date et l'heure de la réservation sont requises.")
     private LocalDateTime dateHeureReservation;
 
     /**
@@ -82,6 +88,13 @@ public class Reservation {
      * Peut être nul si la réservation est toujours en attente.
      */
     private LocalDateTime dateHeureDecision;
+
+    /**
+     * Constructeur par défaut
+     */
+    public Reservation() {
+        // Constructeur par défaut nécessaire pour JPA
+    }
 
     /**
      * Retourne l'identifiant unique de la réservation.

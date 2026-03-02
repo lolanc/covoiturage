@@ -1,36 +1,29 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, ObservedValueOf } from 'rxjs';
+import { HttpParams } from '@angular/common/http';
 
-export interface Utilisateur {
-  id: number;
-  nom: string;
-  prenom: string;
-  email: string;
-}
-
-export interface Annonce {
-  id: number;
-  conducteur: Utilisateur;
-  lieuDepart: string;
-  lieuArrivee: string;
-  dateHeureDepart: string;
-  nombrePlacesTotal: number;
-  nombrePlacesRestantes: number;
-  prixParPlace: number;
-  description?: string;
-}
-
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AnnonceService {
-  private readonly apiUrl = 'http://localhost:8080/api';
 
-  constructor(private http: HttpClient) {}
+constructor(private http: HttpClient) {}
 
-  // 🔥 Récupérer les annonces du conducteur
-  getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
-    return this.http.get<Annonce[]>(`${this.apiUrl}/annonces/conducteurs/${conducteurId}`);
-  }
+private readonly apiUrl = 'http://localhost:8080/api/annonces'
+getById(id: number):  Observable<any>{
+  return this.http.get<any>(`${this.apiUrl}/${id}`);
+}
+
+getAll(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl);
+}
+rechercher(depart: string, arrivee: string, date: string): Observable<any[]> {
+  const dateTime = date + 'T00:00:00'; // ← convertit la date en datetime
+
+  const params = new HttpParams()
+    .set('lieuDepart', depart)   // ← nom corrigé
+    .set('lieuArrivee', arrivee) // ← nom corrigé
+    .set('date', dateTime);      // ← format corrigé
+
+  return this.http.get<any[]>('http://localhost:8080/api/annonces/recherche', { params });
+}
 }

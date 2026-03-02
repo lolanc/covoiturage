@@ -4,17 +4,27 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import javax.print.DocFlavor.READER;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
+
 import com.covoiturage.backend.reservation.exception.ReservationNotFoundException;
 import com.covoiturage.backend.reservation.exception.ConducteurNonAutoriseException;
 import com.covoiturage.backend.reservation.exception.ReservationStatutInvalideException;
 import com.covoiturage.backend.reservation.exception.PlacesInsuffisantesException;
+
+import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
+
 
 /**
  * Service métier gérant les opérations liées aux réservations de covoiturage.
@@ -31,8 +41,11 @@ import com.covoiturage.backend.reservation.exception.PlacesInsuffisantesExceptio
 @Service
 public class ReservationService {
 
-    private final ReservationRepository reservationRepository;
     private final AnnonceRepository annonceRepository;
+    private final UtilisateurRepository utilisateurRepository;
+    private final ReservationRepository reservationRepository;
+    
+
 
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";    
     private static final String STATUT_ACCEPTEE = "ACCEPTEE";
@@ -44,20 +57,11 @@ public class ReservationService {
      * @param reservationRepository le repository pour les réservations
      * @param annonceRepository le repository pour les annonces
      */
-    public ReservationService(ReservationRepository reservationRepository,
-                              AnnonceRepository annonceRepository) {
-        this.reservationRepository = reservationRepository;
-        this.annonceRepository = annonceRepository;
-    }
-
-    /**
-     * Récupère une réservation par son identifiant.
-     * 
-     * @param idReservation l'identifiant de la réservation recherchée
-     * @return un Optional contenant la réservation si trouvée, vide sinon
-     */
-    public Optional<Reservation> obtenirReservationParId(Long idReservation) {
-        return reservationRepository.findById(idReservation);
+        public ReservationService( ReservationRepository reservationRepository, 
+            AnnonceRepository annonceRepository, UtilisateurRepository utilisateurRepository ) {
+            this.reservationRepository = reservationRepository;
+            this.annonceRepository = annonceRepository;
+            this.utilisateurRepository = utilisateurRepository;
     }
 
     // ========== POUR LE CONDUCTEUR ==========
@@ -225,5 +229,47 @@ public class ReservationService {
         }
 
         reservationRepository.delete(reservation);
+    }
+    
+    public Optional<Reservation> obtenirReservationParId(Long idReservation ) {
+        return reservationRepository.findById( idReservation );
+
+    }
+      /**
+     * Cette fonction permet de créer une réservation pour une offre de covoiturage
+     * 
+     * @param numéro d'authentification (ID) de la réservation 
+     * @param le nombre de place à réserver
+     * @param annonceId l'identifiant de l'annonce
+     * @return une réservation
+     * @throws ResponseStatusException si l'annonce n'existe pas, ou l'utilisateur ne peut être trouvé 
+     *                              ou bien le nombre le nombre de places pour un trajet est insuffisant
+     */
+    @Transactional
+    public Reservation  reserver (Long utilisateurId,int nombrePlaces, Long annonceId) {
+            //Validation des données existances
+            Annonce annonce = annonceRepository.findById(annonceId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Annonce non trouvée"));
+
+            Utilisateur utilisateur = utilisateurRepository.findById(utilisateurId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Utilisateur non trouvé"));
+            //Validation du nombre de places restantes
+            if (annonce.getNombrePlacesRestantes() < nombrePlaces) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                     "Nombre de places insuffisantes pour ce trajet."
+                );
+            }
+            annonce.setNombrePlacesRestantes(annonce.getNombrePlacesRestantes() - nombrePlaces);
+
+            //Création d'une nouvelle réservation
+            Reservation reservation = new Reservation();
+            reservation.setDateHeureReservation(LocalDateTime.now());
+            reservation.setAnnonce(annonce);
+            reservation.setPassager(utilisateur);
+            reservation.setNombrePlaces(nombrePlaces);
+            reservation.setStatut(STATUT_EN_ATTENTE);
+
+            return reservationRepository.save(reservation);
+         
     }
 }

@@ -1,20 +1,35 @@
 package com.covoiturage.backend.reservation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.covoiturage.backend.annonce.model.Annonce;
+import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.reservation.service.ReservationService;
+import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
+
+import jakarta.transaction.Transactional;
 
 /**
  * Tests unitaires pour le ReservationService.
@@ -31,14 +46,26 @@ import com.covoiturage.backend.reservation.service.ReservationService;
  * @see ReservationRepository
  * @version 1.0
  */
-@ExtendWith(MockitoExtension.class)
+
 class ReservationServiceTest {
 
     @Mock
     private ReservationRepository reservationRepository;
 
+    @Mock
+    private AnnonceRepository annonceRepository;
+
+    @Mock
+    private UtilisateurRepository utilisateurRepository;
+
     @InjectMocks
     private ReservationService reservationService;
+
+    @Transactional
+    @BeforeEach
+    void setup() {
+        MockitoAnnotations.openMocks(this);
+    }
 
     /**
      * Teste la récupération des réservations en attente pour un conducteur.
@@ -123,5 +150,77 @@ class ReservationServiceTest {
         List<Reservation> result = reservationService.getReservationsAccepteesPassager(2L);
 
         assertThat(result).isNotNull();
+    }
+
+    @Test
+    void creerUneReservationValideTest() {
+        Long utilisateurId = 1L;
+        Long annonceId = 2L;
+
+        Annonce annonce = new Annonce();
+        annonce.setId(annonceId);
+        annonce.setNombrePlacesRestantes(3);
+
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setId(utilisateurId);
+
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        Reservation reservation = reservationService.reserver(utilisateurId, 2, annonceId);
+        assertNotNull(reservation);
+        assertEquals(1, annonce.getNombrePlacesRestantes());
+        verify(reservationRepository).save(any());
+    }
+
+    @Test
+    void nombreDePlacesInsuffisantesTest() {
+        Long annonceId = 2L;
+        Long utilisateurId = 1L;
+
+        Annonce annonce = new Annonce();
+        annonce.setNombrePlacesRestantes(1);
+        annonce.setId(annonceId);
+
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setId(utilisateurId);
+
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
+
+        ResponseStatusException responseStatusException = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(1L, 2, annonceId));
+
+        assertEquals(HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
+        assertEquals(1, annonce.getNombrePlacesRestantes());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void utilisateurNonTrouveTest() {
+
+        when(utilisateurRepository.findById(any())).thenReturn(Optional.empty());
+
+        ResponseStatusException responseStatusException = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(999L, 1, 1L));
+        assertEquals(HttpStatus.NOT_FOUND, responseStatusException.getStatusCode());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void annonceNonTrouverTest() {
+        Long utilisateurId = 2L;
+
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setId(utilisateurId);
+
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
+
+        ResponseStatusException responseStatusException = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(2L, 2, 999L));
+
+        assertEquals((HttpStatus.NOT_FOUND), responseStatusException.getStatusCode());
+        verify(reservationRepository, never()).save(any());
     }
 }

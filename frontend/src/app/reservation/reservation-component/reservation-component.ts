@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReservationService, Reservation } from '../reservation-module';
+import { HeaderComponent } from "../../header-component/header-component";
 
 /**
  * Composant responsable de l'affichage et de la gestion
@@ -16,7 +17,7 @@ import { ReservationService, Reservation } from '../reservation-module';
 @Component({
   selector: 'app-reservation-component',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent],
   templateUrl: './reservation-component.html',
   styleUrl: './reservation-component.css',
 })

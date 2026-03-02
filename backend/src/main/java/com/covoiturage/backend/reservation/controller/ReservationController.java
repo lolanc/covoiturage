@@ -7,17 +7,25 @@ import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
+
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+
 import org.springframework.web.bind.annotation.PutMapping;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+
 import com.covoiturage.backend.reservation.model.Reservation;
+import com.covoiturage.backend.reservation.model.ReservationRequest;
 import com.covoiturage.backend.reservation.service.ReservationService;
+
 
 /**
  * Contrôleur REST responsable de la gestion des réservations.
@@ -35,8 +43,7 @@ import com.covoiturage.backend.reservation.service.ReservationService;
 public class ReservationController {
 
     private final ReservationService reservationService;
-
-    /**
+    /* 
      * Constructeur du contrôleur de réservation.
      *
      * @param reservationService service métier de gestion des réservations
@@ -188,5 +195,21 @@ public class ReservationController {
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
+    }
+    /**
+     * Créer une réservation pour une annonce
+     * 
+     * @param idAnnonce l'identifiant de l'annonce extrait du numéro contenu dans l'URL, 
+     * @param requete la requete de réservation
+     * @return une réponse ok si la réservation a belle et bien été créee
+     */
+    @PostMapping("/{idAnnonce}/reserver")
+    public ResponseEntity<Reservation> creerReservation(@PathVariable Long idAnnonce, @RequestBody ReservationRequest requete) {
+  
+        return ResponseEntity.ok(reservationService.reserver(
+            requete.utilisateurId(), 
+            requete.nombrePlaces(),
+            idAnnonce
+        ));
     }
 }
