@@ -60,7 +60,11 @@ public class AnnonceService {
     public List<Annonce> getAnnoncesDuConducteur(Long conducteurId) {
         return annonceRepository.findByConducteurId(conducteurId);
     }
-     public List<Annonce> getAll() {
+    public List<Annonce> getAll() {
         return annonceRepository.findAll();
+    }
+    public Annonce getAnnonceById( Long idAnnonce){
+        return annonceRepository.findById(idAnnonce)
+            .orElseThrow(() -> new RuntimeException("Annonce non trouvée"));
     }
 }

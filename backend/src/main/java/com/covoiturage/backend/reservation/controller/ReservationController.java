@@ -203,7 +203,7 @@ public class ReservationController {
      * @param requete la requete de réservation
      * @return une réponse ok si la réservation a belle et bien été créee
      */
-    @PostMapping("/annonces/{idAnnonce}/reserver")
+    @PostMapping("/{idAnnonce}/reserver")
     public ResponseEntity<Reservation> creerReservation(@PathVariable Long idAnnonce, @RequestBody ReservationRequest requete) {
   
         return ResponseEntity.ok(reservationService.reserver(

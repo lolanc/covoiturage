@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import javax.print.DocFlavor.READER;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -261,9 +263,11 @@ public class ReservationService {
 
             //Création d'une nouvelle réservation
             Reservation reservation = new Reservation();
+            reservation.setDateHeureReservation(LocalDateTime.now());
             reservation.setAnnonce(annonce);
             reservation.setPassager(utilisateur);
             reservation.setNombrePlaces(nombrePlaces);
+            reservation.setStatut(STATUT_EN_ATTENTE);
 
             return reservationRepository.save(reservation);
          

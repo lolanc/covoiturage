@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
+
 
 @Component({
   selector: 'app-page-confirmation',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './page-confirmation.html',
   styleUrl: './page-confirmation.css',
 })

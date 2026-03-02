@@ -1,4 +1,4 @@
 package com.covoiturage.backend.reservation.model;
 
-public record ReservationRequest(Long utilisateurId, Long annonceId, int nombrePlaces){}
+public record ReservationRequest(Long annonceId, Long utilisateurId, int nombrePlaces){}
 

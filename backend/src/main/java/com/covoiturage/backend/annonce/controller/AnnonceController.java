@@ -19,12 +19,10 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.GetMapping;
+
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.covoiturage.backend.annonce.model.Annonce;
-import com.covoiturage.backend.annonce.service.AnnonceService;
-import org.springframework.web.bind.annotation.CrossOrigin;
+
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
@@ -62,5 +60,10 @@ public class AnnonceController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime date) {
         List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart, lieuArrivee, date);
         return ResponseEntity.ok(annonces);
+    }
+     @GetMapping("/{idAnnonce}")
+    public ResponseEntity<Annonce> rechercherDetailAnnonce(@PathVariable Long idAnnonce){
+        Annonce annonce = annonceService.getAnnonceById(idAnnonce);
+        return ResponseEntity.ok(annonce);
     }
 }
