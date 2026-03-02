@@ -15,12 +15,9 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -53,9 +50,9 @@ import jakarta.transaction.Transactional;
 class ReservationServiceTest {
 
     @Mock
-    private  ReservationRepository reservationRepository;
+    private ReservationRepository reservationRepository;
 
-    @Mock 
+    @Mock
     private AnnonceRepository annonceRepository;
 
     @Mock
@@ -156,75 +153,74 @@ class ReservationServiceTest {
     }
 
     @Test
-    void creerUneReservationValideTest(){
+    void creerUneReservationValideTest() {
         Long utilisateurId = 1L;
         Long annonceId = 2L;
 
         Annonce annonce = new Annonce();
         annonce.setId(annonceId);
         annonce.setNombrePlacesRestantes(3);
-        
+
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setId(utilisateurId);
-        
+
         when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
         when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> i.getArguments()[0]);
 
-        Reservation reservation = reservationService.reserver(utilisateurId,2, annonceId);
+        Reservation reservation = reservationService.reserver(utilisateurId, 2, annonceId);
         assertNotNull(reservation);
         assertEquals(1, annonce.getNombrePlacesRestantes());
         verify(reservationRepository).save(any());
     }
-        
+
     @Test
-    void nombreDePlacesInsuffisantesTest(){
+    void nombreDePlacesInsuffisantesTest() {
         Long annonceId = 2L;
         Long utilisateurId = 1L;
-        
+
         Annonce annonce = new Annonce();
         annonce.setNombrePlacesRestantes(1);
         annonce.setId(annonceId);
 
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setId(utilisateurId);
-        
-    
+
         when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
         when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
 
-        ResponseStatusException  responseStatusException = assertThrows(ResponseStatusException.class
-            , () -> reservationService.reserver(1L, 2, annonceId));
+        ResponseStatusException responseStatusException = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(1L, 2, annonceId));
 
-        assertEquals(HttpStatus.BAD_REQUEST,responseStatusException.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, responseStatusException.getStatusCode());
         assertEquals(1, annonce.getNombrePlacesRestantes());
-        verify(reservationRepository,never()).save(any());
+        verify(reservationRepository, never()).save(any());
     }
 
     @Test
-    void utilisateurNonTrouveTest(){
+    void utilisateurNonTrouveTest() {
 
         when(utilisateurRepository.findById(any())).thenReturn(Optional.empty());
 
         ResponseStatusException responseStatusException = assertThrows(ResponseStatusException.class,
-             () -> reservationService.reserver(999L, 1, 1L));
-        assertEquals( HttpStatus.NOT_FOUND,responseStatusException.getStatusCode());
-        verify(reservationRepository,never()).save(any());    
+                () -> reservationService.reserver(999L, 1, 1L));
+        assertEquals(HttpStatus.NOT_FOUND, responseStatusException.getStatusCode());
+        verify(reservationRepository, never()).save(any());
     }
 
     @Test
-    void annonceNonTrouverTest(){
+    void annonceNonTrouverTest() {
         Long utilisateurId = 2L;
-    
+
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setId(utilisateurId);
-    
-        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
-        
-        ResponseStatusException  responseStatusException = assertThrows(ResponseStatusException.class
-            , () -> reservationService.reserver(2L, 2,999L));
 
-        assertEquals((HttpStatus.NOT_FOUND),responseStatusException.getStatusCode());
-        verify(reservationRepository,never()).save(any());
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
+
+        ResponseStatusException responseStatusException = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(2L, 2, 999L));
+
+        assertEquals((HttpStatus.NOT_FOUND), responseStatusException.getStatusCode());
+        verify(reservationRepository, never()).save(any());
     }
 }
