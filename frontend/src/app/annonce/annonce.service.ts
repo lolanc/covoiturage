@@ -8,6 +8,10 @@ export class AnnonceService {
 
 constructor(private http: HttpClient) {}
 
+private readonly apiUrl = 'http://localhost:8080/api/annonces'
+getAll(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl);
+}
 rechercher(depart: string, arrivee: string, date: string): Observable<any[]> {
   const dateTime = date + 'T00:00:00'; // ← convertit la date en datetime
 

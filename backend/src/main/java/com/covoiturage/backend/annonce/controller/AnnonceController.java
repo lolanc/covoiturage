@@ -36,6 +36,11 @@ public class AnnonceController {
     public AnnonceController(AnnonceService annonceService) {
         this.annonceService = annonceService;
     }
+    @GetMapping
+    public ResponseEntity<List<Annonce>> getAllAnnonces(){
+        List<Annonce> annonces = annonceService.getAll();
+        return ResponseEntity.ok(annonces);
+    }
 
     @PostMapping("/annoncer")
     public ResponseEntity<Void> posterUneAnnonce(@Valid @RequestBody Annonce annonce, @RequestParam String prenom,

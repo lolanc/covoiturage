@@ -60,4 +60,7 @@ public class AnnonceService {
     public List<Annonce> getAnnoncesDuConducteur(Long conducteurId) {
         return annonceRepository.findByConducteurId(conducteurId);
     }
+     public List<Annonce> getAll() {
+        return annonceRepository.findAll();
+    }
 }
