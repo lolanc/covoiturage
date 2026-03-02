@@ -12,11 +12,19 @@ class GestionnaireExceptionGlobalTest {
 
     private GestionnaireExceptionGlobal gestionnaireExceptionGlobal;
 
+    /**
+     * Initialise une nouvelle instance du gestionnaire d'exceptions avant chaque
+     * test.
+     */
     @BeforeEach
     void setUp() {
         gestionnaireExceptionGlobal = new GestionnaireExceptionGlobal();
     }
 
+    /**
+     * Vérifie que la gestion d'une exception de lieux identiques retourne le statut
+     * HTTP 400 (Bad Request) avec le message attendu.
+     */
     @Test
     void testLieuxIdentiquesException_DoitRetournerBadRequest() {
         LieuxIdentiquesException exception = new LieuxIdentiquesException();
@@ -30,6 +38,10 @@ class GestionnaireExceptionGlobalTest {
                 reponse.getBody().message());
     }
 
+    /**
+     * Vérifie que la gestion d'une exception de chevauchement de trajets retourne
+     * le statut HTTP 409 (Conflict) avec le message attendu.
+     */
     @Test
     void testChevauchementTrajetsException_DoitRetournerConflict() {
         ChevauchementTrajetsException exception = new ChevauchementTrajetsException();

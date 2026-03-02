@@ -26,6 +26,10 @@ class UtilisateurServiceTest {
         @InjectMocks
         private UtilisateurService utilisateurService;
 
+        /**
+         * Vérifie que le service retourne un utilisateur existant sans effectuer de
+         * sauvegarde.
+         */
         @Test
         void testRechercherOuCreerUtilisateur_UtilisateurExistant() {
                 when(utilisateurRepositoryMock.findByPrenomAndNom("Olivier", "Desjardins"))
@@ -39,6 +43,10 @@ class UtilisateurServiceTest {
                 verify(utilisateurRepositoryMock, never()).save(any());
         }
 
+        /**
+         * Vérifie que le service crée et sauvegarde un utilisateur lorsque celui-ci
+         * n'existe pas encore.
+         */
         @Test
         void testRechercherOuCreerUtilisateur_UtilisateurInexistant() {
                 when(utilisateurRepositoryMock.findByPrenomAndNom("Marie", "Dubois"))

@@ -39,11 +39,17 @@ class AnnonceServiceTests {
 
         private Utilisateur olivierDesjardins;
 
+        /**
+         * Prépare un utilisateur de référence utilisé dans les scénarios de test.
+         */
         @BeforeEach
         void setUp() {
                 olivierDesjardins = new Utilisateur("Olivier", "Desjardins", "olivier.desjardins@gmail.com");
         }
 
+        /**
+         * Vérifie qu'une annonce valide est créée et sauvegardée avec succès.
+         */
         @Test
         void testCreerAnnonce_Succes() {
                 when(utilisateurServiceMock.rechercherOuCreerUtilisateur("Olivier", "Desjardins"))
@@ -63,6 +69,10 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock).save(annonce);
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsque le lieu de départ et le lieu
+         * d'arrivée sont identiques.
+         */
         @Test
         void testCreerAnnonce_LanceException_SiLieuxIdentiques() {
                 Annonce annonce = new Annonce();
@@ -78,6 +88,10 @@ class AnnonceServiceTests {
                 verifyNoInteractions(annonceRepositoryMock);
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsqu'une annonce chevauche une annonce
+         * existante dans la même plage horaire.
+         */
         @Test
         void testCreerAnnonce_LanceException_SiChevauchement() {
                 when(utilisateurServiceMock.rechercherOuCreerUtilisateur("Olivier", "Desjardins"))
