@@ -15,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
@@ -25,7 +27,20 @@ import com.covoiturage.backend.reservation.exception.ReservationStatutInvalideEx
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
+/**
+ * Tests unitaires pour le ReservationService.
+ * 
+ * Ces tests couvrent toutes les fonctionnalités du service :
+ * - Consultation des réservations (conducteur et passager)
+ * - Création de réservations
+ * - Acceptation et refus de réservations
+ * - Annulation de réservations
+ * 
+ * @see ReservationService
+ * @version 1.0
+ */
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
 
@@ -34,6 +49,9 @@ class ReservationServiceTest {
 
     @Mock
     private AnnonceRepository annonceRepository;
+
+    @Mock
+    private UtilisateurRepository utilisateurRepository;
 
     @InjectMocks
     private ReservationService reservationService;
@@ -45,19 +63,16 @@ class ReservationServiceTest {
 
     @BeforeEach
     void setUp() {
-        // Créer les entités avec des valeurs par défaut
         conducteur = new Utilisateur();
         passager = new Utilisateur();
         annonce = new Annonce();
         reservation = new Reservation();
         
-        // Utiliser la réflexion pour définir les IDs (car pas de setters publics)
         setField(conducteur, "id", 1L);
         setField(passager, "id", 2L);
         setField(annonce, "id", 1L);
         setField(reservation, "idReservation", 1L);
         
-        // Configurer l'annonce
         annonce.setConducteur(conducteur);
         annonce.setLieuDepart("Montréal");
         annonce.setLieuArrivee("Québec");
@@ -67,7 +82,6 @@ class ReservationServiceTest {
         annonce.setDateHeureDepart(LocalDateTime.now().plusDays(1));
         annonce.setDateHeureCreation(LocalDateTime.now());
 
-        // Configurer la réservation
         reservation.setAnnonce(annonce);
         reservation.setPassager(passager);
         reservation.setStatut("EN ATTENTE");
@@ -75,7 +89,6 @@ class ReservationServiceTest {
         reservation.setDateHeureReservation(LocalDateTime.now());
     }
 
-    // Méthode helper pour définir les champs privés via réflexion
     private void setField(Object target, String fieldName, Object value) {
         try {
             var field = target.getClass().getDeclaredField(fieldName);
@@ -85,8 +98,6 @@ class ReservationServiceTest {
             throw new RuntimeException(e);
         }
     }
-
-    // ========== TESTS DE CONSULTATION ==========
 
     @Test
     void testObtenirReservationParId_Existe() {
@@ -106,13 +117,117 @@ class ReservationServiceTest {
     }
 
     @Test
+    void testGetReservationsAcceptees() {
+        List<Reservation> mockList = Arrays.asList(reservation);
+        when(reservationRepository.findReservationsAccepteesParConducteur(1L)).thenReturn(mockList);
+        List<Reservation> result = reservationService.getReservationsAcceptees(1L);
+        assertNotNull(result);
+    }
+
+    @Test
     void testCountReservationsEnAttente() {
         when(reservationRepository.countReservationsEnAttenteParConducteur(1L)).thenReturn(3L);
         long count = reservationService.countReservationsEnAttente(1L);
         assertEquals(3L, count);
     }
 
-    // ========== TESTS D'ACCEPTATION ==========
+    @Test
+    void testGetReservationsEnAttentePassager() {
+        List<Reservation> mockList = Arrays.asList(reservation);
+        when(reservationRepository.findReservationsEnAttenteParPassager(2L)).thenReturn(mockList);
+        List<Reservation> result = reservationService.getReservationsEnAttentePassager(2L);
+        assertNotNull(result);
+    }
+
+    @Test
+    void testGetReservationsAccepteesPassager() {
+        List<Reservation> mockList = Arrays.asList(reservation);
+        when(reservationRepository.findReservationsAccepteesParPassager(2L)).thenReturn(mockList);
+        List<Reservation> result = reservationService.getReservationsAccepteesPassager(2L);
+        assertNotNull(result);
+    }
+
+    @Test
+    void testCreerReservation_Succes() {
+        Long utilisateurId = 1L;
+        Long annonceId = 2L;
+
+        Annonce annonce = new Annonce();
+        annonce.setId(annonceId);
+        annonce.setNombrePlacesRestantes(3);
+
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setId(utilisateurId);
+
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        Reservation reservation = reservationService.reserver(utilisateurId, 2, annonceId);
+        
+        assertNotNull(reservation);
+        assertEquals("EN ATTENTE", reservation.getStatut());
+        assertEquals(3, annonce.getNombrePlacesRestantes());
+        verify(reservationRepository).save(any());
+        verify(annonceRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreerReservation_PlacesInsuffisantes() {
+        Long annonceId = 2L;
+        Long utilisateurId = 1L;
+
+        Annonce annonce = new Annonce();
+        annonce.setNombrePlacesRestantes(1);
+        annonce.setId(annonceId);
+
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setId(utilisateurId);
+
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(utilisateur));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(utilisateurId, 2, annonceId));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(1, annonce.getNombrePlacesRestantes());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreerReservation_UtilisateurNonTrouve() {
+        Long annonceId = 1L;
+        
+        Annonce annonce = new Annonce();
+        annonce.setId(annonceId);
+        annonce.setNombrePlacesRestantes(3);
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
+        
+        when(utilisateurRepository.findById(any())).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(999L, 1, annonceId));
+        
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Utilisateur"));
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreerReservation_AnnonceNonTrouvee() {
+        Long utilisateurId = 2L;
+        Long annonceId = 999L;
+
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> reservationService.reserver(utilisateurId, 2, annonceId));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertTrue(exception.getReason().contains("Annonce"));
+        verify(reservationRepository, never()).save(any());
+    }
 
     @Test
     void testAccepterReservation_Succes() {
@@ -159,8 +274,6 @@ class ReservationServiceTest {
             () -> reservationService.accepterReservation(1L, 1L));
     }
 
-    // ========== TESTS DE REFUS ==========
-
     @Test
     void testRefuserReservation_Succes() {
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
@@ -180,8 +293,6 @@ class ReservationServiceTest {
         assertThrows(ReservationNotFoundException.class, 
             () -> reservationService.refuserReservation(999L, 1L));
     }
-
-    // ========== TESTS D'ANNULATION ==========
 
     @Test
     void testAnnulerReservation_ReservationEnAttente() {
