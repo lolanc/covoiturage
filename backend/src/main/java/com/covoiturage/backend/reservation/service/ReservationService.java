@@ -259,7 +259,6 @@ public class ReservationService {
                      "Nombre de places insuffisantes pour ce trajet."
                 );
             }
-            annonce.setNombrePlacesRestantes(annonce.getNombrePlacesRestantes() - nombrePlaces);
 
             //Création d'une nouvelle réservation
             Reservation reservation = new Reservation();
