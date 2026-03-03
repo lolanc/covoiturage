@@ -2,9 +2,11 @@ package com.covoiturage.backend.reservation.model;
 
 import java.time.LocalDateTime;
 import com.covoiturage.backend.annonce.model.Annonce;
+import com.covoiturage.backend.annonce.model.ConvertisseurDateHeureLocaleEnTexte;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -80,6 +82,7 @@ public class Reservation {
      */
     @Column(nullable = false)
     @NotNull(message = "La date et l'heure de la réservation sont requises.")
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     private LocalDateTime dateHeureReservation;
 
     /**
@@ -87,6 +90,7 @@ public class Reservation {
      * Renseigné uniquement lorsque la réservation est acceptée ou refusée.
      * Peut être nul si la réservation est toujours en attente.
      */
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     private LocalDateTime dateHeureDecision;
 
     /**
