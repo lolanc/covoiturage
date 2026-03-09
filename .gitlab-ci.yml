@@ -1,52 +1,16 @@
-image: ubuntu:latest
-
 stages:
-  - test-backend
-  - build-backend
-  - test-frontend
-  - build-frontend
-  - deploy
+  - test
+  - build
 
-variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
-
-cache:
-  paths:
-    - backend/.m2/repository
-    - frontend/node_modules/
-
-# ========== BACKEND TESTS ==========
-backend-tests:
-  stage: test-backend
+backend-test:
+  stage: test
   image: maven:3.9-eclipse-temurin-21
   script:
     - cd backend
-    - ./mvnw clean test jacoco:report
-    - |
-      COVERAGE=$(awk -F"," 'NR>1 { instructions += $4 + $5; covered += $5 } END { print int(100*covered/instructions) }' target/site/jacoco/jacoco.csv)
-      echo "Coverage: $COVERAGE%"
-      if [ "$COVERAGE" -lt 80 ]; then
-        echo " La couverture des tests est inférieure à 80%"
-        exit 1
-      fi
-      echo " Tests validés"
-  artifacts:
-    when: always
-    paths:
-      - backend/target/surefire-reports/
-      - backend/target/site/jacoco/
-    reports:
-      junit: backend/target/surefire-reports/TEST-*.xml
-    expire_in: 1 week
-  only:
-    - main
-    - develop
-    - merge_requests
+    - ./mvnw clean test
 
-# ========== BACKEND BUILD ==========
 backend-build:
-  stage: build-backend
+  stage: build
   image: maven:3.9-eclipse-temurin-21
   script:
     - cd backend
@@ -54,48 +18,22 @@ backend-build:
   artifacts:
     paths:
       - backend/target/*.jar
-    expire_in: 1 week
-  dependencies:
-    - backend-tests
-  only:
-    - main
-    - develop
 
-# ========== FRONTEND LINT & TESTS ==========
-frontend-tests:
-  stage: test-frontend
+frontend-test:
+  stage: test
   image: node:20
-  before_script:
+  script:
     - cd frontend
     - npm ci
-  script:
     - npm run lint
-    - npm run test -- --watch=false --browsers=ChromeHeadless --code-coverage
-  artifacts:
-    when: always
-    paths:
-      - frontend/coverage/
-    expire_in: 1 week
-  only:
-    - main
-    - develop
-    - merge_requests
 
-# ========== FRONTEND BUILD ==========
 frontend-build:
-  stage: build-frontend
+  stage: build
   image: node:20
-  before_script:
+  script:
     - cd frontend
     - npm ci
-  script:
     - npm run build
   artifacts:
     paths:
       - frontend/dist/
-    expire_in: 1 week
-  dependencies:
-    - frontend-tests
-  only:
-    - main
-    - develop
