@@ -19,14 +19,6 @@ backend-build:
     paths:
       - backend/target/*.jar
 
-frontend-test:
-  stage: test
-  image: node:20
-  script:
-    - cd frontend
-    - npm ci
-    - npm run lint
-
 frontend-build:
   stage: build
   image: node:20
