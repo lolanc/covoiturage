@@ -252,20 +252,19 @@ public class ReservationService {
      */
     @Transactional
     public Reservation  reserver (Long utilisateurId,int nombrePlaces, Long annonceId) {
-            //Validation des données existances
+
             Annonce annonce = annonceRepository.findById(annonceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Annonce non trouvée"));
 
             Utilisateur utilisateur = utilisateurRepository.findById(utilisateurId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Utilisateur non trouvé"));
-            //Validation du nombre de places restantes
+
             if (annonce.getNombrePlacesRestantes() < nombrePlaces) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                      "Nombre de places insuffisantes pour ce trajet."
                 );
             }
 
-            //Création d'une nouvelle réservation
             Reservation reservation = new Reservation();
             reservation.setDateHeureReservation(LocalDateTime.now());
             reservation.setAnnonce(annonce);
