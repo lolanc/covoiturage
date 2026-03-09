@@ -36,7 +36,7 @@ export class AnnonceComponent implements OnInit {
 
   conducteurId = 1; // Olivier - à rendre dynamique plus tard
 
-  constructor(private annonceService: AnnonceService) { }
+  constructor(private readonly annonceService: AnnonceService) { }
 
   ngOnInit(): void {
     this.chargerAnnonces();
