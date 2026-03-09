@@ -19,6 +19,7 @@ import com.covoiturage.backend.reservation.repository.ReservationRepository;
 
 import com.covoiturage.backend.reservation.exception.ReservationNotFoundException;
 import com.covoiturage.backend.reservation.exception.ConducteurNonAutoriseException;
+import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.reservation.exception.ReservationStatutInvalideException;
 import com.covoiturage.backend.reservation.exception.PlacesInsuffisantesException;
 
@@ -154,6 +155,10 @@ public class ReservationService {
         }
 
         Annonce annonce = reservation.getAnnonce();
+
+        if (annonce.getDateHeureDepart().isBefore(LocalDateTime.now())) {
+            throw new DatePasseeException("Impossible d'accepter une réservation pour un trajet passé.");
+        }
 
         if (annonce.getNombrePlacesRestantes() < reservation.getNombrePlaces()) {
             throw new PlacesInsuffisantesException();

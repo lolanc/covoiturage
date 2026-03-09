@@ -1,4 +1,4 @@
-package com.covoiturage.backend.Annonce;
+package com.covoiturage.backend.annonce.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -18,7 +18,7 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
      * lorsque la date avec l'heure est nulle.
      */
     @Test
-    void testConvertirDateHeureLocaleEnTexte_AvecDateHeureNull() {
+    void testConvertirDateHeureLocaleEnTexteAvecDateHeureNull() {
         String resultat = convertisseur.convertToDatabaseColumn(null);
         assertNull(resultat);
     }
@@ -28,7 +28,7 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
      * données produit la chaîne attendue.
      */
     @Test
-    void testConvertirDateHeureLocaleEnTexte_AvecDateHeureValide() {
+    void testConvertirDateHeureLocaleEnTexteAvecDateHeureValide() {
         LocalDateTime dateHeure = LocalDateTime.of(2026, 3, 18, 12, 0);
         String resultat = convertisseur.convertToDatabaseColumn(dateHeure);
         assertEquals("2026-03-18 12:00:00", resultat);
@@ -39,7 +39,7 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
      * null.
      */
     @Test
-    void testConvertirDateHeureLocaleEnTexte_AvecValeurBaseDeDonneesNull() {
+    void testConvertirDateHeureLocaleEnTexteAvecValeurBaseDeDonneesNull() {
         LocalDateTime resultat = convertisseur.convertToEntityAttribute(null);
         assertNull(resultat);
     }
@@ -49,7 +49,7 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
      * null.
      */
     @Test
-    void testConvertirDateHeureLocaleEnTexte_AvecValeurBaseDeDonneesVide() {
+    void testConvertirDateHeureLocaleEnTexteAvecValeurBaseDeDonneesVide() {
         LocalDateTime resultat = convertisseur.convertToEntityAttribute("");
         assertNull(resultat);
     }
@@ -60,7 +60,7 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
      * format.
      */
     @Test
-    void testConvertirDateHeureLocaleEnTexte_AvecDateHeureColonneValide() {
+    void testConvertirDateHeureLocaleEnTexteAvecDateHeureColonneValide() {
         String dateHeureColonne = "2026-03-20 10:00:00";
         LocalDateTime resultat = convertisseur.convertToEntityAttribute(dateHeureColonne);
         assertEquals(LocalDateTime.of(2026, 3, 20, 10, 0), resultat);

@@ -42,7 +42,6 @@ public class Annonce {
     @Column(nullable = false)
     @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     @NotNull(message = "Erreur: La date et l'heure de départ sont obligatoires.")
-    @Future(message = "Erreur: La date et l'heure de départ doivent être postérieure à maintenant.")
     private LocalDateTime dateHeureDepart;
 
     @Column(nullable = false)

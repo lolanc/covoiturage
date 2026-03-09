@@ -47,4 +47,15 @@ public class GestionnaireExceptionGlobal {
                 .body(new ErreurReponse(message));
     }
 
+    /**
+     * Gère les exceptions de dates passée.
+     *
+     * @param e exception de date capturée
+     * @return réponse d'erreur contenant le message associéß
+     */
+    @ExceptionHandler(DatePasseeException.class)
+    public ResponseEntity<ErreurReponse> gererDatePassee(DatePasseeException ex) {
+        ErreurReponse erreur = new ErreurReponse(ex.getMessage());
+        return new ResponseEntity<>(erreur, HttpStatus.BAD_REQUEST);
+    }
 }

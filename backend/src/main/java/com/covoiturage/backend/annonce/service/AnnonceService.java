@@ -7,6 +7,7 @@ import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
+import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
@@ -31,6 +32,15 @@ public class AnnonceService {
      * @param nom     nom du conducteur
      */
     public void creerAnnonce(Annonce annonce, String prenom, String nom) {
+
+        if (annonce.getLieuDepart().equalsIgnoreCase(annonce.getLieuArrivee())) {
+            throw new LieuxIdentiquesException();
+        }
+
+        if (annonce.getDateHeureDepart().isBefore(LocalDateTime.now())) {
+            throw new DatePasseeException();
+        }
+
         if (!validerLieuxTrajet(annonce.getLieuDepart(), annonce.getLieuArrivee())) {
             throw new LieuxIdentiquesException();
         }
