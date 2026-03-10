@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnonceRechercheComponent } from '../annonce-recherche/annonce-recherche-component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { AnnonceCarteComponent } from '../annonce-carte-component/annonce-carte-component';
+import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-component/annonce-carte-component';
 
 describe('AnnonceRechercheComponent', () => {
   let component: AnnonceRechercheComponent;

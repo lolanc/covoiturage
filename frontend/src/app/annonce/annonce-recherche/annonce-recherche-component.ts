@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AnnonceService } from '../annonce.service';
 import { HeaderComponent } from "../../header-component/header-component";
-import { AnnonceCarteComponent } from '../annonce-carte-component/annonce-carte-component';
+import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-component/annonce-carte-component';
 import { Router } from '@angular/router'
 import { ReservationService } from '../../reservation/service/reservation-service';
 
