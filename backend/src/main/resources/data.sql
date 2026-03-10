@@ -20,21 +20,21 @@ INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (5, 'Gagnon', 
 
 -- Annonces d'Olivier (Conducteur ID=1)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (1, 1, 'Montréal', 'Québec', '2026-03-01 08:00:00', 4, 2, 25.0, '2026-02-18 22:00:00', 'Trajet direct par l''autoroute 20. Départ ponctuel.');
+VALUES (1, 1, 'Montréal', 'Québec', '2026-04-01 08:00:00', 4, 2, 25.0, '2026-02-18 22:00:00', 'Trajet direct par l''autoroute 20. Départ ponctuel.');
 
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description) 
-VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-03-02 10:00:00', 3, 2, 28.0, '2026-02-18 23:00:00', 'Arrêt possible à Berthierville. Bagages légers seulement.');
+VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-04-02 10:00:00', 3, 2, 28.0, '2026-02-18 23:00:00', 'Arrêt possible à Berthierville. Bagages légers seulement.');
 
 -- Annonce de Marie (Conducteur ID=4)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description) 
-VALUES (3, 4, 'Québec', 'Montréal', '2026-03-03 09:00:00', 3, 2, 30.0, '2026-02-19 10:00:00', 'Véhicule climatisé. Musique au choix des passagers.');
+VALUES (3, 4, 'Québec', 'Montréal', '2026-04-03 09:00:00', 3, 2, 30.0, '2026-02-19 10:00:00', 'Véhicule climatisé. Musique au choix des passagers.');
 
 -- ========== RÉSERVATIONS POUR OLIVIER (Conducteur ID=1) ==========
 
 -- ANNONCE 1 : Montréal → Québec (4 places, 1 restante)
 -- EN ATTENTE (1)
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation) 
-VALUES (1, 1, 2, 'EN ATTENTE', 1, '2026-02-18 23:00:00');
+VALUES (1, 1, 2, 'EN ATTENTE', 1, '2026-04-18 23:00:00');
 
 -- ACCEPTÉES (2)
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision) 
