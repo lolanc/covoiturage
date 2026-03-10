@@ -8,65 +8,144 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
+/**
+ * Entité JPA représentant un utilisateur de l'application de covoiturage.
+ * 
+ * Un utilisateur peut agir soit comme conducteur (celui qui publie des annonces),
+ * soit comme passager (celui qui réserve des places dans les annonces).
+ * Le même utilisateur peut alterner entre ces deux rôles selon les trajets.
+ * 
+ * @see com.covoiturage.backend.annonce.model.Annonce
+ * @see com.covoiturage.backend.reservation.model.Reservation
+ */
 @Entity
 @Table(name = "utilisateur")
 public class Utilisateur {
+
+    /**
+     * Identifiant unique de l'utilisateur.
+     * Généré automatiquement par la base de données.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Nom de famille de l'utilisateur.
+     * Ce champ est obligatoire et ne peut pas être nul.
+     */
     @Column(nullable = false)
     @NotNull
     private String nom;
 
+    /**
+     * Prénom de l'utilisateur.
+     * Ce champ est obligatoire et ne peut pas être nul.
+     */
     @Column(nullable = false)
     @NotNull
     private String prenom;
 
+    /**
+     * Adresse email de l'utilisateur.
+     * Ce champ doit être unique dans la base de données et ne peut pas être nul.
+     * Il sert d'identifiant principal pour l'utilisateur.
+     */
     @Column(unique = true, nullable = false)
     @NotNull
     private String email;
 
+    /**
+     * Constructeur par défaut requis par JPA.
+     * Ne doit pas être utilisé directement dans le code métier.
+     */
     public Utilisateur() {
         // Constructeur par défaut requis par JPA
     }
 
+    /**
+     * Construit un nouvel utilisateur avec les informations fournies.
+     * 
+     * @param prenom le prénom de l'utilisateur
+     * @param nom    le nom de famille de l'utilisateur
+     * @param email  l'adresse email unique de l'utilisateur
+     */
     public Utilisateur(String prenom, String nom, String email) {
         this.prenom = prenom;
         this.nom = nom;
         this.email = email;
     }
 
+    /**
+     * Retourne l'identifiant unique de l'utilisateur.
+     * 
+     * @return l'identifiant de l'utilisateur, ou null si l'entité n'a pas encore été persistée
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Retourne le nom de famille de l'utilisateur.
+     * 
+     * @return le nom de l'utilisateur
+     */
     public String getNom() {
         return nom;
     }
 
+    /**
+     * Retourne le prénom de l'utilisateur.
+     * 
+     * @return le prénom de l'utilisateur
+     */
     public String getPrenom() {
         return prenom;
     }
 
+    /**
+     * Retourne l'adresse email de l'utilisateur.
+     * 
+     * @return l'email de l'utilisateur
+     */
     public String getEmail() {
         return email;
     }
 
-    public void setId(Long id){
+    /**
+     * Modifie l'identifiant de l'utilisateur.
+     * Cette méthode est principalement utilisée dans les tests.
+     * 
+     * @param id le nouvel identifiant
+     */
+    public void setId(Long id) {
         this.id = id;
     }
-    
+
+    /**
+     * Modifie le nom de famille de l'utilisateur.
+     * 
+     * @param nom le nouveau nom
+     */
     public void setNom(String nom) {
         this.nom = nom;
     }
 
+    /**
+     * Modifie le prénom de l'utilisateur.
+     * 
+     * @param prenom le nouveau prénom
+     */
     public void setPrenom(String prenom) {
         this.prenom = prenom;
     }
 
+    /**
+     * Modifie l'adresse email de l'utilisateur.
+     * 
+     * @param email la nouvelle adresse email
+     */
     public void setEmail(String email) {
         this.email = email;
     }
-
 }

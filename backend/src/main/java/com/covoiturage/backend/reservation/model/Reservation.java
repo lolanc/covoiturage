@@ -110,6 +110,16 @@ public class Reservation {
     }
 
     /**
+    * Modifie l'identifiant de la réservation.
+    * Utilisé principalement pour les tests.
+    * 
+    * @param idReservation le nouvel identifiant
+    */
+    public void setIdReservation(Long idReservation) {
+        this.idReservation = idReservation;
+    }
+    
+    /**
      * Retourne l'annonce associée à cette réservation.
      * 
      * @return l'annonce de covoiturage concernée

@@ -1,0 +1,48 @@
+stages:
+  - test
+  - build
+
+backend-test:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - cd backend
+    - ./mvnw clean test jacoco:report
+    - |
+      echo " Vérification de la couverture de tests..."
+      COVERAGE=$(awk -F"," 'NR>1 { instructions += $4 + $5; covered += $5 } END { print int(100*covered/instructions) }' target/site/jacoco/jacoco.csv)
+      echo "Couverture actuelle: $COVERAGE%"
+      if [ "$COVERAGE" -lt 80 ]; then
+        echo " ÉCHEC: La couverture ($COVERAGE%) est inférieure au seuil requis (80%)"
+        exit 1
+      fi
+      echo " SUCCÈS: La couverture ($COVERAGE%) atteint le seuil requis (80%)"
+  artifacts:
+    when: always
+    paths:
+      - backend/target/site/jacoco/
+      - backend/target/surefire-reports/
+    expire_in: 1 week
+
+backend-build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - cd backend
+    - ./mvnw clean package -DskipTests
+  artifacts:
+    paths:
+      - backend/target/*.jar
+    expire_in: 1 week
+
+frontend-build:
+  stage: build
+  image: node:20
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 week

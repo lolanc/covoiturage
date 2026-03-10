@@ -35,7 +35,7 @@ class AnnonceControllerTest {
     private AnnonceService annonceService;
 
 @Test
-void rechercherTrajet_ok() throws Exception {
+void rechercherTrajetOk() throws Exception {
     LocalDateTime expectedDate = LocalDateTime.of(2025, 3, 1, 0, 0);
 
     when(annonceService.rechercherAnnonces("Montréal", "Québec", expectedDate))

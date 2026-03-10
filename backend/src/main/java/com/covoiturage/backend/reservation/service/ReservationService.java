@@ -19,6 +19,7 @@ import com.covoiturage.backend.reservation.repository.ReservationRepository;
 
 import com.covoiturage.backend.reservation.exception.ReservationNotFoundException;
 import com.covoiturage.backend.reservation.exception.ConducteurNonAutoriseException;
+import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.reservation.exception.ReservationStatutInvalideException;
 import com.covoiturage.backend.reservation.exception.PlacesInsuffisantesException;
 
@@ -155,6 +156,10 @@ public class ReservationService {
 
         Annonce annonce = reservation.getAnnonce();
 
+        if (annonce.getDateHeureDepart().isBefore(LocalDateTime.now())) {
+            throw new DatePasseeException("Impossible d'accepter une réservation pour un trajet passé.");
+        }
+
         if (annonce.getNombrePlacesRestantes() < reservation.getNombrePlaces()) {
             throw new PlacesInsuffisantesException();
         }
@@ -247,21 +252,19 @@ public class ReservationService {
      */
     @Transactional
     public Reservation  reserver (Long utilisateurId,int nombrePlaces, Long annonceId) {
-            //Validation des données existances
+
             Annonce annonce = annonceRepository.findById(annonceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Annonce non trouvée"));
 
             Utilisateur utilisateur = utilisateurRepository.findById(utilisateurId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Utilisateur non trouvé"));
-            //Validation du nombre de places restantes
+
             if (annonce.getNombrePlacesRestantes() < nombrePlaces) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                      "Nombre de places insuffisantes pour ce trajet."
                 );
             }
-            annonce.setNombrePlacesRestantes(annonce.getNombrePlacesRestantes() - nombrePlaces);
 
-            //Création d'une nouvelle réservation
             Reservation reservation = new Reservation();
             reservation.setDateHeureReservation(LocalDateTime.now());
             reservation.setAnnonce(annonce);
