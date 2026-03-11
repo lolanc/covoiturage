@@ -1,7 +1,7 @@
 export interface ReservationRequest {
   idAnnonce: number;
   utilisateurId: number;
-  nombrePlaces: number; 
+  nombrePlaces: number;
 }
 
 export interface Reservation {
@@ -9,5 +9,5 @@ export interface Reservation {
   idAnnonce: number;
   utilisateurId: number;
   nombrePlaces: number;
-  status: string; 
+  status: string;
 }

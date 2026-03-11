@@ -7,16 +7,18 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class ConvertisseurDateHeureLocaleEnTexte implements AttributeConverter<LocalDateTime, String> {
+public class ConvertisseurDateHeureLocaleEnTexte
+        implements AttributeConverter<LocalDateTime, String> {
 
-    private static final DateTimeFormatter FORMAT_SQL = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter FORMAT_SQL = DateTimeFormatter
+            .ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
      * Convertit une date avec heure locale vers son format texte SQL.
      *
      * @param dateHeureLocale date et heure à convertir
-     * @return représentation texte au format yyyy-MM-dd HH:mm:ss, ou
-     *         null si l'entrée est nulle
+     * @return représentation texte au format yyyy-MM-dd HH:mm:ss, ou null si
+     *         l'entrée est nulle
      */
     @Override
     public String convertToDatabaseColumn(LocalDateTime dateHeureLocale) {

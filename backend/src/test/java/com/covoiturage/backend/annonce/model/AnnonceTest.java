@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
-import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 class AnnonceTest {
@@ -23,7 +22,8 @@ class AnnonceTest {
     private static final int DEUX_PLACES = 2;
     private static final double PRIX_25 = 25.0;
     private static final double PRIX_20 = 20.0;
-    private static final LocalDateTime DATE_TEST = LocalDateTime.of(2027, 4, 15, 8, 0);
+    private static final LocalDateTime DATE_TEST = LocalDateTime.of(2027, 4, 15,
+        8, 0);
 
     // ========== TESTS CONSTRUCTEURS ==========
 
@@ -44,14 +44,8 @@ class AnnonceTest {
 
     @Test
     void testConstructeurAvecParametres() {
-        Annonce annonce = new Annonce(
-            MONTREAL,
-            QUEBEC,
-            DATE_TEST,
-            QUATRE_PLACES,
-            PRIX_25,
-            TRAJET_CONFORTABLE
-        );
+        Annonce annonce = new Annonce(MONTREAL, QUEBEC, DATE_TEST,
+            QUATRE_PLACES, PRIX_25, TRAJET_CONFORTABLE);
 
         assertNotNull(annonce);
         assertEquals(MONTREAL, annonce.getLieuDepart());
@@ -64,14 +58,8 @@ class AnnonceTest {
 
     @Test
     void testConstructeurAvecDescriptionNull() {
-        Annonce annonce = new Annonce(
-            MONTREAL,
-            QUEBEC,
-            DATE_TEST,
-            QUATRE_PLACES,
-            PRIX_25,
-            null
-        );
+        Annonce annonce = new Annonce(MONTREAL, QUEBEC, DATE_TEST,
+            QUATRE_PLACES, PRIX_25, null);
 
         assertNotNull(annonce);
         assertNull(annonce.getDescription());

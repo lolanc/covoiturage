@@ -11,32 +11,32 @@ describe('PageConfirmation', () => {
   let fixture: ComponentFixture<PageConfirmation>;
 
   beforeEach(async () => {
-  await TestBed.configureTestingModule({
-    //Modules 
-    imports: [
-      ReservationConfirmation, 
-      RouterTestingModule, 
-      HttpClientTestingModule
-    ],
-    //Services and Mocks 
-    providers: [
-      {
-        provide: ActivatedRoute,
-        useValue: {
-          snapshot: {
-            paramMap: {
-              get: (key: string) => '1' 
-            }
-          }
-        }
-      }
-    ]
-  }).compileComponents();
+    await TestBed.configureTestingModule({
+      //Modules
+      imports: [
+        ReservationConfirmation,
+        RouterTestingModule,
+        HttpClientTestingModule,
+      ],
+      //Services and Mocks
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: {
+                get: (key: string) => '1',
+              },
+            },
+          },
+        },
+      ],
+    }).compileComponents();
 
-  fixture = TestBed.createComponent(PageConfirmation);
-  component = fixture.componentInstance;
-  fixture.detectChanges();
-})
+    fixture = TestBed.createComponent(PageConfirmation);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

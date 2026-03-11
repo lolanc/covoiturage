@@ -7,15 +7,13 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
-import com.covoiturage.backend.annonce.model.ConvertisseurDateHeureLocaleEnTexte;
-
 class ConvertisseurDateHeureLocaleEnTexteTest {
 
     private ConvertisseurDateHeureLocaleEnTexte convertisseur = new ConvertisseurDateHeureLocaleEnTexte();
 
     /**
-     * Vérifie que la conversion vers la base de données retourne null
-     * lorsque la date avec l'heure est nulle.
+     * Vérifie que la conversion vers la base de données retourne null lorsque
+     * la date avec l'heure est nulle.
      */
     @Test
     void testConvertirDateHeureLocaleEnTexteAvecDateHeureNull() {
@@ -24,8 +22,8 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
     }
 
     /**
-     * Vérifie que la conversion d'une date avec heure valide vers le format base de
-     * données produit la chaîne attendue.
+     * Vérifie que la conversion d'une date avec heure valide vers le format
+     * base de données produit la chaîne attendue.
      */
     @Test
     void testConvertirDateHeureLocaleEnTexteAvecDateHeureValide() {
@@ -35,8 +33,8 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
     }
 
     /**
-     * Vérifie que la conversion depuis une valeur base de données nulle retourne
-     * null.
+     * Vérifie que la conversion depuis une valeur base de données nulle
+     * retourne null.
      */
     @Test
     void testConvertirDateHeureLocaleEnTexteAvecValeurBaseDeDonneesNull() {
@@ -55,14 +53,14 @@ class ConvertisseurDateHeureLocaleEnTexteTest {
     }
 
     /**
-     * Vérifie que la conversion d'une valeur de colonne valide vers une
-     * le type LocalDateTime retourne la date avec l'heure attendue dans ce même
-     * format.
+     * Vérifie que la conversion d'une valeur de colonne valide vers une le type
+     * LocalDateTime retourne la date avec l'heure attendue dans ce même format.
      */
     @Test
     void testConvertirDateHeureLocaleEnTexteAvecDateHeureColonneValide() {
         String dateHeureColonne = "2026-03-20 10:00:00";
-        LocalDateTime resultat = convertisseur.convertToEntityAttribute(dateHeureColonne);
+        LocalDateTime resultat = convertisseur
+            .convertToEntityAttribute(dateHeureColonne);
         assertEquals(LocalDateTime.of(2026, 3, 20, 10, 0), resultat);
     }
 }

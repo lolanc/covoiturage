@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReservationService, Reservation } from '../reservation-module';
-import { HeaderComponent } from "../../header-component/header-component";
+import { HeaderComponent } from '../../header-component/header-component';
 
 /**
  * Composant responsable de l'affichage et de la gestion
@@ -22,7 +22,6 @@ import { HeaderComponent } from "../../header-component/header-component";
   styleUrl: './reservation-component.css',
 })
 export class ReservationComponent implements OnInit {
-
   /** Onglet actuellement actif */
   ongletActif = signal<'EN_ATTENTE' | 'ACCEPTEES'>('EN_ATTENTE');
 
@@ -44,7 +43,7 @@ export class ReservationComponent implements OnInit {
   /** Ensemble des IDs dont les détails sont actuellement ouverts */
   openedDetails = new Set<number>();
 
-  constructor(private readonly reservationService: ReservationService) { }
+  constructor(private readonly reservationService: ReservationService) {}
 
   /**
    * Méthode appelée à l'initialisation du composant.
@@ -61,26 +60,34 @@ export class ReservationComponent implements OnInit {
   chargerReservations() {
     this.loading.set(true);
 
-    this.reservationService.getReservationsEnAttentePassager(this.passagerId)
+    this.reservationService
+      .getReservationsEnAttentePassager(this.passagerId)
       .subscribe({
         next: (data) => {
           this.reservationsEnAttente.set(data);
           this.loading.set(false);
         },
         error: (err) => {
-          console.error('Erreur lors du chargement des réservations en attente', err);
+          console.error(
+            'Erreur lors du chargement des réservations en attente',
+            err,
+          );
           this.loading.set(false);
-        }
+        },
       });
 
-    this.reservationService.getReservationsAccepteesPassager(this.passagerId)
+    this.reservationService
+      .getReservationsAccepteesPassager(this.passagerId)
       .subscribe({
         next: (data) => {
           this.reservationsAcceptees.set(data);
         },
         error: (err) => {
-          console.error('Erreur lors du chargement des réservations acceptées', err);
-        }
+          console.error(
+            'Erreur lors du chargement des réservations acceptées',
+            err,
+          );
+        },
       });
   }
 
@@ -99,7 +106,7 @@ export class ReservationComponent implements OnInit {
     return date.toLocaleDateString('fr-CA', {
       day: 'numeric',
       month: 'short',
-      year: 'numeric'
+      year: 'numeric',
     });
   }
 
@@ -110,7 +117,7 @@ export class ReservationComponent implements OnInit {
     const date = new Date(dateStr);
     return date.toLocaleTimeString('fr-CA', {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 
@@ -125,9 +132,9 @@ export class ReservationComponent implements OnInit {
           this.chargerReservations();
         },
         error: (err) => {
-          console.error('Erreur lors de l\'annulation', err);
-          alert('Impossible d\'annuler la réservation');
-        }
+          console.error("Erreur lors de l'annulation", err);
+          alert("Impossible d'annuler la réservation");
+        },
       });
     }
   }

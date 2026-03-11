@@ -9,7 +9,11 @@ describe('AnnonceRechercheComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnnonceRechercheComponent, HttpClientTestingModule, AnnonceCarteComponent]
+      imports: [
+        AnnonceRechercheComponent,
+        HttpClientTestingModule,
+        AnnonceCarteComponent,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnonceRechercheComponent);

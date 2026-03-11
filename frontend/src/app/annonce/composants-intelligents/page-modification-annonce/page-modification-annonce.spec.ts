@@ -8,9 +8,8 @@ describe('PageModificationAnnonce', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PageModificationAnnonce]
-    })
-    .compileComponents();
+      imports: [PageModificationAnnonce],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PageModificationAnnonce);
     component = fixture.componentInstance;

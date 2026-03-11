@@ -27,11 +27,13 @@ class GestionnaireExceptionGlobalTest {
     void testLieuxIdentiquesExceptionDoitRetournerBadRequest() {
         LieuxIdentiquesException exception = new LieuxIdentiquesException();
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal.gererExceptionLieuxIdentiques(exception);
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererExceptionLieuxIdentiques(exception);
 
         assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
         assertNotNull(reponse.getBody());
-        assertEquals("Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !",
+        assertEquals(
+                "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !",
                 reponse.getBody().message());
     }
 
@@ -53,18 +55,22 @@ class GestionnaireExceptionGlobalTest {
     void testDatePasseeExceptionDoitRetournerBadRequest() {
         DatePasseeException exception = new DatePasseeException();
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal.gererDatePassee(exception);
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererDatePassee(exception);
 
         assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
         assertNotNull(reponse.getBody());
-        assertEquals("La date et l'heure de départ doivent être dans le futur.", reponse.getBody().message());
+        assertEquals("La date et l'heure de départ doivent être dans le futur.",
+                reponse.getBody().message());
     }
 
     @Test
     void testDatePasseeExceptionAvecMessagePersonnalise() {
-        DatePasseeException exception = new DatePasseeException("Message personnalisé");
+        DatePasseeException exception = new DatePasseeException(
+                "Message personnalisé");
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal.gererDatePassee(exception);
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererDatePassee(exception);
 
         assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
         assertNotNull(reponse.getBody());
@@ -74,13 +80,15 @@ class GestionnaireExceptionGlobalTest {
     @Test
     void testMethodArgumentNotValidExceptionDoitRetournerBadRequest() {
         BindingResult bindingResult = mock(BindingResult.class);
-        MethodArgumentNotValidException exception = mock(MethodArgumentNotValidException.class);
-        
+        MethodArgumentNotValidException exception = mock(
+                MethodArgumentNotValidException.class);
+
         ObjectError error = new ObjectError("test", "Champ invalide");
         when(exception.getBindingResult()).thenReturn(bindingResult);
         when(bindingResult.getAllErrors()).thenReturn(List.of(error));
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal.gererExceptionValidation(exception);
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererExceptionValidation(exception);
 
         assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
         assertNotNull(reponse.getBody());

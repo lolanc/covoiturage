@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './annonce-modification-component.html',
   styleUrl: './annonce-modification-component.css',
 })
-export class AnnonceModificationComponent {
-
-}
+export class AnnonceModificationComponent {}

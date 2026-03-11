@@ -3,7 +3,8 @@
   <div class="section-intro">
     <h1 class="titre-principal">Poster une annonce</h1>
     <p class="texte-description">
-      Remplissez les informations ci-dessous pour proposer votre trajet aux passagers.
+      Remplissez les informations ci-dessous pour proposer votre trajet aux
+      passagers.
     </p>
   </div>
 
@@ -13,7 +14,10 @@
     class="space-y-6"
     novalidate
   >
-    <p *ngIf="formulaireTrajet.submitted && formulaireTrajet.invalid" class="texte-erreur">
+    <p
+      *ngIf="formulaireTrajet.submitted && formulaireTrajet.invalid"
+      class="texte-erreur"
+    >
       Veuillez remplir tous les champs obligatoires.
     </p>
 
@@ -56,7 +60,10 @@
             class="champ-saisie-complet"
           />
           <p
-            *ngIf="prenomCtrl.invalid && (prenomCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              prenomCtrl.invalid &&
+              (prenomCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             Le prénom est requis.
@@ -74,7 +81,9 @@
             class="champ-saisie-complet"
           />
           <p
-            *ngIf="nomCtrl.invalid && (nomCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              nomCtrl.invalid && (nomCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             Le nom est requis.
@@ -93,7 +102,9 @@
         </div>
         <div>
           <h2 class="titre-section">Itinéraire</h2>
-          <p class="sous-titre-section">Définissez les points de départ et d'arrivée</p>
+          <p class="sous-titre-section">
+            Définissez les points de départ et d'arrivée
+          </p>
         </div>
       </div>
 
@@ -113,7 +124,10 @@
             class="champ-saisie"
           />
           <p
-            *ngIf="departCtrl.invalid && (departCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              departCtrl.invalid &&
+              (departCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             Le lieu de départ est requis.
@@ -136,7 +150,10 @@
             class="champ-saisie"
           />
           <p
-            *ngIf="arriveeCtrl.invalid && (arriveeCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              arriveeCtrl.invalid &&
+              (arriveeCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             Le lieu d'arrivée est requis.
@@ -173,7 +190,10 @@
           />
           <br />
           <p
-            *ngIf="dateCtrl.invalid && (dateCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              dateCtrl.invalid &&
+              (dateCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             La date de départ est requise.
@@ -192,7 +212,10 @@
           />
           <br />
           <p
-            *ngIf="heureCtrl.invalid && (heureCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              heureCtrl.invalid &&
+              (heureCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             L'heure de départ est requise.
@@ -229,7 +252,9 @@
         </div>
         <div>
           <h2 class="titre-section">Détails du voyage</h2>
-          <p class="sous-titre-section">Places, prix et informations complémentaires</p>
+          <p class="sous-titre-section">
+            Places, prix et informations complémentaires
+          </p>
         </div>
       </div>
 
@@ -237,13 +262,21 @@
         <div>
           <label class="label-champ">Places disponibles</label>
           <div class="selecteur-places">
-            <button type="button" (click)="decrementerNbrPlaces()" class="bouton-compteur">
+            <button
+              type="button"
+              (click)="decrementerNbrPlaces()"
+              class="bouton-compteur"
+            >
               <i-lucide name="minus" class="w-4 h-4"></i-lucide>
             </button>
             <span class="flex-1 text-center font-semibold">{{
               donneesFormulaire.nombrePlaces
             }}</span>
-            <button type="button" (click)="incrementerNbrPlaces()" class="bouton-compteur">
+            <button
+              type="button"
+              (click)="incrementerNbrPlaces()"
+              class="bouton-compteur"
+            >
               <i-lucide name="plus" class="w-4 h-4"></i-lucide>
             </button>
           </div>
@@ -260,7 +293,10 @@
           />
           <br />
           <p
-            *ngIf="placesCtrl.invalid && (placesCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              placesCtrl.invalid &&
+              (placesCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             Le nombre de places doit être au moins 1.
@@ -286,7 +322,8 @@
           <br />
           <p
             *ngIf="
-              prixCtrl.errors?.['required'] && (prixCtrl.touched || formulaireTrajet.submitted)
+              prixCtrl.errors?.['required'] &&
+              (prixCtrl.touched || formulaireTrajet.submitted)
             "
             class="texte-erreur"
           >
@@ -294,7 +331,10 @@
           </p>
           <br />
           <p
-            *ngIf="prixCtrl.errors?.['min'] && (prixCtrl.touched || formulaireTrajet.submitted)"
+            *ngIf="
+              prixCtrl.errors?.['min'] &&
+              (prixCtrl.touched || formulaireTrajet.submitted)
+            "
             class="texte-erreur"
           >
             Le prix doit être supérieur ou égal à 0.

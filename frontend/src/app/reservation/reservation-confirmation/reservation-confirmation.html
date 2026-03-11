@@ -10,17 +10,19 @@
     <div class="header-row">
       <div class="user-info">
         <div class="avatar">
-          {{ annonce.conducteur?.nom?.charAt(0) }}{{ annonce.conducteur?.prenom?.charAt(0) }}
+          {{ annonce.conducteur?.nom?.charAt(0)
+          }}{{ annonce.conducteur?.prenom?.charAt(0) }}
         </div>
         <div>
-          <h3>{{ annonce.conducteur?.prenom }} {{ annonce.conducteur?.nom }}</h3>
+          <h3>
+            {{ annonce.conducteur?.prenom }} {{ annonce.conducteur?.nom }}
+          </h3>
           <span class="rating">
-            ★ {{ annonce.conducteur?.note || 'N/A' }} • {{ annonce.conducteur?.avis || 0 }} avis
+            ★ {{ annonce.conducteur?.note || 'N/A' }} •
+            {{ annonce.conducteur?.avis || 0 }} avis
           </span>
         </div>
       </div>
-
-      
 
       <div class="price-header">
         <span class="total-amount">
@@ -28,15 +30,28 @@
         </span>
       </div>
     </div>
-    <br>
+    <br />
     <div class="selection-card">
-        <label for="passagers">Nombre de passagers :</label>
-        <select id="passagers" [(ngModel)]="nombreDePassager" name="passagers" class="passenger-select">
-          <option *ngFor="let n of [1,2,3,4,5,6,7,8].slice(0, annonce?.nombrePlacesRestantes)" [value]="n">
-            {{ n }}
-          </option>
-        </select>
-      </div>
+      <label for="passagers">Nombre de passagers :</label>
+      <select
+        id="passagers"
+        [(ngModel)]="nombreDePassager"
+        name="passagers"
+        class="passenger-select"
+      >
+        <option
+          *ngFor="
+            let n of [1, 2, 3, 4, 5, 6, 7, 8].slice(
+              0,
+              annonce?.nombrePlacesRestantes
+            )
+          "
+          [value]="n"
+        >
+          {{ n }}
+        </option>
+      </select>
+    </div>
 
     <hr />
 
@@ -44,7 +59,6 @@
     <div class="route-details">
       <div class="timeline">
         <div class="stop">
-          
           <span class="dot blue"></span>
           <span class="location">{{ annonce?.lieuDepart }}</span>
         </div>
@@ -58,31 +72,38 @@
       </div>
 
       <div class="date-info">
-        <span class="date">{{ annonce?.dateHeureDepart | date:'fullDate': '' : 'fr-CA' }}</span><br>
-        <span class="time">{{ annonce?.dateHeureDepart | date:'HH : mm' }}</span><br>
+        <span class="date">{{
+          annonce?.dateHeureDepart | date: 'fullDate' : '' : 'fr-CA'
+        }}</span
+        ><br />
+        <span class="time">{{
+          annonce?.dateHeureDepart | date: 'HH : mm'
+        }}</span
+        ><br />
       </div>
     </div>
 
     <hr />
 
-  <!-- Passenger Info -->
-  <div class="card info-card">
-    <h3>Informations passager</h3>
-    <div class="info-grid">
-      <span>Nom</span> <strong>{{ utilisateur?.nom }}</strong>
-      <span>Email</span> <strong>{{ utilisateur?.email }}</strong>
-      <span>Téléphone</span> <strong>{{ utilisateur?.telephone }}</strong>
+    <!-- Passenger Info -->
+    <div class="card info-card">
+      <h3>Informations passager</h3>
+      <div class="info-grid">
+        <span>Nom</span> <strong>{{ utilisateur?.nom }}</strong>
+        <span>Email</span> <strong>{{ utilisateur?.email }}</strong>
+        <span>Téléphone</span> <strong>{{ utilisateur?.telephone }}</strong>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="button-group">
+      <button class="btn-secondary" routerLink="/rechercher">
+        Modifier la réservation
+      </button>
+      <button class="btn-primary" (click)="confirmer()">
+        Confirmer et réserver
+      </button>
     </div>
   </div>
-
-  <!-- Buttons -->
-  <div class="button-group">
-    <button class="btn-secondary" routerLink="/rechercher">
-      Modifier la réservation
-    </button>
-    <button class="btn-primary" (click)="confirmer()">
-      Confirmer et réserver
-    </button>
-  </div>
+  <app-footer-component></app-footer-component>
 </div>
-<app-footer-component></app-footer-component>

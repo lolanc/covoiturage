@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common'
-
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-annonce-carte-component',
@@ -13,10 +12,7 @@ export class AnnonceCarteComponent {
   @Input() reservationsData: any = { enAttente: [], acceptees: [] };
   @Input() loadingReservations: boolean = false;
 
-
-
   isDescOpen: boolean = false;
-  
 
   toggleDesc() {
     this.isDescOpen = !this.isDescOpen;
@@ -26,6 +22,4 @@ export class AnnonceCarteComponent {
     // Ta logique de statut ici
     return a?.nombrePlacesRestantes > 0 ? 'Disponible' : 'Complet';
   }
-
-  
 }

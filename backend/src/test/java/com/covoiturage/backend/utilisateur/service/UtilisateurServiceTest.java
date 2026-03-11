@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
-import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
 @ExtendWith(MockitoExtension.class)
 class UtilisateurServiceTest {
@@ -42,10 +41,12 @@ class UtilisateurServiceTest {
 
     @Test
     void testRechercherOuCreerUtilisateurUtilisateurExistant() {
-        when(utilisateurRepositoryMock.findByPrenomAndNom(PRENOM_OLIVIER, NOM_DESJARDINS))
-                .thenReturn(new Utilisateur(PRENOM_OLIVIER, NOM_DESJARDINS, EMAIL_OLIVIER));
+        when(utilisateurRepositoryMock.findByPrenomAndNom(PRENOM_OLIVIER,
+            NOM_DESJARDINS)).thenReturn(
+                new Utilisateur(PRENOM_OLIVIER, NOM_DESJARDINS, EMAIL_OLIVIER));
 
-        Utilisateur utilisateur = utilisateurService.rechercherOuCreerUtilisateur(PRENOM_OLIVIER, NOM_DESJARDINS);
+        Utilisateur utilisateur = utilisateurService
+            .rechercherOuCreerUtilisateur(PRENOM_OLIVIER, NOM_DESJARDINS);
 
         assertEquals(PRENOM_OLIVIER, utilisateur.getPrenom());
         assertEquals(NOM_DESJARDINS, utilisateur.getNom());
@@ -55,17 +56,18 @@ class UtilisateurServiceTest {
 
     @Test
     void testRechercherOuCreerUtilisateurUtilisateurInexistant() {
-        when(utilisateurRepositoryMock.findByPrenomAndNom(PRENOM_MARIE, NOM_DUBOIS))
-                .thenReturn(null);
+        when(utilisateurRepositoryMock.findByPrenomAndNom(PRENOM_MARIE,
+            NOM_DUBOIS)).thenReturn(null);
 
-        Utilisateur utilisateur = utilisateurService.rechercherOuCreerUtilisateur(PRENOM_MARIE, NOM_DUBOIS);
+        Utilisateur utilisateur = utilisateurService
+            .rechercherOuCreerUtilisateur(PRENOM_MARIE, NOM_DUBOIS);
 
         assertEquals(PRENOM_MARIE, utilisateur.getPrenom());
         verify(utilisateurRepositoryMock)
-                .save(argThat(utilisateurSauvegarde -> 
-                    utilisateurSauvegarde.getPrenom().equals(PRENOM_MARIE) &&
-                    utilisateurSauvegarde.getNom().equals(NOM_DUBOIS) &&
-                    utilisateurSauvegarde.getEmail().equals(EMAIL_MARIE)));
+            .save(argThat(utilisateurSauvegarde -> utilisateurSauvegarde
+                .getPrenom().equals(PRENOM_MARIE)
+                && utilisateurSauvegarde.getNom().equals(NOM_DUBOIS)
+                && utilisateurSauvegarde.getEmail().equals(EMAIL_MARIE)));
     }
 
     // ========== TESTS GETTERS/SETTERS ==========
