@@ -10,7 +10,7 @@ describe('PageHistoriqueComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PageHistoriqueComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(PageHistoriqueComponent);
     component = fixture.componentInstance;
