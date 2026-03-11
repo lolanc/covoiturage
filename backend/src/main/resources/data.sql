@@ -1,4 +1,5 @@
 -- Nettoie d'abord tout
+DELETE FROM trajet;
 DELETE FROM reservation;
 DELETE FROM annonce;
 DELETE FROM utilisateur;
@@ -92,3 +93,13 @@ INSERT OR IGNORE INTO reservation (id_reservation, id_annonce, id_passager, stat
 VALUES (1, 1, 2, 'EN ATTENTE', 1, '2026-02-18 23:00:00');
 INSERT OR IGNORE INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation)
 VALUES (2, 2, 3, 'EN ATTENTE', 1, '2026-02-18 23:30:00');
+
+-- ========== TRAJETS ==========
+
+INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (1, 3, 'TERMINE', 5, 'Olivier était un excellent conducteur, très ponctuel et courtois.', 5, null);
+
+INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (2, 4, 'NON_EFFECTUE', null, null, null, null);
+
+INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (3, 6, 'TERMINE', 5, null, 3, null);
+
+
