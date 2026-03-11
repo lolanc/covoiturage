@@ -27,7 +27,8 @@ export class PageAnnonceComponent {
       },
       error: (err: HttpErrorResponse) => {
         const message =
-          err?.error?.message ?? "Une erreur est survenue, veuillez réessayer s'il vous plaît.";
+          err?.error?.message ??
+          "Une erreur est survenue, veuillez réessayer s'il vous plaît.";
         alert(message);
       },
     });

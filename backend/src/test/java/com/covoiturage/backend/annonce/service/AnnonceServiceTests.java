@@ -18,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
-import com.covoiturage.backend.annonce.service.AnnonceService;
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
 import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
@@ -51,16 +50,18 @@ class AnnonceServiceTests {
 
     @BeforeEach
     void setUp() {
-        olivierDesjardins = new Utilisateur(PRENOM_OLIVIER, NOM_DESJARDINS, EMAIL_OLIVIER);
+        olivierDesjardins = new Utilisateur(PRENOM_OLIVIER, NOM_DESJARDINS,
+            EMAIL_OLIVIER);
     }
 
     // ========== TESTS CRÉATION ANNONCE ==========
 
     @Test
     void testCreerAnnonceSucces() {
-        when(utilisateurServiceMock.rechercherOuCreerUtilisateur(PRENOM_OLIVIER, NOM_DESJARDINS))
-                .thenReturn(olivierDesjardins);
-        when(annonceRepositoryMock.findByConducteur_IdAndDateHeureDepartBetween(any(), any(), any()))
+        when(utilisateurServiceMock.rechercherOuCreerUtilisateur(PRENOM_OLIVIER,
+            NOM_DESJARDINS)).thenReturn(olivierDesjardins);
+        when(annonceRepositoryMock
+            .findByConducteurIdAndDateHeureDepartBetween(any(), any(), any()))
                 .thenReturn(List.of());
 
         Annonce annonce = new Annonce();
@@ -85,16 +86,17 @@ class AnnonceServiceTests {
         annonce.setPrixParPlace(15.0);
         annonce.setDescription(null);
 
-        assertThrows(LieuxIdentiquesException.class,
-                () -> annonceService.creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
+        assertThrows(LieuxIdentiquesException.class, () -> annonceService
+            .creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
         verifyNoInteractions(annonceRepositoryMock);
     }
 
     @Test
     void testCreerAnnonceLanceExceptionSiChevauchement() {
-        when(utilisateurServiceMock.rechercherOuCreerUtilisateur(PRENOM_OLIVIER, NOM_DESJARDINS))
-                .thenReturn(olivierDesjardins);
-        when(annonceRepositoryMock.findByConducteur_IdAndDateHeureDepartBetween(any(), any(), any()))
+        when(utilisateurServiceMock.rechercherOuCreerUtilisateur(PRENOM_OLIVIER,
+            NOM_DESJARDINS)).thenReturn(olivierDesjardins);
+        when(annonceRepositoryMock
+            .findByConducteurIdAndDateHeureDepartBetween(any(), any(), any()))
                 .thenReturn(List.of(new Annonce()));
 
         Annonce annonce = new Annonce();
@@ -105,8 +107,8 @@ class AnnonceServiceTests {
         annonce.setPrixParPlace(PRIX_25);
         annonce.setDescription(null);
 
-        assertThrows(ChevauchementTrajetsException.class,
-                () -> annonceService.creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
+        assertThrows(ChevauchementTrajetsException.class, () -> annonceService
+            .creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
         verify(annonceRepositoryMock, never()).save(any(Annonce.class));
     }
 
@@ -119,8 +121,8 @@ class AnnonceServiceTests {
         annonce.setNombrePlacesTotal(QUATRE_PLACES);
         annonce.setPrixParPlace(PRIX_25);
 
-        assertThrows(DatePasseeException.class,
-                () -> annonceService.creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
+        assertThrows(DatePasseeException.class, () -> annonceService
+            .creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
 
         verify(annonceRepositoryMock, never()).save(any());
     }
@@ -134,8 +136,8 @@ class AnnonceServiceTests {
         annonce.setNombrePlacesTotal(QUATRE_PLACES);
         annonce.setPrixParPlace(PRIX_25);
 
-        assertThrows(LieuxIdentiquesException.class,
-                () -> annonceService.creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
+        assertThrows(LieuxIdentiquesException.class, () -> annonceService
+            .creerAnnonce(annonce, PRENOM_OLIVIER, NOM_DESJARDINS));
 
         verify(annonceRepositoryMock, never()).save(any());
     }
@@ -144,7 +146,8 @@ class AnnonceServiceTests {
 
     @Test
     void testGetAll() {
-        List<Annonce> mockAnnonces = Arrays.asList(new Annonce(), new Annonce());
+        List<Annonce> mockAnnonces = Arrays.asList(new Annonce(),
+            new Annonce());
         when(annonceRepositoryMock.findAll()).thenReturn(mockAnnonces);
 
         List<Annonce> result = annonceService.getAll();
@@ -157,7 +160,8 @@ class AnnonceServiceTests {
     @Test
     void testGetAnnoncesDuConducteur() {
         List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
-        when(annonceRepositoryMock.findByConducteurId(1L)).thenReturn(mockAnnonces);
+        when(annonceRepositoryMock.findByConducteurId(1L))
+            .thenReturn(mockAnnonces);
 
         List<Annonce> result = annonceService.getAnnoncesDuConducteur(1L);
 
@@ -172,14 +176,12 @@ class AnnonceServiceTests {
         List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
 
         when(annonceRepositoryMock
-                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
-                        eq(MONTREAL),
-                        eq(QUEBEC),
-                        any(LocalDateTime.class),
-                        eq(0)
-                )).thenReturn(mockAnnonces);
+            .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
+                eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class), eq(0)))
+                    .thenReturn(mockAnnonces);
 
-        List<Annonce> result = annonceService.rechercherAnnonces(MONTREAL, QUEBEC, date);
+        List<Annonce> result = annonceService.rechercherAnnonces(MONTREAL,
+            QUEBEC, date);
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -189,7 +191,8 @@ class AnnonceServiceTests {
     void testGetAnnonceByIdExiste() {
         Annonce annonce = new Annonce();
         annonce.setId(1L);
-        when(annonceRepositoryMock.findById(1L)).thenReturn(Optional.of(annonce));
+        when(annonceRepositoryMock.findById(1L))
+            .thenReturn(Optional.of(annonce));
 
         Annonce result = annonceService.getAnnonceById(1L);
 
@@ -202,6 +205,6 @@ class AnnonceServiceTests {
         when(annonceRepositoryMock.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class,
-                () -> annonceService.getAnnonceById(999L));
+            () -> annonceService.getAnnonceById(999L));
     }
 }

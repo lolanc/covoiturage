@@ -10,7 +10,7 @@ describe('AffichageDetailsTrajetComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AffichageDetailsTrajetComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(AffichageDetailsTrajetComponent);
     component = fixture.componentInstance;

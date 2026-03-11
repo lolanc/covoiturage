@@ -1,6 +1,5 @@
 package com.covoiturage.backend.annonce.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -16,7 +15,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.covoiturage.backend.annonce.controller.AnnonceController;
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.service.AnnonceService;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
@@ -38,20 +36,14 @@ class AnnonceControllerTest {
     private static final String NOM = "Desjardins";
     private static final String JSON_LIEU_DEPART = "$[0].lieuDepart";
 
-
     @BeforeEach
     void setUp() {
-        Utilisateur conducteur = new Utilisateur("Jean", "Dupont", "jean@example.com");
-        
-        annonce = new Annonce(
-            MONTREAL,
-            QUEBEC,
-            LocalDateTime.now().plusDays(7),
-            4,
-            25.0,
-            null
-        );
-        
+        Utilisateur conducteur = new Utilisateur("Jean", "Dupont",
+            "jean@example.com");
+
+        annonce = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(7),
+            4, 25.0, null);
+
         annonce.setId(1L);
         annonce.setConducteur(conducteur);
         annonce.setNombrePlacesRestantes(3);
@@ -63,15 +55,15 @@ class AnnonceControllerTest {
         List<Annonce> annonces = Arrays.asList(annonce);
         when(annonceService.getAll()).thenReturn(annonces);
 
-        mockMvc.perform(get("/api/annonces"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
+        mockMvc.perform(get("/api/annonces")).andExpect(status().isOk())
+            .andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
     }
 
     @Test
     void testPosterUneAnnonceSuccess() throws Exception {
-        doNothing().when(annonceService).creerAnnonce(any(Annonce.class), eq(PRENOM), eq(NOM));
+        doNothing().when(annonceService).creerAnnonce(any(Annonce.class),
+            eq(PRENOM), eq(NOM));
 
         String requestBody = String.format("""
             {
@@ -83,14 +75,12 @@ class AnnonceControllerTest {
             }
             """, MONTREAL, QUEBEC);
 
-        mockMvc.perform(post("/api/annonces/annoncer")
-                .param("prenom", PRENOM)
-                .param("nom", NOM)
-                .contentType("application/json")
-                .content(requestBody))
-                .andExpect(status().isCreated());
-        
-        verify(annonceService).creerAnnonce(any(Annonce.class), eq(PRENOM), eq(NOM));
+        mockMvc.perform(post("/api/annonces/annoncer").param("prenom", PRENOM)
+            .param("nom", NOM).contentType("application/json")
+            .content(requestBody)).andExpect(status().isCreated());
+
+        verify(annonceService).creerAnnonce(any(Annonce.class), eq(PRENOM),
+            eq(NOM));
     }
 
     @Test
@@ -99,36 +89,30 @@ class AnnonceControllerTest {
         when(annonceService.getAnnoncesDuConducteur(1L)).thenReturn(annonces);
 
         mockMvc.perform(get("/api/annonces/conducteurs/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
+            .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
     }
 
     @Test
     void testRechercherAnnonces() throws Exception {
         List<Annonce> annonces = Arrays.asList(annonce);
-        when(annonceService.rechercherAnnonces(
-            eq(MONTREAL), 
-            eq(QUEBEC), 
-            any(LocalDateTime.class)
-        )).thenReturn(annonces);
+        when(annonceService.rechercherAnnonces(eq(MONTREAL), eq(QUEBEC),
+            any(LocalDateTime.class))).thenReturn(annonces);
 
-        mockMvc.perform(get("/api/annonces/recherche")
-                .param("lieuDepart", MONTREAL)
-                .param("lieuArrivee", QUEBEC)
+        mockMvc
+            .perform(get("/api/annonces/recherche")
+                .param("lieuDepart", MONTREAL).param("lieuArrivee", QUEBEC)
                 .param("date", "2027-04-15T08:00:00"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
+            .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
     }
 
     @Test
     void testRechercherDetailAnnonce() throws Exception {
         when(annonceService.getAnnonceById(1L)).thenReturn(annonce);
 
-        mockMvc.perform(get("/api/annonces/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.lieuDepart").value(MONTREAL))
-                .andExpect(jsonPath("$.lieuArrivee").value(QUEBEC));
+        mockMvc.perform(get("/api/annonces/1")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.lieuDepart").value(MONTREAL))
+            .andExpect(jsonPath("$.lieuArrivee").value(QUEBEC));
     }
 }

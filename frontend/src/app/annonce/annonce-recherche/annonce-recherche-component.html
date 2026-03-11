@@ -7,7 +7,9 @@
       Départ:
       <select [(ngModel)]="depart" name="depart" required>
         <option value="" disabled selected>Choisissez une ville</option>
-        <option *ngFor="let ville of villes" [value]="ville">{{ ville }}</option>
+        <option *ngFor="let ville of villes" [value]="ville">
+          {{ ville }}
+        </option>
       </select>
     </label>
 
@@ -15,13 +17,15 @@
       Arrivée:
       <select [(ngModel)]="arrivee" name="arrivee" required>
         <option value="" disabled selected>Choisissez une ville</option>
-        <option *ngFor="let ville of villes" [value]="ville">{{ ville }}</option>
+        <option *ngFor="let ville of villes" [value]="ville">
+          {{ ville }}
+        </option>
       </select>
     </label>
 
     <label>
       Date:
-      <input type="date" [(ngModel)]="date" name="date" required>
+      <input type="date" [(ngModel)]="date" name="date" required />
     </label>
 
     <button type="submit">Rechercher</button>
@@ -38,10 +42,8 @@
     </div>
 
     <div class="grid" *ngIf="trajets.length > 0">
-      <app-annonce-carte-component 
-        *ngFor="let t of trajets" 
-        [annonce]="t"
-      ><button id="reservation" (click)="reserver(t.id)">Réserver</button>
+      <app-annonce-carte-component *ngFor="let t of trajets" [annonce]="t"
+        ><button id="reservation" (click)="reserver(t.id)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-container>
@@ -49,9 +51,7 @@
   <ng-template #toutesAnnonces>
     <h2>Toutes les annonces disponibles</h2>
     <div class="grid">
-      <app-annonce-carte-component 
-        *ngFor="let a of annonces" 
-        [annonce]="a"
+      <app-annonce-carte-component *ngFor="let a of annonces" [annonce]="a"
         ><button id="reservation" (click)="reserver(a.id)">Réserver</button>
       </app-annonce-carte-component>
     </div>

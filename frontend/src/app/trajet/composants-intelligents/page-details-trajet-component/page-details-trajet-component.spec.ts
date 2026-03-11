@@ -10,7 +10,7 @@ describe('PageDetailsTrajetComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PageDetailsTrajetComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(PageDetailsTrajetComponent);
     component = fixture.componentInstance;

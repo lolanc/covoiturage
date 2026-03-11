@@ -8,7 +8,7 @@ describe('AnnonceCarteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnnonceCarteComponent]
+      imports: [AnnonceCarteComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnonceCarteComponent);
@@ -23,7 +23,7 @@ describe('AnnonceCarteComponent', () => {
       nombrePlacesRestantes: 2,
       nombrePlacesTotal: 4,
       description: 'Belle voiture, non fumeur',
-      dateHeureDepart: new Date().toISOString()
+      dateHeureDepart: new Date().toISOString(),
     };
 
     fixture.detectChanges();

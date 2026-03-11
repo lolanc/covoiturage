@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AnnonceService, Reservation, Annonce } from '../annonce-module';
-import { HeaderComponent } from "../../header-component/header-component";
+import { HeaderComponent } from '../../header-component/header-component';
 
 type AnnonceUI = {
   id: number;
@@ -29,14 +29,17 @@ export class AnnonceComponent implements OnInit {
 
   openedDesc = new Set<number>();
   openedReservations = new Set<number>();
-  reservationsParAnnonce = new Map<number, { enAttente: Reservation[], acceptees: Reservation[] }>();
+  reservationsParAnnonce = new Map<
+    number,
+    { enAttente: Reservation[]; acceptees: Reservation[] }
+  >();
   reservationsCountParAnnonce = new Map<number, number>();
   detailsCharges = new Set<number>();
   loadingReservations = new Set<number>();
 
   conducteurId = 1; // Olivier - à rendre dynamique plus tard
 
-  constructor(private readonly annonceService: AnnonceService) { }
+  constructor(private readonly annonceService: AnnonceService) {}
 
   ngOnInit(): void {
     this.chargerAnnonces();
@@ -78,18 +81,29 @@ export class AnnonceComponent implements OnInit {
   chargerCountReservations(annonceIndex: number) {
     const annonceId = this.annonces[annonceIndex].id;
 
-    this.annonceService.getReservationsEnAttentePourAnnonce(this.conducteurId).subscribe({
-      next: (toutesEnAttente) => {
-        const countEnAttente = toutesEnAttente.filter(r => r.annonce.id === annonceId).length;
+    this.annonceService
+      .getReservationsEnAttentePourAnnonce(this.conducteurId)
+      .subscribe({
+        next: (toutesEnAttente) => {
+          const countEnAttente = toutesEnAttente.filter(
+            (r) => r.annonce.id === annonceId,
+          ).length;
 
-        this.annonceService.getReservationsAccepteesPourAnnonce(this.conducteurId).subscribe({
-          next: (toutesAcceptees) => {
-            const countAcceptees = toutesAcceptees.filter(r => r.annonce.id === annonceId).length;
-            this.reservationsCountParAnnonce.set(annonceId, countEnAttente + countAcceptees);
-          }
-        });
-      }
-    });
+          this.annonceService
+            .getReservationsAccepteesPourAnnonce(this.conducteurId)
+            .subscribe({
+              next: (toutesAcceptees) => {
+                const countAcceptees = toutesAcceptees.filter(
+                  (r) => r.annonce.id === annonceId,
+                ).length;
+                this.reservationsCountParAnnonce.set(
+                  annonceId,
+                  countEnAttente + countAcceptees,
+                );
+              },
+            });
+        },
+      });
   }
 
   toggleDesc(i: number) {
@@ -126,33 +140,49 @@ export class AnnonceComponent implements OnInit {
 
     this.loadingReservations.add(annonceId);
 
-    this.annonceService.getReservationsEnAttentePourAnnonce(this.conducteurId).subscribe({
-      next: (toutesEnAttente) => {
-        const enAttente = toutesEnAttente.filter(r => r.annonce.id === annonceId);
+    this.annonceService
+      .getReservationsEnAttentePourAnnonce(this.conducteurId)
+      .subscribe({
+        next: (toutesEnAttente) => {
+          const enAttente = toutesEnAttente.filter(
+            (r) => r.annonce.id === annonceId,
+          );
 
-        this.annonceService.getReservationsAccepteesPourAnnonce(this.conducteurId).subscribe({
-          next: (toutesAcceptees) => {
-            const acceptees = toutesAcceptees.filter(r => r.annonce.id === annonceId);
+          this.annonceService
+            .getReservationsAccepteesPourAnnonce(this.conducteurId)
+            .subscribe({
+              next: (toutesAcceptees) => {
+                const acceptees = toutesAcceptees.filter(
+                  (r) => r.annonce.id === annonceId,
+                );
 
-            this.reservationsParAnnonce.set(annonceId, { enAttente, acceptees });
-            this.detailsCharges.add(annonceId);
-            this.loadingReservations.delete(annonceId);
-          },
-          error: (err) => {
-            console.error('Erreur chargement réservations acceptées', err);
-            this.loadingReservations.delete(annonceId);
-          }
-        });
-      },
-      error: (err) => {
-        console.error('Erreur chargement réservations en attente', err);
-        this.loadingReservations.delete(annonceId);
-      }
-    });
+                this.reservationsParAnnonce.set(annonceId, {
+                  enAttente,
+                  acceptees,
+                });
+                this.detailsCharges.add(annonceId);
+                this.loadingReservations.delete(annonceId);
+              },
+              error: (err) => {
+                console.error('Erreur chargement réservations acceptées', err);
+                this.loadingReservations.delete(annonceId);
+              },
+            });
+        },
+        error: (err) => {
+          console.error('Erreur chargement réservations en attente', err);
+          this.loadingReservations.delete(annonceId);
+        },
+      });
   }
 
   getReservations(annonceId: number) {
-    return this.reservationsParAnnonce.get(annonceId) || { enAttente: [], acceptees: [] };
+    return (
+      this.reservationsParAnnonce.get(annonceId) || {
+        enAttente: [],
+        acceptees: [],
+      }
+    );
   }
 
   getTotalReservations(annonceId: number) {
@@ -171,39 +201,47 @@ export class AnnonceComponent implements OnInit {
   }
 
   accepterReservation(reservationId: number, annonceId: number) {
-    this.annonceService.accepterReservation(reservationId, this.conducteurId).subscribe({
-      next: (reservationAcceptee) => {
-        const annonce = this.annonces.find(a => a.id === annonceId);
-        if (annonce) {
-          annonce.nombrePlacesRestantes -= reservationAcceptee.nombrePlaces;
-        }
+    this.annonceService
+      .accepterReservation(reservationId, this.conducteurId)
+      .subscribe({
+        next: (reservationAcceptee) => {
+          const annonce = this.annonces.find((a) => a.id === annonceId);
+          if (annonce) {
+            annonce.nombrePlacesRestantes -= reservationAcceptee.nombrePlaces;
+          }
 
-        this.detailsCharges.delete(annonceId);
-        const annonceIndex = this.annonces.findIndex(a => a.id === annonceId);
-        this.chargerReservations(annonceIndex);
-        this.chargerCountReservations(annonceIndex);
-      },
-      error: (err) => {
-        console.error('Erreur acceptation', err);
-        alert(err.error?.error || 'Erreur lors de l\'acceptation');
-      }
-    });
-  }
-
-  refuserReservation(reservationId: number, annonceId: number) {
-    if (confirm('Êtes-vous sûr de vouloir refuser cette réservation ?')) {
-      this.annonceService.refuserReservation(reservationId, this.conducteurId).subscribe({
-        next: () => {
           this.detailsCharges.delete(annonceId);
-          const annonceIndex = this.annonces.findIndex(a => a.id === annonceId);
+          const annonceIndex = this.annonces.findIndex(
+            (a) => a.id === annonceId,
+          );
           this.chargerReservations(annonceIndex);
           this.chargerCountReservations(annonceIndex);
         },
         error: (err) => {
-          console.error('Erreur refus', err);
-          alert(err.error?.error || 'Erreur lors du refus');
-        }
+          console.error('Erreur acceptation', err);
+          alert(err.error?.error || "Erreur lors de l'acceptation");
+        },
       });
+  }
+
+  refuserReservation(reservationId: number, annonceId: number) {
+    if (confirm('Êtes-vous sûr de vouloir refuser cette réservation ?')) {
+      this.annonceService
+        .refuserReservation(reservationId, this.conducteurId)
+        .subscribe({
+          next: () => {
+            this.detailsCharges.delete(annonceId);
+            const annonceIndex = this.annonces.findIndex(
+              (a) => a.id === annonceId,
+            );
+            this.chargerReservations(annonceIndex);
+            this.chargerCountReservations(annonceIndex);
+          },
+          error: (err) => {
+            console.error('Erreur refus', err);
+            alert(err.error?.error || 'Erreur lors du refus');
+          },
+        });
     }
   }
 }

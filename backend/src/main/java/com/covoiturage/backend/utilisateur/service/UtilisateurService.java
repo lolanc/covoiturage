@@ -21,9 +21,11 @@ public class UtilisateurService {
      * @return l'utilisateur existant ou nouvellement créé
      */
     public Utilisateur rechercherOuCreerUtilisateur(String prenom, String nom) {
-        Utilisateur utilisateur = this.utilisateurRepository.findByPrenomAndNom(prenom, nom);
+        Utilisateur utilisateur = this.utilisateurRepository
+                .findByPrenomAndNom(prenom, nom);
         if (utilisateur == null) {
-            String email = prenom.toLowerCase() + "." + nom.toLowerCase() + "@gmail.com";
+            String email = prenom.toLowerCase() + "." + nom.toLowerCase()
+                    + "@gmail.com";
             utilisateur = new Utilisateur(prenom, nom, email);
             this.utilisateurRepository.save(utilisateur);
         }

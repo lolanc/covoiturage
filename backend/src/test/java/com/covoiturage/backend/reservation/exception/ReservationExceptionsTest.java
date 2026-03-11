@@ -15,7 +15,8 @@ class ReservationExceptionsTest {
     @Test
     void testConducteurNonAutoriseException() {
         ConducteurNonAutoriseException ex = new ConducteurNonAutoriseException();
-        assertEquals("Vous n'êtes pas le conducteur de cette annonce", ex.getMessage());
+        assertEquals("Vous n'êtes pas le conducteur de cette annonce",
+                ex.getMessage());
     }
 
     @Test
@@ -27,6 +28,7 @@ class ReservationExceptionsTest {
     @Test
     void testReservationStatutInvalideException() {
         ReservationStatutInvalideException ex = new ReservationStatutInvalideException();
-        assertEquals("Cette réservation n'est plus en attente", ex.getMessage());
+        assertEquals("Cette réservation n'est plus en attente",
+                ex.getMessage());
     }
 }

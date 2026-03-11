@@ -16,20 +16,24 @@ public class GestionnaireExceptionGlobal {
      * @return réponse d'erreur contenant le message associé
      */
     @ExceptionHandler(LieuxIdentiquesException.class)
-    public ResponseEntity<ErreurReponse> gererExceptionLieuxIdentiques(LieuxIdentiquesException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErreurReponse(e.getMessage()));
+    public ResponseEntity<ErreurReponse> gererExceptionLieuxIdentiques(
+        LieuxIdentiquesException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(new ErreurReponse(e.getMessage()));
     }
 
     /**
-     * Gère les exceptions de chevauchement de trajets et retourne une réponse HTTP
-     * 409.
+     * Gère les exceptions de chevauchement de trajets et retourne une réponse
+     * HTTP 409.
      *
      * @param e exception capturée
      * @return réponse d'erreur contenant le message associé
      */
     @ExceptionHandler(ChevauchementTrajetsException.class)
-    public ResponseEntity<ErreurReponse> gererExceptionChevauchementTrajets(ChevauchementTrajetsException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErreurReponse(e.getMessage()));
+    public ResponseEntity<ErreurReponse> gererExceptionChevauchementTrajets(
+        ChevauchementTrajetsException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(new ErreurReponse(e.getMessage()));
     }
 
     /**
@@ -40,11 +44,13 @@ public class GestionnaireExceptionGlobal {
      * @return réponse d'erreur contenant le premier message de validation
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErreurReponse> gererExceptionValidation(MethodArgumentNotValidException e) {
-        String message = e.getBindingResult().getAllErrors().get(0).getDefaultMessage();
+    public ResponseEntity<ErreurReponse> gererExceptionValidation(
+        MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getAllErrors().get(0)
+            .getDefaultMessage();
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErreurReponse(message));
+            .body(new ErreurReponse(message));
     }
 
     /**
@@ -54,7 +60,8 @@ public class GestionnaireExceptionGlobal {
      * @return réponse d'erreur contenant le message associéß
      */
     @ExceptionHandler(DatePasseeException.class)
-    public ResponseEntity<ErreurReponse> gererDatePassee(DatePasseeException ex) {
+    public ResponseEntity<ErreurReponse> gererDatePassee(
+        DatePasseeException ex) {
         ErreurReponse erreur = new ErreurReponse(ex.getMessage());
         return new ResponseEntity<>(erreur, HttpStatus.BAD_REQUEST);
     }

@@ -21,20 +21,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.model.ReservationRequest;
 import com.covoiturage.backend.reservation.service.ReservationService;
 
-
 /**
  * Contrôleur REST responsable de la gestion des réservations.
  *
- * Cette classe expose les endpoints permettant :
- * - d'afficher les détails d'une réservation
- * - de consulter les réservations d’un conducteur (en attente, acceptées)
- * - de consulter les réservations d’un passager (en attente, acceptées)
- * - de compter les réservations en attente pour un conducteur
+ * Cette classe expose les endpoints permettant : - d'afficher les détails d'une
+ * réservation - de consulter les réservations d’un conducteur (en attente,
+ * acceptées) - de consulter les réservations d’un passager (en attente,
+ * acceptées) - de compter les réservations en attente pour un conducteur
  *
  * URL de base : /api/reservations
  */
@@ -43,7 +40,8 @@ import com.covoiturage.backend.reservation.service.ReservationService;
 public class ReservationController {
 
     private final ReservationService reservationService;
-    /* 
+
+    /*
      * Constructeur du contrôleur de réservation.
      *
      * @param reservationService service métier de gestion des réservations
@@ -56,12 +54,14 @@ public class ReservationController {
      * Récupère les détails d'une réservation à partir de son identifiant.
      *
      * @param idReservation identifiant unique de la réservation
-     * @return ResponseEntity contenant la réservation si elle existe,
-     *         sinon une réponse 404 Not Found
+     * @return ResponseEntity contenant la réservation si elle existe, sinon une
+     *         réponse 404 Not Found
      */
     @GetMapping("/{idReservation}")
-    public ResponseEntity<Reservation> afficherDetailsReservation(@PathVariable Long idReservation) {
-        Optional<Reservation> reservation = reservationService.obtenirReservationParId(idReservation);
+    public ResponseEntity<Reservation> afficherDetailsReservation(
+        @PathVariable Long idReservation) {
+        Optional<Reservation> reservation = reservationService
+            .obtenirReservationParId(idReservation);
 
         if (reservation.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -79,8 +79,10 @@ public class ReservationController {
      * @return liste des réservations en attente
      */
     @GetMapping("/conducteurs/{conducteurId}/en-attente")
-    public ResponseEntity<List<Reservation>> getReservationsEnAttente(@PathVariable Long conducteurId) {
-        List<Reservation> reservations = reservationService.getReservationsEnAttente(conducteurId);
+    public ResponseEntity<List<Reservation>> getReservationsEnAttente(
+        @PathVariable Long conducteurId) {
+        List<Reservation> reservations = reservationService
+            .getReservationsEnAttente(conducteurId);
         return ResponseEntity.ok(reservations);
     }
 
@@ -91,8 +93,10 @@ public class ReservationController {
      * @return liste des réservations acceptées
      */
     @GetMapping("/conducteurs/{conducteurId}/acceptees")
-    public ResponseEntity<List<Reservation>> getReservationsAcceptees(@PathVariable Long conducteurId) {
-        List<Reservation> reservations = reservationService.getReservationsAcceptees(conducteurId);
+    public ResponseEntity<List<Reservation>> getReservationsAcceptees(
+        @PathVariable Long conducteurId) {
+        List<Reservation> reservations = reservationService
+            .getReservationsAcceptees(conducteurId);
         return ResponseEntity.ok(reservations);
     }
 
@@ -104,8 +108,10 @@ public class ReservationController {
      *         réservations en attente
      */
     @GetMapping("/conducteurs/{conducteurId}/count")
-    public ResponseEntity<Map<String, Long>> countReservationsEnAttente(@PathVariable Long conducteurId) {
-        long count = reservationService.countReservationsEnAttente(conducteurId);
+    public ResponseEntity<Map<String, Long>> countReservationsEnAttente(
+        @PathVariable Long conducteurId) {
+        long count = reservationService
+            .countReservationsEnAttente(conducteurId);
         Map<String, Long> response = new HashMap<>();
         response.put("count", count);
         return ResponseEntity.ok(response);
@@ -120,8 +126,10 @@ public class ReservationController {
      * @return liste des réservations en attente
      */
     @GetMapping("/passagers/{passagerId}/en-attente")
-    public ResponseEntity<List<Reservation>> getReservationsEnAttentePassager(@PathVariable Long passagerId) {
-        List<Reservation> reservations = reservationService.getReservationsEnAttentePassager(passagerId);
+    public ResponseEntity<List<Reservation>> getReservationsEnAttentePassager(
+        @PathVariable Long passagerId) {
+        List<Reservation> reservations = reservationService
+            .getReservationsEnAttentePassager(passagerId);
         return ResponseEntity.ok(reservations);
     }
 
@@ -132,8 +140,10 @@ public class ReservationController {
      * @return liste des réservations acceptées
      */
     @GetMapping("/passagers/{passagerId}/acceptees")
-    public ResponseEntity<List<Reservation>> getReservationsAccepteesPassager(@PathVariable Long passagerId) {
-        List<Reservation> reservations = reservationService.getReservationsAccepteesPassager(passagerId);
+    public ResponseEntity<List<Reservation>> getReservationsAccepteesPassager(
+        @PathVariable Long passagerId) {
+        List<Reservation> reservations = reservationService
+            .getReservationsAccepteesPassager(passagerId);
         return ResponseEntity.ok(reservations);
     }
 
@@ -143,15 +153,16 @@ public class ReservationController {
      * Accepte une réservation pour un conducteur.
      * 
      * @param id           identifiant de la réservation
-     * @param conducteurId identifiant du conducteur (passé en paramètre de requête)
+     * @param conducteurId identifiant du conducteur (passé en paramètre de
+     *                     requête)
      * @return la réservation acceptée ou une erreur 400 avec un message
      */
     @PutMapping("/{id}/accepter")
-    public ResponseEntity<?> accepterReservation(
-            @PathVariable Long id,
-            @RequestParam Long conducteurId) {
+    public ResponseEntity<?> accepterReservation(@PathVariable Long id,
+        @RequestParam Long conducteurId) {
         try {
-            Reservation reservation = reservationService.accepterReservation(id, conducteurId);
+            Reservation reservation = reservationService.accepterReservation(id,
+                conducteurId);
             return ResponseEntity.ok(reservation);
         } catch (RuntimeException e) {
             Map<String, String> error = new HashMap<>();
@@ -164,15 +175,16 @@ public class ReservationController {
      * Refuse une réservation pour un conducteur.
      * 
      * @param id           identifiant de la réservation
-     * @param conducteurId identifiant du conducteur (passé en paramètre de requête)
+     * @param conducteurId identifiant du conducteur (passé en paramètre de
+     *                     requête)
      * @return la réservation refusée ou une erreur 400 avec un message
      */
     @PutMapping("/{id}/refuser")
-    public ResponseEntity<?> refuserReservation(
-            @PathVariable Long id,
-            @RequestParam Long conducteurId) {
+    public ResponseEntity<?> refuserReservation(@PathVariable Long id,
+        @RequestParam Long conducteurId) {
         try {
-            Reservation reservation = reservationService.refuserReservation(id, conducteurId);
+            Reservation reservation = reservationService.refuserReservation(id,
+                conducteurId);
             return ResponseEntity.ok(reservation);
         } catch (RuntimeException e) {
             Map<String, String> error = new HashMap<>();
@@ -196,20 +208,20 @@ public class ReservationController {
             return ResponseEntity.notFound().build();
         }
     }
+
     /**
      * Créer une réservation pour une annonce
      * 
-     * @param idAnnonce l'identifiant de l'annonce extrait du numéro contenu dans l'URL, 
-     * @param requete la requete de réservation
+     * @param idAnnonce l'identifiant de l'annonce extrait du numéro contenu
+     *                  dans l'URL,
+     * @param requete   la requete de réservation
      * @return une réponse ok si la réservation a belle et bien été créee
      */
     @PostMapping("/{idAnnonce}/reserver")
-    public ResponseEntity<Reservation> creerReservation(@PathVariable Long idAnnonce, @RequestBody ReservationRequest requete) {
-  
+    public ResponseEntity<Reservation> creerReservation(
+        @PathVariable Long idAnnonce, @RequestBody ReservationRequest requete) {
+
         return ResponseEntity.ok(reservationService.reserver(
-            requete.utilisateurId(), 
-            requete.nombrePlaces(),
-            idAnnonce
-        ));
+            requete.utilisateurId(), requete.nombrePlaces(), idAnnonce));
     }
 }

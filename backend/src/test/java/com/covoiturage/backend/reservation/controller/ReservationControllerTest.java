@@ -62,22 +62,18 @@ class ReservationControllerTest {
     @BeforeEach
     void setUp() {
         // Créer le conducteur
-        Utilisateur conducteur = new Utilisateur("Jean", "Dupont", "jean@example.com");
+        Utilisateur conducteur = new Utilisateur("Jean", "Dupont",
+                "jean@example.com");
         conducteur.setId(ID_CONDUCTEUR);
 
         // Créer le passager
-        Utilisateur passager = new Utilisateur("Marie", "Martin", "marie@example.com");
-        passager.setId(ID_PASSAGER);  
+        Utilisateur passager = new Utilisateur("Marie", "Martin",
+                "marie@example.com");
+        passager.setId(ID_PASSAGER);
         // Créer l'annonce avec le constructeur
-        Annonce annonce = new Annonce(
-            MONTREAL,
-            QUEBEC,
-            LocalDateTime.now().plusDays(1),
-            QUATRE_PLACES,
-            PRIX_25,
-            null
-        );
-        
+        Annonce annonce = new Annonce(MONTREAL, QUEBEC,
+                LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
+
         // Utiliser les setters publics
         annonce.setId(ID_ANNONCE);
         annonce.setConducteur(conducteur);
@@ -99,17 +95,17 @@ class ReservationControllerTest {
     @Test
     void testAfficherDetailsReservationExiste() throws Exception {
         when(reservationService.obtenirReservationParId(ID_RESERVATION))
-            .thenReturn(Optional.of(reservation));
+                .thenReturn(Optional.of(reservation));
 
-        mockMvc.perform(get("/api/reservations/1"))
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/api/reservations/1")).andExpect(status().isOk())
                 .andExpect(jsonPath(JSON_ID_RESERVATION).value(1))
                 .andExpect(jsonPath(JSON_STATUT).value(STATUT_EN_ATTENTE));
     }
 
     @Test
     void testAfficherDetailsReservationInexistante() throws Exception {
-        when(reservationService.obtenirReservationParId(999L)).thenReturn(Optional.empty());
+        when(reservationService.obtenirReservationParId(999L))
+                .thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/reservations/999"))
                 .andExpect(status().isNotFound());
@@ -120,11 +116,11 @@ class ReservationControllerTest {
     @Test
     void testGetReservationsEnAttenteConducteur() throws Exception {
         List<Reservation> reservations = Arrays.asList(reservation);
-        when(reservationService.getReservationsEnAttente(ID_CONDUCTEUR)).thenReturn(reservations);
+        when(reservationService.getReservationsEnAttente(ID_CONDUCTEUR))
+                .thenReturn(reservations);
 
         mockMvc.perform(get("/api/reservations/conducteurs/1/en-attente"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[0].statut").value(STATUT_EN_ATTENTE));
     }
 
@@ -132,17 +128,18 @@ class ReservationControllerTest {
     void testGetReservationsAccepteesConducteur() throws Exception {
         reservation.setStatut(STATUT_ACCEPTEE);
         List<Reservation> reservations = Arrays.asList(reservation);
-        when(reservationService.getReservationsAcceptees(ID_CONDUCTEUR)).thenReturn(reservations);
+        when(reservationService.getReservationsAcceptees(ID_CONDUCTEUR))
+                .thenReturn(reservations);
 
         mockMvc.perform(get("/api/reservations/conducteurs/1/acceptees"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[0].statut").value(STATUT_ACCEPTEE));
     }
 
     @Test
     void testCountReservationsEnAttente() throws Exception {
-        when(reservationService.countReservationsEnAttente(ID_CONDUCTEUR)).thenReturn(5L);
+        when(reservationService.countReservationsEnAttente(ID_CONDUCTEUR))
+                .thenReturn(5L);
 
         mockMvc.perform(get("/api/reservations/conducteurs/1/count"))
                 .andExpect(status().isOk())
@@ -154,22 +151,22 @@ class ReservationControllerTest {
     @Test
     void testGetReservationsEnAttentePassager() throws Exception {
         List<Reservation> reservations = Arrays.asList(reservation);
-        when(reservationService.getReservationsEnAttentePassager(ID_PASSAGER)).thenReturn(reservations);
+        when(reservationService.getReservationsEnAttentePassager(ID_PASSAGER))
+                .thenReturn(reservations);
 
         mockMvc.perform(get("/api/reservations/passagers/2/en-attente"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray());
     }
 
     @Test
     void testGetReservationsAccepteesPassager() throws Exception {
         reservation.setStatut(STATUT_ACCEPTEE);
         List<Reservation> reservations = Arrays.asList(reservation);
-        when(reservationService.getReservationsAccepteesPassager(ID_PASSAGER)).thenReturn(reservations);
+        when(reservationService.getReservationsAccepteesPassager(ID_PASSAGER))
+                .thenReturn(reservations);
 
         mockMvc.perform(get("/api/reservations/passagers/2/acceptees"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray());
     }
 
     // ========== TESTS POST - CRÉER RÉSERVATION ==========
@@ -177,18 +174,17 @@ class ReservationControllerTest {
     @Test
     void testCreerReservationSuccess() throws Exception {
         when(reservationService.reserver(ID_PASSAGER, DEUX_PLACES, ID_ANNONCE))
-            .thenReturn(reservation);
+                .thenReturn(reservation);
 
         String requestBody = String.format("""
-            {
-                "utilisateurId": %d,
-                "nombrePlaces": %d
-            }
-            """, ID_PASSAGER, DEUX_PLACES);
+                {
+                    "utilisateurId": %d,
+                    "nombrePlaces": %d
+                }
+                """, ID_PASSAGER, DEUX_PLACES);
 
         mockMvc.perform(post("/api/reservations/1/reserver")
-                .contentType("application/json")
-                .content(requestBody))
+                .contentType("application/json").content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(JSON_STATUT).value(STATUT_EN_ATTENTE))
                 .andExpect(jsonPath(JSON_NOMBRE_PLACES).value(DEUX_PLACES));
@@ -200,11 +196,10 @@ class ReservationControllerTest {
     void testAccepterReservationSuccess() throws Exception {
         reservation.setStatut(STATUT_ACCEPTEE);
         reservation.setDateHeureDecision(LocalDateTime.now());
-        when(reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR))
-            .thenReturn(reservation);
+        when(reservationService.accepterReservation(ID_RESERVATION,
+                ID_CONDUCTEUR)).thenReturn(reservation);
 
-        mockMvc.perform(put(URL_ACCEPTER)
-                .param(PARAM_CONDUCTEUR_ID, "1"))
+        mockMvc.perform(put(URL_ACCEPTER).param(PARAM_CONDUCTEUR_ID, "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(JSON_STATUT).value(STATUT_ACCEPTEE));
     }
@@ -225,19 +220,17 @@ class ReservationControllerTest {
         when(reservationService.accepterReservation(ID_RESERVATION, 999L))
                 .thenThrow(new ConducteurNonAutoriseException());
 
-        mockMvc.perform(put(URL_ACCEPTER)
-                .param(PARAM_CONDUCTEUR_ID, "999"))
+        mockMvc.perform(put(URL_ACCEPTER).param(PARAM_CONDUCTEUR_ID, "999"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath(JSON_ERROR).exists());
     }
 
     @Test
     void testAccepterReservationPlacesInsuffisantes() throws Exception {
-        when(reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR))
-                .thenThrow(new PlacesInsuffisantesException());
+        when(reservationService.accepterReservation(ID_RESERVATION,
+                ID_CONDUCTEUR)).thenThrow(new PlacesInsuffisantesException());
 
-        mockMvc.perform(put(URL_ACCEPTER)
-                .param(PARAM_CONDUCTEUR_ID, "1"))
+        mockMvc.perform(put(URL_ACCEPTER).param(PARAM_CONDUCTEUR_ID, "1"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath(JSON_ERROR).exists());
     }
@@ -248,11 +241,10 @@ class ReservationControllerTest {
     void testRefuserReservationSuccess() throws Exception {
         reservation.setStatut(STATUT_REFUSEE);
         reservation.setDateHeureDecision(LocalDateTime.now());
-        when(reservationService.refuserReservation(ID_RESERVATION, ID_CONDUCTEUR))
-            .thenReturn(reservation);
+        when(reservationService.refuserReservation(ID_RESERVATION,
+                ID_CONDUCTEUR)).thenReturn(reservation);
 
-        mockMvc.perform(put(URL_REFUSER)
-                .param(PARAM_CONDUCTEUR_ID, "1"))
+        mockMvc.perform(put(URL_REFUSER).param(PARAM_CONDUCTEUR_ID, "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(JSON_STATUT).value(STATUT_REFUSEE));
     }
@@ -280,8 +272,8 @@ class ReservationControllerTest {
 
     @Test
     void testAnnulerReservationReservationInexistante() throws Exception {
-        doThrow(new ReservationNotFoundException())
-            .when(reservationService).annulerReservation(999L);
+        doThrow(new ReservationNotFoundException()).when(reservationService)
+                .annulerReservation(999L);
 
         mockMvc.perform(delete("/api/reservations/999"))
                 .andExpect(status().isNotFound());

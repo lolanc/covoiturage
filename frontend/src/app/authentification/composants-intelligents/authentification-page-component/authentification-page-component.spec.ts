@@ -10,7 +10,7 @@ describe('AuthentificationPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AuthentificationPageComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(AuthentificationPageComponent);
     component = fixture.componentInstance;

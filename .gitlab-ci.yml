@@ -46,3 +46,11 @@ frontend-build:
     paths:
       - frontend/dist/
     expire_in: 1 week
+
+frontend-lint:
+  stage: test
+  image: node:20
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint

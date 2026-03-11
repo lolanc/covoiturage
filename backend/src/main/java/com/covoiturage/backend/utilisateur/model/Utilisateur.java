@@ -11,9 +11,10 @@ import jakarta.validation.constraints.NotNull;
 /**
  * Entité JPA représentant un utilisateur de l'application de covoiturage.
  * 
- * Un utilisateur peut agir soit comme conducteur (celui qui publie des annonces),
- * soit comme passager (celui qui réserve des places dans les annonces).
- * Le même utilisateur peut alterner entre ces deux rôles selon les trajets.
+ * Un utilisateur peut agir soit comme conducteur (celui qui publie des
+ * annonces), soit comme passager (celui qui réserve des places dans les
+ * annonces). Le même utilisateur peut alterner entre ces deux rôles selon les
+ * trajets.
  * 
  * @see com.covoiturage.backend.annonce.model.Annonce
  * @see com.covoiturage.backend.reservation.model.Reservation
@@ -23,41 +24,41 @@ import jakarta.validation.constraints.NotNull;
 public class Utilisateur {
 
     /**
-     * Identifiant unique de l'utilisateur.
-     * Généré automatiquement par la base de données.
+     * Identifiant unique de l'utilisateur. Généré automatiquement par la base
+     * de données.
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     /**
-     * Nom de famille de l'utilisateur.
-     * Ce champ est obligatoire et ne peut pas être nul.
+     * Nom de famille de l'utilisateur. Ce champ est obligatoire et ne peut pas
+     * être nul.
      */
     @Column(nullable = false)
     @NotNull
     private String nom;
 
     /**
-     * Prénom de l'utilisateur.
-     * Ce champ est obligatoire et ne peut pas être nul.
+     * Prénom de l'utilisateur. Ce champ est obligatoire et ne peut pas être
+     * nul.
      */
     @Column(nullable = false)
     @NotNull
     private String prenom;
 
     /**
-     * Adresse email de l'utilisateur.
-     * Ce champ doit être unique dans la base de données et ne peut pas être nul.
-     * Il sert d'identifiant principal pour l'utilisateur.
+     * Adresse email de l'utilisateur. Ce champ doit être unique dans la base de
+     * données et ne peut pas être nul. Il sert d'identifiant principal pour
+     * l'utilisateur.
      */
     @Column(unique = true, nullable = false)
     @NotNull
     private String email;
 
     /**
-     * Constructeur par défaut requis par JPA.
-     * Ne doit pas être utilisé directement dans le code métier.
+     * Constructeur par défaut requis par JPA. Ne doit pas être utilisé
+     * directement dans le code métier.
      */
     public Utilisateur() {
         // Constructeur par défaut requis par JPA
@@ -79,7 +80,8 @@ public class Utilisateur {
     /**
      * Retourne l'identifiant unique de l'utilisateur.
      * 
-     * @return l'identifiant de l'utilisateur, ou null si l'entité n'a pas encore été persistée
+     * @return l'identifiant de l'utilisateur, ou null si l'entité n'a pas
+     *         encore été persistée
      */
     public Long getId() {
         return id;
@@ -113,8 +115,8 @@ public class Utilisateur {
     }
 
     /**
-     * Modifie l'identifiant de l'utilisateur.
-     * Cette méthode est principalement utilisée dans les tests.
+     * Modifie l'identifiant de l'utilisateur. Cette méthode est principalement
+     * utilisée dans les tests.
      * 
      * @param id le nouvel identifiant
      */

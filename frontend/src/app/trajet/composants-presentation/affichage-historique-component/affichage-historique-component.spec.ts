@@ -10,7 +10,7 @@ describe('AffichageHistoriqueComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AffichageHistoriqueComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(AffichageHistoriqueComponent);
     component = fixture.componentInstance;

@@ -8,7 +8,11 @@ describe('AnnonceService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AnnonceService, provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        AnnonceService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(AnnonceService);
   });
