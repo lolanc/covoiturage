@@ -2,10 +2,11 @@ package com.covoiturage.backend.annonce.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
+
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
-
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
 import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
@@ -14,11 +15,12 @@ import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
 @Service
 public class AnnonceService {
+
     private UtilisateurService utilisateurService;
     private final AnnonceRepository annonceRepository;
 
     public AnnonceService(AnnonceRepository annonceRepository,
-        UtilisateurService utilisateurService) {
+            UtilisateurService utilisateurService) {
         this.annonceRepository = annonceRepository;
         this.utilisateurService = utilisateurService;
     }
@@ -28,13 +30,13 @@ public class AnnonceService {
      * chevauchement des trajets du conducteur.
      *
      * @param annonce annonce à créer
-     * @param prenom  prénom du conducteur
-     * @param nom     nom du conducteur
+     * @param prenom prénom du conducteur
+     * @param nom nom du conducteur
      */
     public void creerAnnonce(Annonce annonce, String prenom, String nom) {
 
         if (annonce.getLieuDepart()
-            .equalsIgnoreCase(annonce.getLieuArrivee())) {
+                .equalsIgnoreCase(annonce.getLieuArrivee())) {
             throw new LieuxIdentiquesException();
         }
 
@@ -43,11 +45,11 @@ public class AnnonceService {
         }
 
         if (!validerLieuxTrajet(annonce.getLieuDepart(),
-            annonce.getLieuArrivee())) {
+                annonce.getLieuArrivee())) {
             throw new LieuxIdentiquesException();
         }
         Utilisateur conducteur = this.utilisateurService
-            .rechercherOuCreerUtilisateur(prenom, nom);
+                .rechercherOuCreerUtilisateur(prenom, nom);
 
         if (!verifierChevauchementTrajets(annonce, conducteur)) {
             throw new ChevauchementTrajetsException();
@@ -62,7 +64,7 @@ public class AnnonceService {
     /**
      * Vérifie que le lieu de départ et le lieu d'arrivée sont différents.
      *
-     * @param lieuDepart  lieu de départ
+     * @param lieuDepart lieu de départ
      * @param lieuArrivee lieu d'arrivée
      * @return true si les lieux sont différents, sinon false
      */
@@ -74,32 +76,32 @@ public class AnnonceService {
      * Vérifie l'absence de chevauchement horaire de trajet pour le conducteur
      * dans une fenêtre de ±2 heures autour du départ de l'annonce.
      *
-     * @param annonce    annonce à vérifier
+     * @param annonce annonce à vérifier
      * @param conducteur conducteur associé
      * @return true si aucun chevauchement n'est détecté, sinon false
      */
     private boolean verifierChevauchementTrajets(Annonce annonce,
-        Utilisateur conducteur) {
+            Utilisateur conducteur) {
         return this.annonceRepository
-            .findByConducteurIdAndDateHeureDepartBetween(conducteur.getId(),
-                annonce.getDateHeureDepart().minusHours(2),
-                annonce.getDateHeureDepart().plusHours(2))
-            .isEmpty();
+                .findByConducteurIdAndDateHeureDepartBetween(conducteur.getId(),
+                        annonce.getDateHeureDepart().minusHours(2),
+                        annonce.getDateHeureDepart().plusHours(2))
+                .isEmpty();
     }
 
     /**
      * Recherche des annonces selon les critères de trajet et de date de départ.
      *
-     * @param lieuDepart  lieu de départ recherché
+     * @param lieuDepart lieu de départ recherché
      * @param lieuArrivee lieu d'arrivée recherché
-     * @param date        date minimale de départ
+     * @param date date minimale de départ
      * @return liste des annonces correspondant à la recherche
      */
     public List<Annonce> rechercherAnnonces(String lieuDepart,
-        String lieuArrivee, LocalDateTime date) {
+            String lieuArrivee, LocalDateTime date) {
         return annonceRepository
-            .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
-                lieuDepart, lieuArrivee, date, 0);
+                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
+                        lieuDepart, lieuArrivee, date, 0);
     }
 
     /**
@@ -123,12 +125,12 @@ public class AnnonceService {
 
     /**
      * Récupère une annonce selon l'identifiant fourni
-     * 
+     *
      * @param idAnnonce
      * @return
      */
     public Annonce getAnnonceById(Long idAnnonce) {
         return annonceRepository.findById(idAnnonce)
-            .orElseThrow(() -> new RuntimeException("Annonce non trouvée"));
+                .orElseThrow(() -> new RuntimeException("Annonce non trouvée"));
     }
 }

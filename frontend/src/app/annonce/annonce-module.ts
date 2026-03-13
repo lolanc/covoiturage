@@ -85,4 +85,21 @@ export class AnnonceService {
       { params: { conducteurId: conducteurId.toString() } },
     );
   }
+
+  /**
+   * Termine un trajet avec la liste des passagers présents.
+   *
+   * @param annonceId l'identifiant de l'annonce
+   * @param passagersPresents liste des IDs des passagers présents
+   * @returns Observable du résultat
+   */
+  terminerTrajetAvecPresences(
+    annonceId: number,
+    passagersPresents: number[],
+  ): Observable<any> {
+    return this.http.put(
+      `${this.apiUrl}/trajets/annonce/${annonceId}/terminer`,
+      { passagersPresents },
+    );
+  }
 }

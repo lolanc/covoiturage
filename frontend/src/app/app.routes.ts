@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PageHistoriqueComponent } from './trajet/composants-intelligents/page-historique-component/page-historique-component';
 import { AnnonceComponent } from './annonce/annonce-component/annonce-component';
 import { ReservationComponent } from './reservation/reservation-component/reservation-component';
 import { PageAnnonceComponent } from './annonce/page-annonce-component/page-annonce-component';
@@ -11,10 +12,8 @@ export const routes: Routes = [
   { path: 'reservations', component: ReservationComponent },
   { path: 'annoncer', component: PageAnnonceComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
-  { path: 'reservation-confirmation/:id', component: ReservationConfirmation},
-  { path: 'reservation-confirmation-reussie', component: PageConfirmation},
-  { path: '**', redirectTo: '' }
-  
+  { path: 'reservation-confirmation/:id', component: ReservationConfirmation },
+  { path: 'reservation-confirmation-reussie', component: PageConfirmation },
+  { path: 'historique', component: PageHistoriqueComponent },
+  { path: '**', redirectTo: '' },
 ];
-
-

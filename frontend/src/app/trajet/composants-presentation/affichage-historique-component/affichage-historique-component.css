@@ -1,0 +1,890 @@
+/* Reprendre le style exact de "Mes réservations" */
+.page {
+  padding: 32px;
+  background: #f7f8fb;
+  min-height: 100vh;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    Arial,
+    sans-serif;
+  color: #0f172a;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: 44px;
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: #475569;
+  font-size: 16px;
+}
+
+/* Sélecteur temporaire */
+.selectorWrapper {
+  margin-top: 16px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.selectorLabel {
+  font-size: 14px;
+  color: #475569;
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+.selectorSelect {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  font-size: 14px;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.selectorSelect:hover {
+  border-color: #cbd5e1;
+}
+
+.selectorSelect:focus {
+  outline: none;
+  border-color: #0f172a;
+}
+
+/* Tabs */
+.tabsContainer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.tab {
+  padding: 12px 24px;
+  border: none;
+  background: white;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.tab:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.tab.active {
+  background: #0f172a;
+  color: white;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.tabBadge {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tab:not(.active) .tabBadge {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.tabBadgeGreen {
+  background: #10b981 !important;
+  color: white !important;
+}
+
+/* États */
+.loading,
+.error,
+.vide {
+  text-align: center;
+  padding: 48px;
+  color: #475569;
+  font-size: 16px;
+}
+
+.error {
+  background: #fee;
+  border-radius: 12px;
+  border: 1px solid #fcc;
+  color: #e74c3c;
+}
+
+/* Grid */
+.trajetsListe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+/* Card */
+.trajetCard {
+  background: white;
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  transition: all 0.2s;
+}
+
+.trajetCard:hover {
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  transform: translateY(-2px);
+}
+
+.trajetHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* Route */
+.trajetRoute {
+  display: grid;
+  gap: 22px;
+  flex: 1;
+}
+
+.routeItem {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.routeIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.routeIcon.depart {
+  background: rgba(16, 185, 129, 0.12);
+  color: #0f766e;
+}
+
+.routeIcon.arrivee {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+}
+
+.smallLabel {
+  font-size: 12px;
+  color: #596070;
+  letter-spacing: 0.08em;
+}
+
+.routeLieu {
+  font-size: 20px;
+  font-weight: 750;
+  margin-top: 2px;
+}
+
+.routeArrow {
+  display: none;
+}
+
+/* Status badges */
+.statutBadge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.statutTermine {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.statutAbsent {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.divider {
+  height: 1px;
+  background: #eef2f7;
+  margin: 16px 0 12px;
+}
+
+/* Details */
+.trajetDetails {
+  display: flex;
+  gap: 18px;
+  color: #475569;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.detail {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.detailIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+/* Évaluation existante */
+.evaluationExistante {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  margin-top: 12px;
+}
+
+.evaluationHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.evaluationTitre {
+  font-size: 12px;
+  color: #596070;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.evaluationNote {
+  font-size: 18px;
+}
+
+.evaluationCommentaire {
+  font-size: 14px;
+  color: #475569;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* Actions */
+.trajetActions {
+  margin-top: 12px;
+}
+
+.btnEvaluer {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #0f172a;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btnEvaluer:hover {
+  background: #1e293b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.btnIcon {
+  font-size: 18px;
+}
+
+/* Modal */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modalContent {
+  background: white;
+  padding: 32px;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.3);
+  max-width: 550px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modalClose {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: #f1f5f9;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+}
+
+.modalClose:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.modalTitle {
+  margin: 0 0 24px 0;
+  color: #0f172a;
+  font-size: 32px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: -0.5px;
+}
+
+.modalTitleIcon {
+  font-size: 32px;
+}
+
+.trajetInfo {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  border: 1px solid #e2e8f0;
+}
+
+.trajetInfoItem {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.trajetInfoItem:last-child {
+  margin-bottom: 0;
+}
+
+.trajetInfoLabel {
+  color: #475569;
+  font-weight: 600;
+  min-width: 90px;
+  font-size: 14px;
+}
+
+.trajetInfoValue {
+  color: #0f172a;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.evaluationForm {
+  margin-bottom: 24px;
+}
+
+.formGroupe {
+  margin-bottom: 24px;
+}
+
+.formLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.labelIcon {
+  font-size: 20px;
+}
+
+.noteSelector {
+  display: flex;
+  gap: 8px;
+}
+
+.etoileBtn {
+  background: white;
+  border: 2px solid #e2e8f0;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  opacity: 0.4;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.etoileBtn:hover {
+  border-color: #cbd5e1;
+  transform: scale(1.05);
+}
+
+.etoileActive {
+  opacity: 1;
+  border-color: #0f172a;
+  background: #f8fafc;
+}
+
+.etoileIcon {
+  font-size: 28px;
+}
+
+.etoileNumber {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.etoileActive .etoileNumber {
+  color: #0f172a;
+}
+
+.textareaCommentaire {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  transition: all 0.2s;
+  line-height: 1.6;
+}
+
+.textareaCommentaire:focus {
+  outline: none;
+  border-color: #0f172a;
+}
+
+.textareaCommentaire::placeholder {
+  color: #94a3b8;
+}
+
+.caractereCount {
+  text-align: right;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.modalActions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.btnAnnuler,
+.btnConfirmer {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnAnnuler {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+.btnAnnuler:hover {
+  background-color: #e2e8f0;
+}
+
+.btnConfirmer {
+  background: #0f172a;
+  color: white;
+}
+
+.btnConfirmer:hover {
+  background: #1e293b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+  .trajetsListe {
+    grid-template-columns: 1fr;
+  }
+
+  .onglets {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .noteSelector {
+    gap: 6px;
+  }
+
+  .etoileBtn {
+    padding: 10px;
+  }
+
+  .modalActions {
+    flex-direction: column-reverse;
+  }
+
+  .btnAnnuler,
+  .btnConfirmer {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ========== STYLES POUR MODE CONDUCTEUR (Annonces) ========== */
+
+.annoncesListe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.annonceCard {
+  background: white;
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  transition: all 0.2s;
+}
+
+.annonceCard:hover {
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  transform: translateY(-2px);
+}
+
+.annonceHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.routeBlock {
+  display: grid;
+  gap: 22px;
+  flex: 1;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.icon.depart {
+  background: rgba(16, 185, 129, 0.12);
+  color: #0f766e;
+}
+
+.icon.arrivee {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+}
+
+.place {
+  font-size: 20px;
+  font-weight: 750;
+  margin-top: 2px;
+}
+
+.price {
+  text-align: right;
+}
+
+.priceValue {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.priceLabel {
+  font-size: 13px;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.meta {
+  display: flex;
+  gap: 18px;
+  color: #475569;
+  font-size: 14px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.metaItem {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.metaIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+/* Section passagers */
+.passagersSection {
+  margin-top: 16px;
+}
+
+.passagersTitre {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.passagersTitreIcon {
+  font-size: 18px;
+}
+
+.passagersListe {
+  display: grid;
+  gap: 12px;
+}
+
+.passagerItem {
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  gap: 12px;
+}
+
+.passagerInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.passagerDetails {
+  flex: 1;
+}
+
+.passagerNom {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.passagerEmail {
+  font-size: 13px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.passagerEvaluation {
+  margin-top: 8px;
+}
+
+.btnEvaluerPassager {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #0f172a;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+}
+
+.btnEvaluerPassager:hover {
+  background: #1e293b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.description {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.5;
+  margin-top: 16px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border-left: 3px solid #0f172a;
+}
+
+.passagerInfoModal {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.passagerNomModal {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.passagerEmailModal {
+  font-size: 14px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #ecf0f1;
+  border-top-color: #0f172a;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1.5rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.errorIcon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.videIcon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.vide p {
+  font-size: 1.1rem;
+  margin: 0;
+}
