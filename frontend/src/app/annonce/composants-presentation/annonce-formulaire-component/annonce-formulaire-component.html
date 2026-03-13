@@ -135,11 +135,11 @@
           <ul
             *ngIf="
               suggestionsLieux.type === 'depart' &&
-              suggestionsLieux.data.length > 0
+              suggestionsLieux.donnees.length > 0
             "
             class="liste-suggestions"
           >
-            <li *ngFor="let s of suggestionsLieux.data">
+            <li *ngFor="let s of suggestionsLieux.donnees">
               <button
                 type="button"
                 class="suggestion-action"
@@ -181,11 +181,11 @@
           <ul
             *ngIf="
               suggestionsLieux.type === 'arrivee' &&
-              suggestionsLieux.data.length > 0
+              suggestionsLieux.donnees.length > 0
             "
             class="liste-suggestions"
           >
-            <li *ngFor="let s of suggestionsLieux.data">
+            <li *ngFor="let s of suggestionsLieux.donnees">
               <button
                 type="button"
                 class="suggestion-action"

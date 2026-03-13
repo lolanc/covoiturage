@@ -129,6 +129,6 @@ export class AnnonceFormulaireComponent {
       this.donneesFormulaire.arrivee = resultatFinal;
     }
 
-    this.suggestionsLieux = { type: '', donnee: [] };
+    this.suggestionsLieux = { type: '', donnees: [] };
   }
 }
