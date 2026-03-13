@@ -33,17 +33,25 @@ export class AnnonceService {
 
   // Récupérer les annonces du conducteur
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
-    return this.http.get<Annonce[]>(`${this.apiUrl}/annonces/conducteurs/${conducteurId}`);
+    return this.http.get<Annonce[]>(
+      `${this.apiUrl}/annonces/conducteurs/${conducteurId}`,
+    );
   }
 
-  publierAnnonce(annonceFormee: PublicationAnnonce): Observable<HttpResponse<void>> {
+  publierAnnonce(
+    annonceFormee: PublicationAnnonce,
+  ): Observable<HttpResponse<void>> {
     const params = new HttpParams()
       .set('prenom', annonceFormee.prenomConducteur)
       .set('nom', annonceFormee.nomConducteur);
 
-    return this.http.post<void>(`${this.apiUrl}/annonces/annoncer`, annonceFormee.annonce, {
-      params,
-      observe: 'response',
-    });
+    return this.http.post<void>(
+      `${this.apiUrl}/annonces/annoncer`,
+      annonceFormee.annonce,
+      {
+        params,
+        observe: 'response',
+      },
+    );
   }
 }

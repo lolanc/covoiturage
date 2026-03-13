@@ -34,14 +34,12 @@ Le français sera utilisé pour la nomenclature des fonctions, des variables, de
 
 ## Uniformité
 
-- Les parenthèses devront être précédées et succédées d'un espace pour faciliter la lisibilité du code
-
 - Les accolades devront rester sur la même ligne
 
 _Exemple :_
 
 ```
-if ( x = y ) {
+if (x = y) {
     // code
 }
 ```

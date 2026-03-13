@@ -1,0 +1,73 @@
+<article class="card">
+  <div class="cardTop">
+    <span class="status">{{ getStatutAnnonce(annonce) }}</span>
+    <div class="price">
+      <div class="priceValue">{{ annonce?.prixParPlace }} $</div>
+      <div class="priceLabel">par place</div>
+    </div>
+  </div>
+
+  <div class="routeBlock">
+    <div class="row">
+      <div class="icon depart">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
+          />
+        </svg>
+      </div>
+      <div>
+        <div class="smallLabel">DÉPART</div>
+        <div class="place">{{ annonce?.lieuDepart }}</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="icon arrivee">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
+          />
+        </svg>
+      </div>
+      <div>
+        <div class="smallLabel">ARRIVÉE</div>
+        <div class="place">{{ annonce?.lieuArrivee }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="bottom">
+    <div class="meta">
+      <div class="metaItem">
+        <div class="metaIcon">📅</div>
+        <div>{{ annonce?.dateHeureDepart | date: 'dd MMMM yyyy' }}</div>
+      </div>
+      <div class="metaItem">
+        <div class="metaIcon">🕒</div>
+        <div>{{ annonce?.dateHeureDepart | date: 'HH:mm' }}</div>
+      </div>
+    </div>
+    <!--Bouton réserver-->
+    <ng-content></ng-content>
+    <div class="placesRestantes">
+      {{ annonce?.nombrePlacesRestantes }}/{{
+        annonce?.nombrePlacesTotal
+      }}
+      places restantes
+    </div>
+  </div>
+
+  <div *ngIf="annonce.description" class="descSection">
+    <button type="button" class="descToggle" (click)="toggleDesc()">
+      {{ isDescOpen ? 'Masquer la description' : 'Voir description' }}
+    </button>
+    <div class="descContent" *ngIf="isDescOpen">
+      {{ annonce?.description }}
+    </div>
+  </div>
+
+  <!--Ajouter la section réservation si nécessaire-->
+</article>

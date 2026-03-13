@@ -2,48 +2,43 @@ package com.covoiturage.backend.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+
+import java.util.List;
 
 class GestionnaireExceptionGlobalTest {
 
     private GestionnaireExceptionGlobal gestionnaireExceptionGlobal;
 
-    /**
-     * Initialise une nouvelle instance du gestionnaire d'exceptions avant chaque
-     * test.
-     */
     @BeforeEach
     void setUp() {
         gestionnaireExceptionGlobal = new GestionnaireExceptionGlobal();
     }
 
-    /**
-     * Vérifie que la gestion d'une exception de lieux identiques retourne le statut
-     * HTTP 400 (Bad Request) avec le message attendu.
-     */
     @Test
-    void testLieuxIdentiquesException_DoitRetournerBadRequest() {
+    void testLieuxIdentiquesExceptionDoitRetournerBadRequest() {
         LieuxIdentiquesException exception = new LieuxIdentiquesException();
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal.gererExceptionLieuxIdentiques(exception);
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererExceptionLieuxIdentiques(exception);
 
         assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
         assertNotNull(reponse.getBody());
-        assertEquals("Erreur : Le lieu de départ et le lieu d'arrivée ne " +
-                "peuvent pas être les mêmes !",
+        assertEquals(
+                "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !",
                 reponse.getBody().message());
     }
 
-    /**
-     * Vérifie que la gestion d'une exception de chevauchement de trajets retourne
-     * le statut HTTP 409 (Conflict) avec le message attendu.
-     */
     @Test
-    void testChevauchementTrajetsException_DoitRetournerConflict() {
+    void testChevauchementTrajetsExceptionDoitRetournerConflict() {
         ChevauchementTrajetsException exception = new ChevauchementTrajetsException();
 
         ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
@@ -52,8 +47,51 @@ class GestionnaireExceptionGlobalTest {
         assertEquals(HttpStatus.CONFLICT, reponse.getStatusCode());
         assertNotNull(reponse.getBody());
         assertEquals(
-                "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure " +
-                        "de départ est prévu dans la même plage horaire !",
+                "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure de départ est prévu dans la même plage horaire !",
                 reponse.getBody().message());
+    }
+
+    @Test
+    void testDatePasseeExceptionDoitRetournerBadRequest() {
+        DatePasseeException exception = new DatePasseeException();
+
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererDatePassee(exception);
+
+        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+        assertNotNull(reponse.getBody());
+        assertEquals("La date et l'heure de départ doivent être dans le futur.",
+                reponse.getBody().message());
+    }
+
+    @Test
+    void testDatePasseeExceptionAvecMessagePersonnalise() {
+        DatePasseeException exception = new DatePasseeException(
+                "Message personnalisé");
+
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererDatePassee(exception);
+
+        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+        assertNotNull(reponse.getBody());
+        assertEquals("Message personnalisé", reponse.getBody().message());
+    }
+
+    @Test
+    void testMethodArgumentNotValidExceptionDoitRetournerBadRequest() {
+        BindingResult bindingResult = mock(BindingResult.class);
+        MethodArgumentNotValidException exception = mock(
+                MethodArgumentNotValidException.class);
+
+        ObjectError error = new ObjectError("test", "Champ invalide");
+        when(exception.getBindingResult()).thenReturn(bindingResult);
+        when(bindingResult.getAllErrors()).thenReturn(List.of(error));
+
+        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                .gererExceptionValidation(exception);
+
+        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+        assertNotNull(reponse.getBody());
+        assertEquals("Champ invalide", reponse.getBody().message());
     }
 }

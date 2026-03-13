@@ -4,7 +4,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
-public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
+public interface UtilisateurRepository
+        extends JpaRepository<Utilisateur, Long> {
 
     /**
      * Recherche un utilisateur par prénom et nom.

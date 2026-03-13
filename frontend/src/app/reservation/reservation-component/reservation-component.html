@@ -1,220 +1,293 @@
 <app-header-component></app-header-component>
 <div class="page">
-    <div class="header">
-        <h1 class="title">Mes Réservations</h1>
-        <p class="subtitle">Gérez vos réservations de covoiturage</p>
-    </div>
+  <div class="header">
+    <h1 class="title">Mes Réservations</h1>
+    <p class="subtitle">Gérez vos réservations de covoiturage</p>
+  </div>
 
-    <!-- Sélecteur temporaire -->
-    <div class="selectorWrapper">
-        <label class="selectorLabel" for="passagerSelect">
-            Voir comme :
-        </label>
-        <select id="passagerSelect" [(ngModel)]="passagerId" (change)="chargerReservations()" class="selectorSelect">
-            <option [value]="1">Olivier</option>
-            <option [value]="2">Ramatoulaye</option>
-            <option [value]="3">Annie</option>
-            <option [value]="4">Marie</option>
-            <option [value]="5">Pierre</option>
-        </select>
-    </div>
+  <!-- Sélecteur temporaire -->
+  <div class="selectorWrapper">
+    <label class="selectorLabel" for="passagerSelect"> Voir comme : </label>
+    <select
+      id="passagerSelect"
+      [(ngModel)]="passagerId"
+      (change)="chargerReservations()"
+      class="selectorSelect"
+    >
+      <option [value]="1">Olivier</option>
+      <option [value]="2">Ramatoulaye</option>
+      <option [value]="3">Annie</option>
+      <option [value]="4">Marie</option>
+      <option [value]="5">Pierre</option>
+    </select>
+  </div>
 
-    <!-- Tabs -->
-    <div class="tabsContainer">
-        <button class="tab" [class.active]="ongletActif() === 'EN_ATTENTE'" (click)="changerOnglet('EN_ATTENTE')">
-            En attente
-            <span class="tabBadge">{{ reservationsEnAttente().length }}</span>
-        </button>
-        <button class="tab" [class.active]="ongletActif() === 'ACCEPTEES'" (click)="changerOnglet('ACCEPTEES')">
-            Acceptées
-            <span class="tabBadge tabBadgeGreen">{{ reservationsAcceptees().length }}</span>
-        </button>
-    </div>
+  <!-- Tabs -->
+  <div class="tabsContainer">
+    <button
+      class="tab"
+      [class.active]="ongletActif() === 'EN_ATTENTE'"
+      (click)="changerOnglet('EN_ATTENTE')"
+    >
+      En attente
+      <span class="tabBadge">{{ reservationsEnAttente().length }}</span>
+    </button>
+    <button
+      class="tab"
+      [class.active]="ongletActif() === 'ACCEPTEES'"
+      (click)="changerOnglet('ACCEPTEES')"
+    >
+      Acceptées
+      <span class="tabBadge tabBadgeGreen">{{
+        reservationsAcceptees().length
+      }}</span>
+    </button>
+  </div>
 
-    <!-- Loading -->
-    <div *ngIf="loading()" class="emptyState">
-        Chargement...
-    </div>
+  <!-- Loading -->
+  <div *ngIf="loading()" class="emptyState">Chargement...</div>
 
-    <!-- Liste EN ATTENTE -->
-    <div *ngIf="!loading() && ongletActif() === 'EN_ATTENTE'" class="grid">
-        <article class="card" *ngFor="let reservation of reservationsEnAttente()">
-            <div class="cardTop">
-                <span class="statusPending">En attente</span>
-                <div class="price">
-                    <div class="priceValue">{{ reservation.annonce.prixParPlace }} $</div>
-                    <div class="priceLabel">{{ reservation.nombrePlaces }} place<span
-                            *ngIf="reservation.nombrePlaces > 1">s</span></div>
-                </div>
-            </div>
-
-            <div class="routeBlock">
-                <div class="row">
-                    <div class="icon depart">
-                        <svg viewBox="0 0 24 24">
-                            <path
-                                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="smallLabel">DÉPART</div>
-                        <div class="place">{{ reservation.annonce.lieuDepart }}</div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="icon arrivee">
-                        <svg viewBox="0 0 24 24">
-                            <path
-                                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="smallLabel">ARRIVÉE</div>
-                        <div class="place">{{ reservation.annonce.lieuArrivee }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="divider"></div>
-
-            <div class="meta">
-                <div class="metaItem">
-                    <div class="metaIcon">📅</div>
-                    <div>{{ formatDate(reservation.annonce.dateHeureDepart) }}</div>
-                </div>
-                <div class="metaItem">
-                    <div class="metaIcon">🕒</div>
-                    <div>{{ formatHeure(reservation.annonce.dateHeureDepart) }}</div>
-                </div>
-            </div>
-
-            <div class="divider"></div>
-
-            <!-- Conducteur -->
-            <div class="driverSection">
-                <div class="avatar">{{ reservation.annonce.conducteur.prenom[0] }}{{
-                    reservation.annonce.conducteur.nom[0] }}</div>
-                <div class="driverInfo">
-                    <div class="driverName">{{ reservation.annonce.conducteur.prenom }} {{
-                        reservation.annonce.conducteur.nom }}</div>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="actions">
-                <button class="btnPrimary" (click)="toggleDetails(reservation.idReservation)">
-                    {{ isDetailsOpen(reservation.idReservation) ? 'Masquer les détails' : 'Voir les détails' }}
-                </button>
-                <button class="btnSecondary" (click)="annulerReservation(reservation.idReservation)">Annuler</button>
-            </div>
-
-            <!-- Détails -->
-            <div class="detailsSection" *ngIf="isDetailsOpen(reservation.idReservation)">
-                <div class="detailsContent">
-                    <p><strong>Réservé le :</strong> {{ formatDate(reservation.dateHeureReservation) }} à {{
-                        formatHeure(reservation.dateHeureReservation) }}</p>
-                    <p><strong>Email conducteur :</strong> {{ reservation.annonce.conducteur.email }}</p>
-                    <p *ngIf="reservation.annonce.description"><strong>Description :</strong> {{
-                        reservation.annonce.description }}</p>
-                </div>
-            </div>
-
-        </article>
-
-        <div *ngIf="reservationsEnAttente().length === 0" class="emptyState">
-            <p>Aucune réservation en attente</p>
+  <!-- Liste EN ATTENTE -->
+  <div *ngIf="!loading() && ongletActif() === 'EN_ATTENTE'" class="grid">
+    <article class="card" *ngFor="let reservation of reservationsEnAttente()">
+      <div class="cardTop">
+        <span class="statusPending">En attente</span>
+        <div class="price">
+          <div class="priceValue">{{ reservation.annonce.prixParPlace }} $</div>
+          <div class="priceLabel">
+            {{ reservation.nombrePlaces }} place<span
+              *ngIf="reservation.nombrePlaces > 1"
+              >s</span
+            >
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- Liste ACCEPTÉES -->
-    <div *ngIf="!loading() && ongletActif() === 'ACCEPTEES'" class="grid">
-        <article class="card" *ngFor="let reservation of reservationsAcceptees()">
-            <div class="cardTop">
-                <span class="statusAccepted">Acceptée</span>
-                <div class="price">
-                    <div class="priceValue">{{ reservation.annonce.prixParPlace }} $</div>
-                    <div class="priceLabel">{{ reservation.nombrePlaces }} place<span
-                            *ngIf="reservation.nombrePlaces > 1">s</span></div>
-                </div>
-            </div>
-
-            <div class="routeBlock">
-                <div class="row">
-                    <div class="icon depart">
-                        <svg viewBox="0 0 24 24">
-                            <path
-                                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="smallLabel">DÉPART</div>
-                        <div class="place">{{ reservation.annonce.lieuDepart }}</div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="icon arrivee">
-                        <svg viewBox="0 0 24 24">
-                            <path
-                                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="smallLabel">ARRIVÉE</div>
-                        <div class="place">{{ reservation.annonce.lieuArrivee }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="divider"></div>
-
-            <div class="meta">
-                <div class="metaItem">
-                    <div class="metaIcon">📅</div>
-                    <div>{{ formatDate(reservation.annonce.dateHeureDepart) }}</div>
-                </div>
-                <div class="metaItem">
-                    <div class="metaIcon">🕒</div>
-                    <div>{{ formatHeure(reservation.annonce.dateHeureDepart) }}</div>
-                </div>
-            </div>
-
-            <div class="divider"></div>
-
-            <!-- Conducteur -->
-            <div class="driverSection">
-                <div class="avatar">{{ reservation.annonce.conducteur.prenom[0] }}{{
-                    reservation.annonce.conducteur.nom[0] }}</div>
-                <div class="driverInfo">
-                    <div class="driverName">{{ reservation.annonce.conducteur.prenom }} {{
-                        reservation.annonce.conducteur.nom }}</div>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="actions">
-                <button class="btnPrimary" (click)="toggleDetails(reservation.idReservation)">
-                    {{ isDetailsOpen(reservation.idReservation) ? 'Masquer les détails' : 'Voir les détails' }}
-                </button>
-                <button class="btnSecondary" (click)="annulerReservation(reservation.idReservation)">Annuler</button>
-            </div>
-
-            <!-- Détails -->
-            <div class="detailsSection" *ngIf="isDetailsOpen(reservation.idReservation)">
-                <div class="detailsContent">
-                    <p><strong>Réservé le :</strong> {{ formatDate(reservation.dateHeureReservation) }} à {{
-                        formatHeure(reservation.dateHeureReservation) }}</p>
-                    <p><strong>Email conducteur :</strong> {{ reservation.annonce.conducteur.email }}</p>
-                    <p *ngIf="reservation.annonce.description"><strong>Description :</strong> {{
-                        reservation.annonce.description }}</p>
-                </div>
-            </div>
-
-        </article>
-
-        <div *ngIf="reservationsAcceptees().length === 0" class="emptyState">
-            <p>Aucune réservation acceptée</p>
+      <div class="routeBlock">
+        <div class="row">
+          <div class="icon depart">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="smallLabel">DÉPART</div>
+            <div class="place">{{ reservation.annonce.lieuDepart }}</div>
+          </div>
         </div>
+
+        <div class="row">
+          <div class="icon arrivee">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="smallLabel">ARRIVÉE</div>
+            <div class="place">{{ reservation.annonce.lieuArrivee }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="meta">
+        <div class="metaItem">
+          <div class="metaIcon">📅</div>
+          <div>{{ formatDate(reservation.annonce.dateHeureDepart) }}</div>
+        </div>
+        <div class="metaItem">
+          <div class="metaIcon">🕒</div>
+          <div>{{ formatHeure(reservation.annonce.dateHeureDepart) }}</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Conducteur -->
+      <div class="driverSection">
+        <div class="avatar">
+          {{ reservation.annonce.conducteur.prenom[0]
+          }}{{ reservation.annonce.conducteur.nom[0] }}
+        </div>
+        <div class="driverInfo">
+          <div class="driverName">
+            {{ reservation.annonce.conducteur.prenom }}
+            {{ reservation.annonce.conducteur.nom }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button
+          class="btnPrimary"
+          (click)="toggleDetails(reservation.idReservation)"
+        >
+          {{
+            isDetailsOpen(reservation.idReservation)
+              ? 'Masquer les détails'
+              : 'Voir les détails'
+          }}
+        </button>
+        <button
+          class="btnSecondary"
+          (click)="annulerReservation(reservation.idReservation)"
+        >
+          Annuler
+        </button>
+      </div>
+
+      <!-- Détails -->
+      <div
+        class="detailsSection"
+        *ngIf="isDetailsOpen(reservation.idReservation)"
+      >
+        <div class="detailsContent">
+          <p>
+            <strong>Réservé le :</strong>
+            {{ formatDate(reservation.dateHeureReservation) }} à
+            {{ formatHeure(reservation.dateHeureReservation) }}
+          </p>
+          <p>
+            <strong>Email conducteur :</strong>
+            {{ reservation.annonce.conducteur.email }}
+          </p>
+          <p *ngIf="reservation.annonce.description">
+            <strong>Description :</strong> {{ reservation.annonce.description }}
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <div *ngIf="reservationsEnAttente().length === 0" class="emptyState">
+      <p>Aucune réservation en attente</p>
     </div>
+  </div>
+
+  <!-- Liste ACCEPTÉES -->
+  <div *ngIf="!loading() && ongletActif() === 'ACCEPTEES'" class="grid">
+    <article class="card" *ngFor="let reservation of reservationsAcceptees()">
+      <div class="cardTop">
+        <span class="statusAccepted">Acceptée</span>
+        <div class="price">
+          <div class="priceValue">{{ reservation.annonce.prixParPlace }} $</div>
+          <div class="priceLabel">
+            {{ reservation.nombrePlaces }} place<span
+              *ngIf="reservation.nombrePlaces > 1"
+              >s</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="routeBlock">
+        <div class="row">
+          <div class="icon depart">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="smallLabel">DÉPART</div>
+            <div class="place">{{ reservation.annonce.lieuDepart }}</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="icon arrivee">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="smallLabel">ARRIVÉE</div>
+            <div class="place">{{ reservation.annonce.lieuArrivee }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="meta">
+        <div class="metaItem">
+          <div class="metaIcon">📅</div>
+          <div>{{ formatDate(reservation.annonce.dateHeureDepart) }}</div>
+        </div>
+        <div class="metaItem">
+          <div class="metaIcon">🕒</div>
+          <div>{{ formatHeure(reservation.annonce.dateHeureDepart) }}</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Conducteur -->
+      <div class="driverSection">
+        <div class="avatar">
+          {{ reservation.annonce.conducteur.prenom[0]
+          }}{{ reservation.annonce.conducteur.nom[0] }}
+        </div>
+        <div class="driverInfo">
+          <div class="driverName">
+            {{ reservation.annonce.conducteur.prenom }}
+            {{ reservation.annonce.conducteur.nom }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button
+          class="btnPrimary"
+          (click)="toggleDetails(reservation.idReservation)"
+        >
+          {{
+            isDetailsOpen(reservation.idReservation)
+              ? 'Masquer les détails'
+              : 'Voir les détails'
+          }}
+        </button>
+        <button
+          class="btnSecondary"
+          (click)="annulerReservation(reservation.idReservation)"
+        >
+          Annuler
+        </button>
+      </div>
+
+      <!-- Détails -->
+      <div
+        class="detailsSection"
+        *ngIf="isDetailsOpen(reservation.idReservation)"
+      >
+        <div class="detailsContent">
+          <p>
+            <strong>Réservé le :</strong>
+            {{ formatDate(reservation.dateHeureReservation) }} à
+            {{ formatHeure(reservation.dateHeureReservation) }}
+          </p>
+          <p>
+            <strong>Email conducteur :</strong>
+            {{ reservation.annonce.conducteur.email }}
+          </p>
+          <p *ngIf="reservation.annonce.description">
+            <strong>Description :</strong> {{ reservation.annonce.description }}
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <div *ngIf="reservationsAcceptees().length === 0" class="emptyState">
+      <p>Aucune réservation acceptée</p>
+    </div>
+  </div>
 </div>

@@ -32,43 +32,57 @@ export interface Reservation {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AnnonceService {
   private readonly apiUrl = 'http://localhost:8080/api';
 
-  constructor(private readonly http: HttpClient) { }
-
+  constructor(private readonly http: HttpClient) {}
 
   // Récupérer les annonces du conducteur
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
-    return this.http.get<Annonce[]>(`${this.apiUrl}/annonces/conducteurs/${conducteurId}`);
+    return this.http.get<Annonce[]>(
+      `${this.apiUrl}/annonces/conducteurs/${conducteurId}`,
+    );
   }
 
   // Réservations pour une annonce (conducteur)
-  getReservationsEnAttentePourAnnonce(conducteurId: number): Observable<Reservation[]> {
-    return this.http.get<Reservation[]>(`${this.apiUrl}/reservations/conducteurs/${conducteurId}/en-attente`);
+  getReservationsEnAttentePourAnnonce(
+    conducteurId: number,
+  ): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(
+      `${this.apiUrl}/reservations/conducteurs/${conducteurId}/en-attente`,
+    );
   }
 
-  getReservationsAccepteesPourAnnonce(conducteurId: number): Observable<Reservation[]> {
-    return this.http.get<Reservation[]>(`${this.apiUrl}/reservations/conducteurs/${conducteurId}/acceptees`);
+  getReservationsAccepteesPourAnnonce(
+    conducteurId: number,
+  ): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(
+      `${this.apiUrl}/reservations/conducteurs/${conducteurId}/acceptees`,
+    );
   }
 
   // Actions
-  accepterReservation(reservationId: number, conducteurId: number): Observable<Reservation> {
+  accepterReservation(
+    reservationId: number,
+    conducteurId: number,
+  ): Observable<Reservation> {
     return this.http.put<Reservation>(
       `${this.apiUrl}/reservations/${reservationId}/accepter`,
       null,
-      { params: { conducteurId: conducteurId.toString() } }
+      { params: { conducteurId: conducteurId.toString() } },
     );
   }
 
-  refuserReservation(reservationId: number, conducteurId: number): Observable<Reservation> {
+  refuserReservation(
+    reservationId: number,
+    conducteurId: number,
+  ): Observable<Reservation> {
     return this.http.put<Reservation>(
       `${this.apiUrl}/reservations/${reservationId}/refuser`,
       null,
-      { params: { conducteurId: conducteurId.toString() } }
+      { params: { conducteurId: conducteurId.toString() } },
     );
   }
 }
-

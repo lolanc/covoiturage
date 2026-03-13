@@ -21,12 +21,9 @@ import jakarta.validation.constraints.Positive;
  * Entité JPA représentant une réservation de covoiturage.
  * 
  * Une réservation est créée par un passager sur une annonce publiée par un
- * conducteur.
- * Elle traverse différents statuts (EN ATTENTE, ACCEPTEE, REFUSEE) au fil du
- * temps
- * et peut être annulée. Le nombre de places réservées impacte le compteur de
- * places
- * disponibles de l'annonce associée.
+ * conducteur. Elle traverse différents statuts (EN ATTENTE, ACCEPTEE, REFUSEE)
+ * au fil du temps et peut être annulée. Le nombre de places réservées impacte
+ * le compteur de places disponibles de l'annonce associée.
  * 
  */
 @Entity
@@ -34,51 +31,50 @@ import jakarta.validation.constraints.Positive;
 public class Reservation {
 
     /**
-     * Identifiant unique de la réservation.
-     * Généré automatiquement par la base de données.
+     * Identifiant unique de la réservation. Généré automatiquement par la base
+     * de données.
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idReservation;
 
     /**
-     * Annonce de covoiturage concernée par cette réservation.
-     * Relation Many-to-One : une annonce peut avoir plusieurs réservations.
-     * La colonne id_annonce ne peut pas être nulle.
+     * Annonce de covoiturage concernée par cette réservation. Relation
+     * Many-to-One : une annonce peut avoir plusieurs réservations. La colonne
+     * id_annonce ne peut pas être nulle.
      */
     @ManyToOne
     @JoinColumn(name = "id_annonce", nullable = false)
     private Annonce annonce;
 
     /**
-     * Passager effectuant la réservation.
-     * Relation Many-to-One : un utilisateur peut avoir plusieurs réservations.
-     * La colonne id_passager ne peut pas être nulle.
+     * Passager effectuant la réservation. Relation Many-to-One : un utilisateur
+     * peut avoir plusieurs réservations. La colonne id_passager ne peut pas
+     * être nulle.
      */
     @ManyToOne
     @JoinColumn(name = "id_passager", nullable = false)
     private Utilisateur passager;
 
     /**
-     * Statut actuel de la réservation.
-     * Valeurs possibles : "EN ATTENTE", "ACCEPTEE", "REFUSEE".
-     * Ne peut pas être nul.
+     * Statut actuel de la réservation. Valeurs possibles : "EN ATTENTE",
+     * "ACCEPTEE", "REFUSEE". Ne peut pas être nul.
      */
     @Column(nullable = false)
     private String statut;
 
     /**
-     * Nombre de places réservées dans cette réservation.
-     * Doit être supérieur à 0 et inférieur ou égal au nombre de places
-     * disponibles dans l'annonce au moment de la réservation.
+     * Nombre de places réservées dans cette réservation. Doit être supérieur à
+     * 0 et inférieur ou égal au nombre de places disponibles dans l'annonce au
+     * moment de la réservation.
      */
     @Column(nullable = false)
     @Positive(message = "Vous devez réserver au moins une place.")
     private int nombrePlaces;
 
     /**
-     * Date et heure de création de la réservation.
-     * Correspond au moment où le passager a effectué sa demande.
+     * Date et heure de création de la réservation. Correspond au moment où le
+     * passager a effectué sa demande.
      */
     @Column(nullable = false)
     @NotNull(message = "La date et l'heure de la réservation sont requises.")
@@ -86,9 +82,9 @@ public class Reservation {
     private LocalDateTime dateHeureReservation;
 
     /**
-     * Date et heure de la décision du conducteur.
-     * Renseigné uniquement lorsque la réservation est acceptée ou refusée.
-     * Peut être nul si la réservation est toujours en attente.
+     * Date et heure de la décision du conducteur. Renseigné uniquement lorsque
+     * la réservation est acceptée ou refusée. Peut être nul si la réservation
+     * est toujours en attente.
      */
     @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     private LocalDateTime dateHeureDecision;
@@ -107,6 +103,16 @@ public class Reservation {
      */
     public Long getIdReservation() {
         return idReservation;
+    }
+
+    /**
+     * Modifie l'identifiant de la réservation. Utilisé principalement pour les
+     * tests.
+     * 
+     * @param idReservation le nouvel identifiant
+     */
+    public void setIdReservation(Long idReservation) {
+        this.idReservation = idReservation;
     }
 
     /**

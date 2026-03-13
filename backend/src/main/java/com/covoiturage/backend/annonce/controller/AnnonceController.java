@@ -22,8 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.PathVariable;
 
-
-
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/annonces")
@@ -47,9 +45,8 @@ public class AnnonceController {
     }
 
     /**
-     * Publie une nouvelle annonce pour un conducteur identifié par son prénom et
-     * son
-     * nom.
+     * Publie une nouvelle annonce pour un conducteur identifié par son prénom
+     * et son nom.
      *
      * @param annonce annonce à créer
      * @param prenom  prénom du conducteur
@@ -57,8 +54,12 @@ public class AnnonceController {
      * @return réponse HTTP 201 si la création est réussie
      */
     @PostMapping("/annoncer")
-    public ResponseEntity<Void> posterUneAnnonce(@Valid @RequestBody Annonce annonce, @RequestParam String prenom,
-            @RequestParam String nom) {
+    public ResponseEntity<Void> posterUneAnnonce(
+        @Valid @RequestBody
+        Annonce annonce, @RequestParam
+        String prenom,
+        @RequestParam
+        String nom) {
         this.annonceService.creerAnnonce(annonce, prenom, nom);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
@@ -70,14 +71,17 @@ public class AnnonceController {
      * @return réponse HTTP 200 contenant les annonces du conducteur
      */
     @GetMapping("/conducteurs/{conducteurId}")
-    public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(@PathVariable Long conducteurId) {
-        List<Annonce> annonces = annonceService.getAnnoncesDuConducteur(conducteurId);
+    public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(
+        @PathVariable
+        Long conducteurId) {
+        List<Annonce> annonces = annonceService
+            .getAnnoncesDuConducteur(conducteurId);
         return ResponseEntity.ok(annonces);
     }
 
     /**
-     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée et une date
-     * de départ.
+     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée et une
+     * date de départ.
      *
      * @param lieuDepart  lieu de départ recherché
      * @param lieuArrivee lieu d'arrivée recherché
@@ -86,14 +90,20 @@ public class AnnonceController {
      */
     @GetMapping("/recherche")
     public ResponseEntity<List<Annonce>> rechercherAnnonces(
-            @RequestParam String lieuDepart,
-            @RequestParam String lieuArrivee,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime date) {
-        List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart, lieuArrivee, date);
+        @RequestParam
+        String lieuDepart, @RequestParam
+        String lieuArrivee,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+        LocalDateTime date) {
+        List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart,
+            lieuArrivee, date);
         return ResponseEntity.ok(annonces);
     }
-     @GetMapping("/{idAnnonce}")
-    public ResponseEntity<Annonce> rechercherDetailAnnonce(@PathVariable Long idAnnonce){
+
+    @GetMapping("/{idAnnonce}")
+    public ResponseEntity<Annonce> rechercherDetailAnnonce(
+        @PathVariable
+        Long idAnnonce) {
         Annonce annonce = annonceService.getAnnonceById(idAnnonce);
         return ResponseEntity.ok(annonce);
     }
