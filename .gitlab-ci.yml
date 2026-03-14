@@ -54,3 +54,11 @@ frontend-lint:
     - cd frontend
     - npm ci
     - npm run lint
+
+frontend-test:
+  stage: test
+  image: node:20
+  script:
+    - cd frontend
+    - npm ci
+    - npm test
