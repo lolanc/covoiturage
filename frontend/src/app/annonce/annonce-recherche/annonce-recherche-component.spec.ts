@@ -10,11 +10,12 @@ describe('AnnonceRechercheComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AnnonceRechercheComponent, AnnonceCarteComponent, HttpClientTestingModule],
-        providers: [
-      provideHttpClient(),
-      provideHttpClientTesting()
-    ]
+      imports: [AnnonceRechercheComponent, AnnonceCarteComponent,
+        HttpClientTestingModule],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     }).compileComponents();
     
 
