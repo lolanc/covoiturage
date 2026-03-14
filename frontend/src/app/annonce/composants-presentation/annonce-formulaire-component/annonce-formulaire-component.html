@@ -56,7 +56,7 @@
 
       <div class="grille-deux-colonnes">
         <div>
-          <label class="label-champ">Prénom</label>
+          <label class="label-champ">Prénom
           <input
             type="text"
             name="prenom"
@@ -65,7 +65,7 @@
             [(ngModel)]="donneesFormulaire.prenom"
             placeholder="Ex: Jean"
             class="champ-saisie-complet"
-          />
+          /></label>
           <p
             *ngIf="
               prenomCtrl.invalid &&
@@ -77,7 +77,7 @@
           </p>
         </div>
         <div>
-          <label class="label-champ">Nom</label>
+          <label class="label-champ">Nom
           <input
             type="text"
             name="nom"
@@ -86,7 +86,7 @@
             [(ngModel)]="donneesFormulaire.nom"
             placeholder="Ex: Tremblay"
             class="champ-saisie-complet"
-          />
+          /></label>
           <p
             *ngIf="
               nomCtrl.invalid && (nomCtrl.touched || formulaireTrajet.submitted)
@@ -225,7 +225,7 @@
 
       <div class="grille-deux-colonnes">
         <div>
-          <label class="label-champ">Date de départ</label>
+          <label class="label-champ">Date de départ
           <input
             type="date"
             name="date"
@@ -234,7 +234,7 @@
             [(ngModel)]="donneesFormulaire.date"
             [min]="dateMinimale"
             class="champ-saisie-complet"
-          />
+          /></label>
           <br />
           <p
             *ngIf="
@@ -248,7 +248,7 @@
         </div>
 
         <div>
-          <label class="label-champ">Heure de départ</label>
+          <label class="label-champ">Heure de départ
           <input
             type="time"
             name="heure"
@@ -256,7 +256,7 @@
             required
             [(ngModel)]="donneesFormulaire.heure"
             class="champ-saisie-complet"
-          />
+          /></label>
           <br />
           <p
             *ngIf="
@@ -307,7 +307,7 @@
 
       <div class="grille-deux-colonnes mb-6">
         <div>
-          <label class="label-champ">Places disponibles</label>
+          <label class="label-champ">Places disponibles
           <div class="selecteur-places">
             <button
               type="button"
@@ -347,11 +347,11 @@
             class="texte-erreur"
           >
             Le nombre de places doit être au moins 1.
-          </p>
+          </p></label>
         </div>
 
         <div>
-          <label class="label-champ">Prix par place</label>
+          <label class="label-champ">Prix par place
           <div class="conteneur-prix">
             <span class="symbole-devise">$</span>
             <input
@@ -365,7 +365,7 @@
               placeholder="0"
               class="champ-prix"
             />
-          </div>
+          </div></label>
           <br />
           <p
             *ngIf="
@@ -390,14 +390,14 @@
       </div>
 
       <div>
-        <label class="label-champ">Informations complémentaires</label>
+        <label class="label-champ">Informations complémentaires
         <textarea
           name="description"
           [(ngModel)]="donneesFormulaire.description"
           rows="4"
           placeholder="Détails sur le point de rendez-vous, taille des bagages acceptés, musique, animaux, etc..."
           class="zone-texte"
-        ></textarea>
+        ></textarea></label>
       </div>
     </div>
 
