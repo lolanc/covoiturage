@@ -1,3 +1,4 @@
+
 .conteneur-page {
   width: 100%;
   max-width: 56rem;
@@ -5,7 +6,7 @@
   margin-right: auto;
   padding-left: 1rem;
   padding-right: 1rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-family);
 }
 
 .section-intro {
@@ -15,9 +16,9 @@
 }
 
 .titre-principal {
-  font-size: 1.875rem;
+  font-size: var(--text-page);
   line-height: 2.25rem;
-  font-weight: 700;
+  font-weight: var(--title-weight);
   color: #111827;
   margin-bottom: 0.5rem;
 }
@@ -27,10 +28,11 @@
 }
 
 .carte-section {
-  background-color: #f9fafb;
+  background-color: var(--color-white);
   border-radius: 1rem;
   padding: 1.5rem;
   border: 1px solid #e5e7eb;
+  box-shadow: var(--shadow-card);
 }
 
 .entete-section {
@@ -49,6 +51,9 @@
   flex-shrink: 0;
   transform: translateY(10px);
 }
+.bg-gray-200 {
+  background-color: #e5e7eb;
+}
 
 .icone-bulle-bleue {
   background-color: #dbeafe;
@@ -61,7 +66,7 @@
 }
 
 .titre-section {
-  font-weight: 600;
+  font-weight: var(--title-weight);
   color: #111827;
 }
 
@@ -188,11 +193,12 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: #166534;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 1rem 2rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
+  padding: var(--btn-padding-lg);
+  border-radius: var(--btn-radius-md);
+  font-size: var(--btn-font-size-lg);
+  font-weight: var(--btn-font-weight);
   border: none;
   cursor: pointer;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -200,7 +206,9 @@
 }
 
 .bouton-publier:hover {
-  background-color: #14532d;
+  transform: var(--btn-hover-lift);
+  transition: var(--transition);
+  box-shadow: 0 12px 20px rgba(102, 126, 234, 0.4);
 }
 .bouton-publier:disabled {
   background-color: #9ca3af;
@@ -255,19 +263,24 @@
   color: #666;
 }
 .bouton-reinitialiser {
-  background-color: #000000;
+  background-color: var(--color-primary);
   border: none;
   color: #ffffff;
   display: inline-flex;
   cursor: pointer;
   font-size: 0.9rem;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
+  padding:var(--btn-padding-lg);
+  border-radius: var(--btn-radius-md);
   align-self: flex-end;
   margin-top: 0.5rem;
+  shadow-box: var(--shadow-btn);
+  font-weight: var(--btn-font-weight);
 }
 
 .bouton-reinitialiser:hover {
-  background-color: #515354;
+  background-color: var(--color-primary-hover);
   color: #ffffff;
+  transition: var(--transition);
+  transform: var(--btn-hover-lift);
 }
+
