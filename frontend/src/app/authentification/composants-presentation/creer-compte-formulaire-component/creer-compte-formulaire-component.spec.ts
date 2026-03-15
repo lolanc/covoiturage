@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { CreerCompteFormulaireComponent } from './creer-compte-formulaire-component';
 
@@ -8,9 +10,9 @@ describe('CreerCompteFormulaireComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreerCompteFormulaireComponent]
-    })
-      .compileComponents();
+      imports: [CreerCompteFormulaireComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(CreerCompteFormulaireComponent);
     component = fixture.componentInstance;
