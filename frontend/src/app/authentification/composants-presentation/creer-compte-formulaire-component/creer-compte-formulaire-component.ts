@@ -14,6 +14,7 @@ export class CreerCompteFormulaireComponent {
   donneesFormulaire = {
     prenom: '',
     nom: '',
+    nomUtilisateur: '',
     courriel: '',
     motDePasse: '',
     confirmationMotDePasse: '',
@@ -45,6 +46,7 @@ export class CreerCompteFormulaireComponent {
     const inscription: Inscription = {
       prenom: this.donneesFormulaire.prenom,
       nom: this.donneesFormulaire.nom,
+      nomUtilisateur: this.donneesFormulaire.nomUtilisateur,
       courriel: this.donneesFormulaire.courriel,
       motDePasse: this.donneesFormulaire.motDePasse,
     };
@@ -56,6 +58,7 @@ export class CreerCompteFormulaireComponent {
     this.donneesFormulaire = {
       prenom: '',
       nom: '',
+      nomUtilisateur: '',
       courriel: '',
       motDePasse: '',
       confirmationMotDePasse: '',

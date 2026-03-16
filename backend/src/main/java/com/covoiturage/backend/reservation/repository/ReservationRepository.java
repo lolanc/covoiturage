@@ -34,7 +34,8 @@ public interface ReservationRepository
             r.dateHeureReservation DESC
         """)
     List<Reservation> findReservationsEnAttenteParConducteur(
-        @Param("conducteurId") Long conducteurId);
+        @Param("conducteurId")
+        Long conducteurId);
 
     /**
      * Récupère les réservations ayant le statut "ACCEPTEE" pour un conducteur
@@ -50,7 +51,8 @@ public interface ReservationRepository
             r.annonce.dateHeureDepart ASC
         """)
     List<Reservation> findReservationsAccepteesParConducteur(
-        @Param("conducteurId") Long conducteurId);
+        @Param("conducteurId")
+        Long conducteurId);
 
     /**
      * Compte le nombre de réservations en attente pour un conducteur donné.
@@ -64,7 +66,8 @@ public interface ReservationRepository
             AND r.statut = 'EN ATTENTE'
         """)
     long countReservationsEnAttenteParConducteur(
-        @Param("conducteurId") Long conducteurId);
+        @Param("conducteurId")
+        Long conducteurId);
 
     /**
      * Récupère les réservations acceptées d'une annonce, des plus récentes aux
@@ -80,7 +83,8 @@ public interface ReservationRepository
             r.dateHeureDecision DESC
         """)
     List<Reservation> findReservationsAccepteesParAnnoncePourReduction(
-        @Param("annonceId") Long annonceId);
+        @Param("annonceId")
+        Long annonceId);
 
     /**
      * Récupère les réservations ayant le statut "EN ATTENTE" faites par un
@@ -95,7 +99,8 @@ public interface ReservationRepository
             r.dateHeureReservation DESC
         """)
     List<Reservation> findReservationsEnAttenteParPassager(
-        @Param("passagerId") Long passagerId);
+        @Param("passagerId")
+        Long passagerId);
 
     /**
      * Récupère les réservations ayant le statut "ACCEPTEE" faites par un
@@ -110,13 +115,16 @@ public interface ReservationRepository
             r.annonce.dateHeureDepart ASC
         """)
     List<Reservation> findReservationsAccepteesParPassager(
-        @Param("passagerId") Long passagerId);
+        @Param("passagerId")
+        Long passagerId);
 
     @Query("""
             SELECT r FROM Reservation r
             WHERE r.annonce.id = :annonceId
         """)
-    List<Reservation> findByAnnonceId(@Param("annonceId") Long annonceId);
+    List<Reservation> findByAnnonceId(
+        @Param("annonceId")
+        Long annonceId);
 
     @Modifying
     @Transactional
@@ -124,5 +132,7 @@ public interface ReservationRepository
             DELETE FROM Reservation r
             WHERE r.annonce.id = :annonceId
         """)
-    void deleteByAnnonceId(@Param("annonceId") Long annonceId);
+    void deleteByAnnonceId(
+        @Param("annonceId")
+        Long annonceId);
 }
