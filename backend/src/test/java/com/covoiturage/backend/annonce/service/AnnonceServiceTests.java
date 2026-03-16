@@ -216,21 +216,21 @@ class AnnonceServiceTests {
     @Test
     void supprimerAnnonceSupprimeReservationsEtAnnonce() {
         Annonce annonce = new Annonce();
-        annonce.setId(1L);
+    annonce.setId(1L);
 
-        Reservation reservation = new Reservation();
-        reservation.setStatut("ACCEPTEE");
+    Reservation reservation = new Reservation();
+    reservation.setStatut("ACCEPTEE");
 
-        when(annonceRepositoryMock.findById(1L))
-            .thenReturn(Optional.of(annonce));
+    when(annonceRepositoryMock.findById(1L))
+        .thenReturn(Optional.of(annonce));
 
-        when(reservationRepositoryMock.findByAnnonceId(1L))
-            .thenReturn(List.of(reservation));
+    when(reservationRepositoryMock.findByAnnonceId(1L))
+        .thenReturn(List.of(reservation));
 
-        annonceService.supprimerAnnonce(1L);
+    annonceService.supprimerAnnonce(1L);
 
-        verify(reservationRepositoryMock).deleteByAnnonceId(1L);
-        verify(annonceRepositoryMock).deleteById(1L);
+    verify(reservationRepositoryMock).deleteAll(anyList());
+    verify(annonceRepositoryMock).delete(annonce);
     }
 
     @Test
@@ -260,5 +260,5 @@ class AnnonceServiceTests {
         annonceService.modifierAnnonce(1L, annonceModifiee);
 
         verify(annonceRepositoryMock).save(any(Annonce.class));
-    }
+}
 }
