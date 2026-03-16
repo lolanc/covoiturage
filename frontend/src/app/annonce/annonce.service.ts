@@ -23,9 +23,6 @@ export class AnnonceService {
       .set('lieuArrivee', arrivee) // ← nom corrigé
       .set('date', dateTime); // ← format corrigé
 
-    return this.http.get<any[]>(
-      'http://localhost:8080/api/annonces/recherche',
-      { params },
-    );
+    return this.http.get<any[]>(`${this.apiUrl}/recherche`, { params });
   }
 }
