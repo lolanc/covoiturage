@@ -256,4 +256,19 @@ public class TrajetController {
                 .findTrajetsTerminesPassager(passagerId);
         return ResponseEntity.ok(trajets);
     }
+
+    /**
+     * Récupère l'historique des trajets terminés d'un conducteur, groupés par
+     * annonce.
+     *
+     * @param conducteurId l'identifiant du conducteur
+     * @return la liste des trajets terminés groupés par annonce
+     */
+    @GetMapping("/conducteur/{conducteurId}/annonces-terminees")
+    public ResponseEntity<List<Trajet>> getAnnoncesHistoriqueConducteur(
+            @PathVariable Long conducteurId) {
+        List<Trajet> trajets = trajetRepository.
+                findTrajetsTerminesParAnnonceConducteur(conducteurId);
+        return ResponseEntity.ok(trajets);
+    }
 }

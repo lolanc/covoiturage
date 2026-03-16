@@ -1,49 +1,4 @@
-// ========== INTERFACES POUR L'HISTORIQUE GROUPÉ PAR ANNONCE ==========
-
-export interface PassagerTrajetDTO {
-  trajetId: number;
-  passagerId: number;
-  nom: string;
-  prenom: string;
-  email: string;
-  statutTrajet: 'TERMINE' | 'ABSENT';
-  evaluationNote?: number;
-  evaluationCommentaire?: string;
-}
-
-export interface AnnonceHistoriqueDTO {
-  annonceId: number;
-  lieuDepart: string;
-  lieuArrivee: string;
-  dateHeureDepart: string;
-  nombrePlacesTotal: number;
-  prixParPlace: number;
-  description?: string;
-  passagers: PassagerTrajetDTO[];
-}
-
-export interface AnnonceHistoriqueUI {
-  annonceId: number;
-  lieuDepart: string;
-  lieuArrivee: string;
-  dateHeureDepart: Date;
-  nombrePlacesTotal: number;
-  prixParPlace: number;
-  description?: string;
-  passagers: PassagerTrajetUI[];
-}
-
-export interface PassagerTrajetUI {
-  trajetId: number;
-  passagerId: number;
-  nom: string;
-  prenom: string;
-  email: string;
-  statutTrajet: 'TERMINE' | 'ABSENT';
-  evaluationNote?: number;
-  evaluationCommentaire?: string;
-  peutEvaluer: boolean;
-}
+// ========== INTERFACES ENTITÉS BACKEND ==========
 
 export interface Utilisateur {
   id: number;
@@ -58,7 +13,10 @@ export interface Annonce {
   lieuArrivee: string;
   dateHeureDepart: string;
   nombrePlacesTotal: number;
+  nombrePlacesRestantes: number;
   prixParPlace: number;
+  dateHeureCreation: string;
+  description?: string;
   conducteur: Utilisateur;
 }
 
@@ -67,6 +25,9 @@ export interface Reservation {
   annonce: Annonce;
   passager: Utilisateur;
   nombrePlaces: number;
+  statut: string;
+  dateHeureReservation: string;
+  dateHeureDecision?: string;
 }
 
 export interface Trajet {
@@ -78,6 +39,8 @@ export interface Trajet {
   evaluationNotePassager?: number;
   evaluationCommentairePassager?: string;
 }
+
+// ========== INTERFACES UI (FRONTEND) ==========
 
 export interface TrajetUI {
   id: number;
@@ -93,4 +56,27 @@ export interface TrajetUI {
   evaluationNote?: number;
   evaluationCommentaire?: string;
   peutEvaluer: boolean;
+}
+
+export interface PassagerTrajetUI {
+  trajetId: number;
+  passagerId: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  statutTrajet: 'TERMINE' | 'ABSENT' | 'EN_COURS' | 'ANNULE';
+  evaluationNote?: number;
+  evaluationCommentaire?: string;
+  peutEvaluer: boolean;
+}
+
+export interface AnnonceHistoriqueUI {
+  annonceId: number;
+  lieuDepart: string;
+  lieuArrivee: string;
+  dateHeureDepart: Date;
+  nombrePlacesTotal: number;
+  prixParPlace: number;
+  description?: string;
+  passagers: PassagerTrajetUI[];
 }
