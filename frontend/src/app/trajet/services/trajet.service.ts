@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Trajet } from '../models/trajet.model';
-import { AnnonceHistoriqueDTO } from '../models/trajet.model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,37 +11,37 @@ export class TrajetService {
 
   constructor(private readonly http: HttpClient) {}
 
-  getHistoriqueConducteur(conducteurId: number): Observable<Trajet[]> {
+  /**
+   * Récupère les trajets terminés d'un conducteur.
+   */
+  getTrajetsTerminesConducteur(conducteurId: number): Observable<Trajet[]> {
     return this.http.get<Trajet[]>(
       `${this.apiUrl}/conducteur/${conducteurId}/termines`,
     );
   }
 
-  getHistoriquePassager(passagerId: number): Observable<Trajet[]> {
+  /**
+   * Récupère les trajets terminés d'un passager.
+   */
+  getTrajetsTerminesPassager(passagerId: number): Observable<Trajet[]> {
     return this.http.get<Trajet[]>(
       `${this.apiUrl}/passager/${passagerId}/termines`,
     );
   }
 
-  /**
-   * Récupère l'historique des annonces terminées d'un conducteur.
-   * Chaque annonce contient la liste de tous ses passagers.
-   */
-  getAnnoncesHistoriqueConducteur(
-    conducteurId: number,
-  ): Observable<AnnonceHistoriqueDTO[]> {
-    return this.http.get<AnnonceHistoriqueDTO[]>(
-      `${this.apiUrl}/conducteur/${conducteurId}/annonces-terminees`,
-    );
-  }
   evaluerConducteur(
     trajetId: number,
     note: number,
     commentaire: string,
   ): Observable<Trajet> {
+    const params = new HttpParams()
+      .set('note', note.toString())
+      .set('commentaire', commentaire || '');
+
     return this.http.post<Trajet>(
       `${this.apiUrl}/${trajetId}/evaluer-conducteur`,
-      { note, commentaire },
+      null,
+      { params },
     );
   }
 
@@ -51,9 +50,14 @@ export class TrajetService {
     note: number,
     commentaire: string,
   ): Observable<Trajet> {
+    const params = new HttpParams()
+      .set('note', note.toString())
+      .set('commentaire', commentaire || '');
+
     return this.http.post<Trajet>(
       `${this.apiUrl}/${trajetId}/evaluer-passager`,
-      { note, commentaire },
+      null,
+      { params },
     );
   }
 }

@@ -29,7 +29,9 @@
       (click)="onChangerOnglet('conducteur')"
     >
       En tant que conducteur
-      <span class="tabBadge">{{ annonces.length }}</span>
+      <span class="tabBadge">{{
+        ongletActif === 'conducteur' ? annonces.length : ''
+      }}</span>
     </button>
     <button
       class="tab"
@@ -37,7 +39,9 @@
       (click)="onChangerOnglet('passager')"
     >
       En tant que passager
-      <span class="tabBadge">{{ trajets.length }}</span>
+      <span class="tabBadge">{{
+        ongletActif === 'passager' ? trajets.length : ''
+      }}</span>
     </button>
   </div>
 

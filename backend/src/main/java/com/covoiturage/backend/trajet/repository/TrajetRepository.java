@@ -18,6 +18,24 @@ import com.covoiturage.backend.trajet.model.Trajet;
 public interface TrajetRepository extends JpaRepository<Trajet, Long> {
 
     /**
+     * Trouve tous les trajets terminés d'un conducteur.
+     *
+     * @param conducteurId l'identifiant du conducteur
+     * @return la liste des trajets terminés
+     */
+    @Query("SELECT t FROM Trajet t "
+            + "JOIN FETCH t.reservationAcceptee r "
+            + "JOIN FETCH r.annonce a "
+            + "JOIN FETCH a.conducteur "
+            + "JOIN FETCH r.passager "
+            + "WHERE a.conducteur.id = :conducteurId "
+            + "AND (t.statutTrajet = 'TERMINE' OR t.statutTrajet = 'ABSENT') "
+            + "ORDER BY a.dateHeureDepart DESC")
+    List<Trajet>
+            findTrajetsTerminesParAnnonceConducteur(
+                    @Param("conducteurId") Long conducteurId);
+
+    /**
      * Récupère tous les trajets d'un conducteur, triés par date décroissante.
      *
      * @param conducteurId l'identifiant du conducteur
@@ -96,35 +114,36 @@ public interface TrajetRepository extends JpaRepository<Trajet, Long> {
             @Param("passagerId") Long passagerId);
 
     /**
-     * Récupère tous les trajets terminés d'un conducteur.
+     * Récupère tous les trajets terminés ou absents d'un conducteur.
      *
      * @param conducteurId l'identifiant du conducteur
-     * @return la liste des trajets terminés
+     * @return la liste des trajets terminés ou absents
      */
-    @Query(
-            "SELECT t FROM Trajet t "
-            + "WHERE t.reservationAcceptee.annonce.conducteur.id "
-            + "= :conducteurId "
-            + "AND t.statutTrajet = 'TERMINE' "
-            + "ORDER BY "
-            + "t.reservationAcceptee.annonce.dateHeureDepart DESC"
-    )
+    @Query("SELECT t FROM Trajet t "
+            + "JOIN FETCH t.reservationAcceptee r "
+            + "JOIN FETCH r.annonce a "
+            + "JOIN FETCH a.conducteur "
+            + "JOIN FETCH r.passager "
+            + "WHERE a.conducteur.id = :conducteurId "
+            + "AND (t.statutTrajet = 'TERMINE' OR t.statutTrajet = 'ABSENT') "
+            + "ORDER BY a.dateHeureDepart DESC")
     List<Trajet> findTrajetsTerminesConducteur(
             @Param("conducteurId") Long conducteurId);
 
     /**
-     * Récupère tous les trajets terminés d'un passager.
+     * Récupère tous les trajets terminés ou absents d'un passager.
      *
      * @param passagerId l'identifiant du passager
-     * @return la liste des trajets terminés
+     * @return la liste des trajets terminés ou absents
      */
-    @Query(
-            "SELECT t FROM Trajet t "
-            + "WHERE t.reservationAcceptee.passager.id = :passagerId "
-            + "AND t.statutTrajet = 'TERMINE' "
-            + "ORDER BY "
-            + "t.reservationAcceptee.annonce.dateHeureDepart DESC"
-    )
+    @Query("SELECT t FROM Trajet t "
+            + "JOIN FETCH t.reservationAcceptee r "
+            + "JOIN FETCH r.annonce a "
+            + "JOIN FETCH a.conducteur "
+            + "JOIN FETCH r.passager "
+            + "WHERE r.passager.id = :passagerId "
+            + "AND (t.statutTrajet = 'TERMINE' OR t.statutTrajet = 'ABSENT') "
+            + "ORDER BY a.dateHeureDepart DESC")
     List<Trajet> findTrajetsTerminesPassager(
             @Param("passagerId") Long passagerId);
 
