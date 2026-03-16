@@ -19,8 +19,9 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
@@ -55,11 +56,10 @@ public class AnnonceController {
      */
     @PostMapping("/annoncer")
     public ResponseEntity<Void> posterUneAnnonce(
-        @Valid @RequestBody
-        Annonce annonce, @RequestParam
-        String prenom,
-        @RequestParam
-        String nom) {
+        @Valid @RequestBody Annonce annonce,
+        @RequestParam String prenom,
+        @RequestParam String nom) {
+
         this.annonceService.creerAnnonce(annonce, prenom, nom);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
@@ -72,8 +72,8 @@ public class AnnonceController {
      */
     @GetMapping("/conducteurs/{conducteurId}")
     public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(
-        @PathVariable
-        Long conducteurId) {
+        @PathVariable Long conducteurId) {
+
         List<Annonce> annonces = annonceService
             .getAnnoncesDuConducteur(conducteurId);
         return ResponseEntity.ok(annonces);
@@ -90,21 +90,39 @@ public class AnnonceController {
      */
     @GetMapping("/recherche")
     public ResponseEntity<List<Annonce>> rechercherAnnonces(
-        @RequestParam
-        String lieuDepart, @RequestParam
-        String lieuArrivee,
+        @RequestParam String lieuDepart,
+        @RequestParam String lieuArrivee,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
         LocalDateTime date) {
-        List<Annonce> annonces = annonceService.rechercherAnnonces(lieuDepart,
-            lieuArrivee, date);
+
+        List<Annonce> annonces = annonceService.rechercherAnnonces(
+            lieuDepart, lieuArrivee, date
+        );
         return ResponseEntity.ok(annonces);
     }
 
     @GetMapping("/{idAnnonce}")
     public ResponseEntity<Annonce> rechercherDetailAnnonce(
-        @PathVariable
-        Long idAnnonce) {
+        @PathVariable Long idAnnonce) {
+
         Annonce annonce = annonceService.getAnnonceById(idAnnonce);
         return ResponseEntity.ok(annonce);
+    }
+
+    @PutMapping("/{idAnnonce}")
+    public ResponseEntity<?> modifierAnnonce(
+        @PathVariable Long idAnnonce,
+        @Valid @RequestBody Annonce annonceModifiee) {
+
+        annonceService.modifierAnnonce(idAnnonce, annonceModifiee);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{idAnnonce}")
+    public ResponseEntity<Void> supprimerAnnonce(
+        @PathVariable Long idAnnonce) {
+
+        annonceService.supprimerAnnonce(idAnnonce);
+        return ResponseEntity.noContent().build();
     }
 }

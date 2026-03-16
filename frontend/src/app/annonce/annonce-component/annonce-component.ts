@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AnnonceService, Reservation, Annonce } from '../annonce-module';
 import { HeaderComponent } from '../../header-component/header-component';
+import { RouterModule } from '@angular/router';
 
 type AnnonceUI = {
   id: number;
@@ -18,7 +19,7 @@ type AnnonceUI = {
 @Component({
   selector: 'app-annonce',
   standalone: true,
-  imports: [CommonModule, HeaderComponent],
+  imports: [CommonModule, HeaderComponent, RouterModule],
   templateUrl: './annonce-component.html',
   styleUrls: ['./annonce-component.css'],
 })
