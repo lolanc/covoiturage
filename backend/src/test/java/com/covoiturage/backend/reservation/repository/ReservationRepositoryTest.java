@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.jdbc.Sql;
 
 /**
  * Tests d'intégration pour le ReservationRepository.
@@ -23,8 +22,7 @@ import org.springframework.test.context.jdbc.Sql;
  * @see ReservationRepository
  * @version 1.0
  */
-@SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=create")
-@Sql(scripts = "/data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@SpringBootTest
 class ReservationRepositoryTest {
 
     @Autowired
