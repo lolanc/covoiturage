@@ -232,4 +232,33 @@ class AnnonceServiceTests {
         verify(reservationRepositoryMock).deleteByAnnonceId(1L);
         verify(annonceRepositoryMock).deleteById(1L);
     }
+
+    @Test
+    void modifierAnnonceSucces() {
+
+        Annonce annonceExistante = new Annonce();
+        annonceExistante.setId(1L);
+        annonceExistante.setLieuDepart("Montreal");
+        annonceExistante.setLieuArrivee("Quebec");
+        annonceExistante.setDateHeureDepart(LocalDateTime.now().plusDays(5));
+        annonceExistante.setNombrePlacesTotal(4);
+
+        Annonce annonceModifiee = new Annonce();
+        annonceModifiee.setLieuDepart("Montreal");
+        annonceModifiee.setLieuArrivee("Toronto");
+        annonceModifiee.setDateHeureDepart(LocalDateTime.now().plusDays(6));
+        annonceModifiee.setNombrePlacesTotal(4);
+        annonceModifiee.setPrixParPlace(20);
+
+        when(annonceRepositoryMock.findById(1L))
+            .thenReturn(Optional.of(annonceExistante));
+
+        when(reservationRepositoryMock
+            .findReservationsAccepteesParAnnoncePourReduction(1L))
+            .thenReturn(List.of());
+
+        annonceService.modifierAnnonce(1L, annonceModifiee);
+
+        verify(annonceRepositoryMock).save(any(Annonce.class));
+    }
 }
