@@ -30,13 +30,9 @@ export class AffichageHistoriqueComponent {
   }>();
   @Output() changerUtilisateur = new EventEmitter<number>();
 
-  // Modal pour PASSAGER
   modalEvaluationOuverte = false;
   trajetAEvaluer: TrajetUI | null = null;
-
-  // Modal pour CONDUCTEUR
   passagerAEvaluer: PassagerTrajetUI | null = null;
-
   noteEvaluation = 5;
   commentaireEvaluation = '';
 
@@ -48,38 +44,20 @@ export class AffichageHistoriqueComponent {
     this.changerUtilisateur.emit(this.utilisateurId);
   }
 
-  // Pour PASSAGER
   ouvrirModalEvaluationTrajet(trajet: TrajetUI): void {
     this.trajetAEvaluer = trajet;
     this.noteEvaluation = 5;
     this.commentaireEvaluation = '';
     this.modalEvaluationOuverte = true;
-
-    setTimeout(() => {
-      const modalElement = document.querySelector(
-        '.modalContent',
-      ) as HTMLElement;
-      if (modalElement) {
-        modalElement.focus();
-      }
-    }, 100);
+    this.focusModal();
   }
 
-  // Pour CONDUCTEUR
   ouvrirModalEvaluation(passager: PassagerTrajetUI): void {
     this.passagerAEvaluer = passager;
     this.noteEvaluation = 5;
     this.commentaireEvaluation = '';
     this.modalEvaluationOuverte = true;
-
-    setTimeout(() => {
-      const modalElement = document.querySelector(
-        '.modalContent',
-      ) as HTMLElement;
-      if (modalElement) {
-        modalElement.focus();
-      }
-    }, 100);
+    this.focusModal();
   }
 
   fermerModalEvaluation(): void {
@@ -89,11 +67,11 @@ export class AffichageHistoriqueComponent {
   }
 
   confirmerEvaluation(): void {
-    const trajetId = this.trajetAEvaluer?.id || this.passagerAEvaluer?.trajetId;
+    const trajetId = this.trajetAEvaluer?.id ?? this.passagerAEvaluer?.trajetId;
     if (!trajetId) return;
 
     this.evaluer.emit({
-      trajetId: trajetId,
+      trajetId,
       note: this.noteEvaluation,
       commentaire: this.commentaireEvaluation,
     });
@@ -115,5 +93,12 @@ export class AffichageHistoriqueComponent {
 
   genererEtoiles(note: number): string {
     return '⭐'.repeat(note);
+  }
+
+  private focusModal(): void {
+    setTimeout(() => {
+      const el = document.querySelector('.modalContent') as HTMLElement;
+      el?.focus();
+    }, 100);
   }
 }
