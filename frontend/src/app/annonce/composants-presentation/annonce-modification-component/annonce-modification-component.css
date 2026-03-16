@@ -1,0 +1,286 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f6f8;
+}
+
+.modifier-container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+  box-sizing: border-box;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #1f2937;
+}
+
+.page-subtitle {
+  margin: 8px 0 32px;
+  font-size: 1rem;
+  color: #6b7280;
+}
+
+.form-card {
+  background: #ffffff;
+  border: 1px solid #eef1f4;
+  border-radius: 18px;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.section-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.icon-blue {
+  background: #e8eeff;
+}
+
+.icon-purple {
+  background: #f1e8ff;
+}
+
+.icon-green {
+  background: #e7f8ee;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d9dee6;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 1rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+input {
+  height: 58px;
+  padding: 0 18px;
+}
+
+textarea {
+  min-height: 140px;
+  padding: 16px 18px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #9bb7ff;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.places-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.stepper-btn {
+  width: 54px;
+  height: 54px;
+  border: 1px solid #d9dee6;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.1s ease;
+}
+
+.stepper-btn:hover {
+  background: #f9fafb;
+  border-color: #cfd6df;
+}
+
+.stepper-btn:active {
+  transform: scale(0.98);
+}
+
+.places-value {
+  flex: 1;
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.places-value span {
+  margin-left: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.btn-delete,
+.btn-cancel,
+.btn-save {
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.btn-delete {
+  background: #c81e1e;
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 8px 18px rgba(200, 30, 30, 0.22);
+}
+
+.btn-delete:hover {
+  background: #b91c1c;
+}
+
+.btn-cancel {
+  margin-left: auto;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d9dee6;
+}
+
+.btn-cancel:hover {
+  background: #f9fafb;
+}
+
+.btn-save {
+  background: #179c3c;
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 8px 20px rgba(23, 156, 60, 0.24);
+}
+
+.btn-save:hover {
+  background: #148734;
+}
+
+.btn-delete:active,
+.btn-cancel:active,
+.btn-save:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 768px) {
+  .modifier-container {
+    padding: 32px 16px 48px;
+  }
+
+  .page-title {
+    font-size: 2rem;
+  }
+
+  .section-title {
+    font-size: 1.7rem;
+  }
+
+  .form-card {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .places-value {
+    font-size: 1.8rem;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-cancel {
+    margin-left: 0;
+  }
+
+  .btn-delete,
+  .btn-cancel,
+  .btn-save {
+    width: 100%;
+  }
+}
