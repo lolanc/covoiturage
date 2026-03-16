@@ -101,7 +101,7 @@
 
 .tabBadge {
   background: rgba(255, 255, 255, 0.2);
-  color: white;
+  color: rgb(255, 255, 255);
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 13px;

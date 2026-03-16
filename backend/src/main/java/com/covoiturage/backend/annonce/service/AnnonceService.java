@@ -16,7 +16,7 @@ import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 @Service
 public class AnnonceService {
 
-    private UtilisateurService utilisateurService;
+    private final UtilisateurService utilisateurService;
     private final AnnonceRepository annonceRepository;
 
     public AnnonceService(AnnonceRepository annonceRepository,

@@ -18,7 +18,6 @@ import com.covoiturage.backend.reservation.exception.ReservationNotFoundExceptio
 import com.covoiturage.backend.reservation.exception.ReservationStatutInvalideException;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
-import com.covoiturage.backend.trajet.service.TrajetService;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
@@ -44,7 +43,6 @@ public class ReservationService {
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
     private static final String STATUT_ACCEPTEE = "ACCEPTEE";
     private static final String STATUT_REFUSEE = "REFUSEE";
-    private final TrajetService trajetService;
 
     /**
      * Constructeur du service avec injection des dépendances.
@@ -55,12 +53,10 @@ public class ReservationService {
     public ReservationService(
             ReservationRepository reservationRepository,
             AnnonceRepository annonceRepository,
-            UtilisateurRepository utilisateurRepository,
-            TrajetService trajetService) {
+            UtilisateurRepository utilisateurRepository) {
         this.reservationRepository = reservationRepository;
         this.annonceRepository = annonceRepository;
         this.utilisateurRepository = utilisateurRepository;
-        this.trajetService = trajetService;
     }
 
     // ========== POUR LE CONDUCTEUR ==========

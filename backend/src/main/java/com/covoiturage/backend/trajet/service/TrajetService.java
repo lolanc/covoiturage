@@ -29,7 +29,6 @@ public class TrajetService {
     private static final String STATUT_ABSENT = "ABSENT";
 
     // ========== CONSTANTES MESSAGES ==========
-    private static final String MESSAGE_TRAJET_NON_TROUVE = "Trajet non trouvé";
     private static final String MESSAGE_NOTE_INVALIDE = "La note doit être"
             + "entre 1 et 5";
     private static final String MESSAGE_STATUT_INVALIDE = "Le statut doit être"
@@ -247,7 +246,7 @@ public class TrajetService {
      */
     private Trajet findTrajetOrThrow(Long trajetId) {
         return trajetRepository.findById(trajetId)
-                .orElseThrow(() -> new TrajetNotFoundException());
+                .orElseThrow(TrajetNotFoundException::new);
     }
 
     /**
