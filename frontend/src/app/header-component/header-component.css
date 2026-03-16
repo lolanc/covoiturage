@@ -1,79 +1,436 @@
+:host {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
 .en-tete-principal {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 3rem 0rem 1rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  font-family: Arial, Helvetica, sans-serif;
-  background-color: #fdffff;
+  margin-bottom: 1.35rem;
+  padding: 0.62rem clamp(1rem, 4vw, 3rem);
 }
 
 .en-tete-logo {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  text-decoration: none;
+}
+
+.logo-texte {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1;
 }
 
 .logo-boite {
-  background-color: black;
-  border-radius: 0.5rem;
-  padding: 0.5rem;
+  background: #000;
+  border-radius: 0.75rem;
+  width: 3.9rem;
+  height: 3.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.icone-logo {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #fff;
 }
 
 .menu-navigation {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.9rem;
 }
 
-.lien-navigation {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #111827;
-  text-decoration: none;
-  transition: all 0.2s;
-}
-
-.lien-navigation:hover {
-  background-color: black;
-  color: white;
-}
-
-.bouton-compte-header {
+.bouton-menu-header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background-color: #000000;
-  color: white;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 3.15rem;
+  padding: 0.6rem 1.2rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  text-decoration: none;
-  transition: all 0.2s;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  line-height: 1;
+  white-space: nowrap;
+  color: #6b7280;
+  border-radius: 0.85rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
 }
 
-.bouton-compte-header:hover {
-  transform: scale(1.05);
+.bouton-menu-header:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.bouton-menu-header.actif {
+  color: #fff;
+  background: #000;
+}
+
+.lien-header-simple {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 3.15rem;
+  padding: 0.6rem 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #6b7280;
+  border-radius: 0.85rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.lien-historique {
+  min-height: 2.7rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.95rem;
+  border-radius: 0.8rem;
+}
+
+.lien-header-simple:hover {
+  color: #111827;
+  background: #f3f4f6;
+}
+
+.lien-header-simple.actif {
+  color: #fff;
+  background: #000;
+}
+
+.bouton-profil-header {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease;
+}
+
+.bouton-profil-header:hover {
+  background: #e5e7eb;
 }
 
 .barre-separation {
+  margin: 0 0.5rem;
   width: 1px;
   height: 1.5rem;
-  background-color: #e5e7eb;
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
+  background: #e5e7eb;
+  display: none;
 }
 
-@media (max-width: 767px) {
+.groupe-menu-deroulant {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.menu-deroulant-contenu {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 0;
+  min-width: 240px;
+  background: #fff;
+  border-radius: 1.2rem;
+  padding: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+}
+
+.menu-deroulant-profil {
+  min-width: 320px;
+  padding: 0.65rem;
+  border-radius: 1.35rem;
+  border: 1px solid #e9edf2;
+  box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.25);
+}
+
+.profil-titre {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a94a6;
+  padding: 0.55rem 0.75rem 0.45rem;
+}
+
+.menu-deroulant-profil .item-menu-deroulant {
+  padding: 0.9rem 0.85rem;
+  font-size: 1.05rem;
+  border-radius: 0.85rem;
+}
+
+.menu-deroulant-profil .item-menu-deroulant-danger {
+  margin-top: 0.2rem;
+}
+
+.menu-deroulant-contenu.right-0 {
+  left: auto;
+  right: 0;
+}
+
+.item-menu-deroulant {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #374151;
+  border-radius: 0.9rem;
+  border: none;
+  background: transparent;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.item-menu-deroulant:hover {
+  background: #f9fafb;
+  color: #111827;
+}
+
+.item-menu-deroulant:active {
+  transform: scale(0.98);
+}
+
+.item-menu-deroulant lucide-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #9ca3af;
+}
+
+.bouton-menu-header lucide-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.bouton-profil-header lucide-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.item-menu-deroulant:hover lucide-icon {
+  color: #000;
+}
+
+.item-menu-deroulant-danger {
+  color: #dc2626;
+}
+
+.item-menu-deroulant-danger:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.item-menu-deroulant-danger lucide-icon {
+  color: #f87171;
+}
+
+.item-menu-deroulant-danger:hover lucide-icon {
+  color: #dc2626;
+}
+
+.separateur-menu-deroulant {
+  height: 1px;
+  margin: 0.5rem 0;
+  background: #f3f4f6;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.modale-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.modale-carte {
+  position: relative;
+  width: min(100%, 470px);
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.45);
+  padding: 2rem;
+  animation: modale-entrée 0.2s ease-out;
+}
+
+.modale-contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.modale-icone {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.1rem;
+  background: #fff1ed;
+  color: #c2410c;
+}
+
+.modale-titre {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.modale-texte {
+  margin: 0.8rem 0 1.7rem;
+  color: #6b7280;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.modale-actions {
+  display: flex;
+  width: 100%;
+  gap: 0.8rem;
+}
+
+.modale-bouton {
+  flex: 1;
+  border: none;
+  border-radius: 0.85rem;
+  padding: 0.95rem 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease;
+}
+
+.modale-bouton:active {
+  transform: scale(0.98);
+}
+
+.modale-bouton-secondaire {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.modale-bouton-secondaire:hover {
+  background: #e5e7eb;
+}
+
+.modale-bouton-primaire {
+  background: #000;
+  color: #fff;
+}
+
+.modale-bouton-primaire:hover {
+  background: #111827;
+}
+
+.modale-fermer {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.modale-fermer:hover {
+  color: #374151;
+  background: #f3f4f6;
+}
+
+@keyframes modale-entrée {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (min-width: 1024px) {
   .barre-separation {
-    display: none;
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .en-tete-principal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .menu-navigation {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .logo-boite {
+    width: 3.5rem;
+    height: 3.3rem;
+  }
+
+  .logo-texte {
+    font-size: 1.65rem;
+  }
+
+  .dropdown-profil {
+    min-width: 285px;
+  }
+
+  .modale-carte {
+    padding: 1.5rem;
+  }
+
+  .modale-actions {
+    flex-direction: column;
   }
 }

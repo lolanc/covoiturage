@@ -9,7 +9,8 @@ import { CreerCompteComponent } from './authentification/composants-intelligents
 import { AnnonceModificationComponent } from './annonce/composants-presentation/annonce-modification-component/annonce-modification-component';
 
 export const routes: Routes = [
-  { path: '', component: AnnonceComponent },
+  { path: '', component: AnnonceRechercheComponent },
+  { path: 'annonces', component: AnnonceComponent },
   { path: 'reservations', component: ReservationComponent },
   { path: 'annoncer', component: PageAnnonceComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
