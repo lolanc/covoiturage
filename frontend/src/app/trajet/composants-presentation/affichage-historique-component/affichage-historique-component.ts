@@ -33,7 +33,7 @@ export class AffichageHistoriqueComponent {
   modalEvaluationOuverte = false;
   trajetAEvaluer: TrajetUI | null = null;
   passagerAEvaluer: PassagerTrajetUI | null = null;
-  noteEvaluation = 5;
+  noteEvaluation = 0;
   commentaireEvaluation = '';
 
   onChangerOnglet(onglet: 'conducteur' | 'passager'): void {
@@ -46,7 +46,7 @@ export class AffichageHistoriqueComponent {
 
   ouvrirModalEvaluationTrajet(trajet: TrajetUI): void {
     this.trajetAEvaluer = trajet;
-    this.noteEvaluation = 5;
+    this.noteEvaluation = 0;
     this.commentaireEvaluation = '';
     this.modalEvaluationOuverte = true;
     this.focusModal();
@@ -54,7 +54,7 @@ export class AffichageHistoriqueComponent {
 
   ouvrirModalEvaluation(passager: PassagerTrajetUI): void {
     this.passagerAEvaluer = passager;
-    this.noteEvaluation = 5;
+    this.noteEvaluation = 0;
     this.commentaireEvaluation = '';
     this.modalEvaluationOuverte = true;
     this.focusModal();
@@ -66,18 +66,19 @@ export class AffichageHistoriqueComponent {
     this.passagerAEvaluer = null;
   }
 
-  confirmerEvaluation(): void {
-    const trajetId = this.trajetAEvaluer?.id ?? this.passagerAEvaluer?.trajetId;
-    if (!trajetId) return;
+confirmerEvaluation(): void {
+  const trajetId = this.trajetAEvaluer?.id ?? this.passagerAEvaluer?.trajetId;
+  if (!trajetId) return;
+  if (this.noteEvaluation === 0) return;
 
-    this.evaluer.emit({
-      trajetId,
-      note: this.noteEvaluation,
-      commentaire: this.commentaireEvaluation,
-    });
+  this.evaluer.emit({
+    trajetId,
+    note: this.noteEvaluation,
+    commentaire: this.commentaireEvaluation,
+  });
 
-    this.fermerModalEvaluation();
-  }
+  this.fermerModalEvaluation();
+}
 
   getStatutBadgeClass(statut: string): string {
     return statut === 'TERMINE' ? 'statutTermine' : 'statutAbsent';

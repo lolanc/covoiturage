@@ -287,19 +287,22 @@
           <span class="labelIcon">⭐</span>
           Note (1 à 5 étoiles)
         </label>
-        <div class="noteSelector">
-          <button
-            *ngFor="let n of [1, 2, 3, 4, 5]"
-            type="button"
-            class="etoileBtn"
-            [class.etoileActive]="n <= noteEvaluation"
-            (click)="noteEvaluation = n"
-            [attr.aria-label]="n + ' étoile' + (n > 1 ? 's' : '')"
-          >
-            <span class="etoileIcon">⭐</span>
-            <span class="etoileNumber">{{ n }}</span>
-          </button>
-        </div>
+      <div class="noteSelector">
+  <button
+    *ngFor="let n of [1, 2, 3, 4, 5]"
+    type="button"
+    class="etoileBtn"
+    [class.etoileActive]="n <= noteEvaluation"
+    (click)="noteEvaluation = n"
+    [attr.aria-label]="n + ' étoile' + (n > 1 ? 's' : '')"
+  >
+    <span class="etoileIcon">⭐</span>
+    <span class="etoileNumber">{{ n }}</span>
+  </button>
+</div>
+<div *ngIf="noteEvaluation === 0" class="noteRequise">
+  Veuillez sélectionner une note
+</div>
       </div>
 
       <div class="formGroupe">
@@ -321,10 +324,14 @@
 
     <div class="modalActions">
       <button class="btnAnnuler" (click)="fermerModalEvaluation()">Annuler</button>
-      <button class="btnConfirmer" (click)="confirmerEvaluation()">
-        <span class="btnIcon">✓</span>
-        Confirmer
-      </button>
+      <button
+  class="btnConfirmer"
+  (click)="confirmerEvaluation()"
+  [disabled]="noteEvaluation === 0"
+>
+  <span class="btnIcon">✓</span>
+  Confirmer
+</button>
     </div>
   </div>
 </div>

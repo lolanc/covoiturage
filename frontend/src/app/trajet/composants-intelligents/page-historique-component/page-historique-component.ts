@@ -17,12 +17,8 @@ import { HeaderComponent } from '../../../header-component/header-component';
   styleUrls: ['./page-historique-component.css'],
 })
 export class PageHistoriqueComponent implements OnInit {
-  // Pour mode PASSAGER
   trajets: TrajetUI[] = [];
-
-  // Pour mode CONDUCTEUR
   annonces: AnnonceHistoriqueUI[] = [];
-
   loading = false;
   errorMessage: string | null = null;
   ongletActif: 'conducteur' | 'passager' = 'conducteur';
@@ -44,106 +40,6 @@ export class PageHistoriqueComponent implements OnInit {
     this.chargerHistorique();
   }
 
-  chargerHistorique(): void {
-    this.loading = true;
-    this.errorMessage = null;
-
-    if (this.ongletActif === 'conducteur') {
-      this.chargerHistoriqueConducteur();
-    } else {
-      this.chargerHistoriquePassager();
-    }
-  }
-
-  private chargerHistoriqueConducteur(): void {
-    // UTILISER l'endpoint /termines au lieu de l'historique complet
-    this.trajetService
-      .getTrajetsTerminesConducteur(this.utilisateurId)
-      .subscribe({
-        next: (data: Trajet[]) => {
-          // Grouper les trajets par annonce côté frontend
-          const annoncesMap = new Map<number, AnnonceHistoriqueUI>();
-
-          data.forEach((trajet) => {
-            const annonceId = trajet.reservationAcceptee.annonce.id;
-
-            if (!annoncesMap.has(annonceId)) {
-              annoncesMap.set(annonceId, {
-                annonceId: annonceId,
-                lieuDepart: trajet.reservationAcceptee.annonce.lieuDepart,
-                lieuArrivee: trajet.reservationAcceptee.annonce.lieuArrivee,
-                dateHeureDepart: new Date(
-                  trajet.reservationAcceptee.annonce.dateHeureDepart,
-                ),
-                nombrePlacesTotal:
-                  trajet.reservationAcceptee.annonce.nombrePlacesTotal,
-                prixParPlace: trajet.reservationAcceptee.annonce.prixParPlace,
-                description: trajet.reservationAcceptee.annonce.description,
-                passagers: [],
-              });
-            }
-
-            const annonce = annoncesMap.get(annonceId)!;
-            annonce.passagers.push({
-              trajetId: trajet.id,
-              passagerId: trajet.reservationAcceptee.passager.id,
-              nom: trajet.reservationAcceptee.passager.nom,
-              prenom: trajet.reservationAcceptee.passager.prenom,
-              email: trajet.reservationAcceptee.passager.email,
-              statutTrajet: trajet.statutTrajet,
-              evaluationNote: trajet.evaluationNotePassager,
-              evaluationCommentaire: trajet.evaluationCommentairePassager,
-              peutEvaluer: !trajet.evaluationNotePassager,
-            });
-          });
-
-          this.annonces = Array.from(annoncesMap.values());
-          this.trajets = [];
-          this.loading = false;
-        },
-        error: (err) => {
-          console.error('❌ Erreur chargement historique conducteur', err);
-          this.errorMessage = "Impossible de charger l'historique.";
-          this.loading = false;
-        },
-      });
-  }
-
-  private chargerHistoriquePassager(): void {
-    // UTILISER l'endpoint /termines au lieu de l'historique complet
-    this.trajetService
-      .getTrajetsTerminesPassager(this.utilisateurId)
-      .subscribe({
-        next: (data: Trajet[]) => {
-          this.trajets = this.transformerTrajets(data);
-          this.annonces = [];
-          this.loading = false;
-        },
-        error: (err) => {
-          console.error('❌ Erreur chargement historique passager', err);
-          this.errorMessage = "Impossible de charger l'historique.";
-          this.loading = false;
-        },
-      });
-  }
-  private transformerTrajets(trajets: Trajet[]): TrajetUI[] {
-    return trajets.map((t) => ({
-      id: t.id,
-      lieuDepart: t.reservationAcceptee.annonce.lieuDepart,
-      lieuArrivee: t.reservationAcceptee.annonce.lieuArrivee,
-      dateHeureDepart: new Date(t.reservationAcceptee.annonce.dateHeureDepart),
-      statutTrajet: t.statutTrajet,
-      role: this.ongletActif,
-      autrePersonne: {
-        nom: t.reservationAcceptee.annonce.conducteur.nom,
-        prenom: t.reservationAcceptee.annonce.conducteur.prenom,
-      },
-      evaluationNote: t.evaluationNoteConducteur,
-      evaluationCommentaire: t.evaluationCommentaireConducteur,
-      peutEvaluer: !t.evaluationNoteConducteur,
-    }));
-  }
-
   onEvaluer(event: {
     trajetId: number;
     note: number;
@@ -163,14 +59,103 @@ export class PageHistoriqueComponent implements OnInit {
           );
 
     observable.subscribe({
-      next: () => {
-        this.chargerHistorique();
-        alert('Évaluation enregistrée avec succès !');
-      },
-      error: (err: any) => {
-        console.error("Erreur lors de l'évaluation", err);
-        alert("Erreur lors de l'évaluation");
+      next: () => this.chargerHistorique(),
+      error: () => {
+        this.errorMessage = "Erreur lors de l'enregistrement de l'évaluation.";
       },
     });
+  }
+
+  chargerHistorique(): void {
+    this.loading = true;
+    this.errorMessage = null;
+
+    if (this.ongletActif === 'conducteur') {
+      this.chargerHistoriqueConducteur();
+    } else {
+      this.chargerHistoriquePassager();
+    }
+  }
+
+  private chargerHistoriqueConducteur(): void {
+    this.trajetService
+      .getTrajetsTerminesConducteur(this.utilisateurId)
+      .subscribe({
+        next: (data: Trajet[]) => {
+          const annoncesMap = new Map<number, AnnonceHistoriqueUI>();
+
+          data.forEach((trajet) => {
+            const annonceId = trajet.reservationAcceptee.annonce.id;
+
+            if (!annoncesMap.has(annonceId)) {
+              annoncesMap.set(annonceId, {
+                annonceId,
+                lieuDepart: trajet.reservationAcceptee.annonce.lieuDepart,
+                lieuArrivee: trajet.reservationAcceptee.annonce.lieuArrivee,
+                dateHeureDepart: new Date(
+                  trajet.reservationAcceptee.annonce.dateHeureDepart,
+                ),
+                nombrePlacesTotal:
+                  trajet.reservationAcceptee.annonce.nombrePlacesTotal,
+                prixParPlace: trajet.reservationAcceptee.annonce.prixParPlace,
+                description: trajet.reservationAcceptee.annonce.description,
+                passagers: [],
+              });
+            }
+
+            annoncesMap.get(annonceId)!.passagers.push({
+              trajetId: trajet.id,
+              passagerId: trajet.reservationAcceptee.passager.id,
+              nom: trajet.reservationAcceptee.passager.nom,
+              prenom: trajet.reservationAcceptee.passager.prenom,
+              email: trajet.reservationAcceptee.passager.email,
+              statutTrajet: trajet.statutTrajet,
+              evaluationNote: trajet.evaluationNotePassager,
+              evaluationCommentaire: trajet.evaluationCommentairePassager,
+              peutEvaluer: trajet.evaluationNotePassager == null,
+            });
+          });
+
+          this.annonces = Array.from(annoncesMap.values());
+          this.trajets = [];
+          this.loading = false;
+        },
+        error: () => {
+          this.errorMessage = "Impossible de charger l'historique.";
+          this.loading = false;
+        },
+      });
+  }
+
+  private chargerHistoriquePassager(): void {
+    this.trajetService
+      .getTrajetsTerminesPassager(this.utilisateurId)
+      .subscribe({
+        next: (data: Trajet[]) => {
+          this.trajets = data.map((t) => ({
+            id: t.id,
+            lieuDepart: t.reservationAcceptee.annonce.lieuDepart,
+            lieuArrivee: t.reservationAcceptee.annonce.lieuArrivee,
+            dateHeureDepart: new Date(
+              t.reservationAcceptee.annonce.dateHeureDepart,
+            ),
+            statutTrajet: t.statutTrajet,
+            role: 'passager' as const,
+            autrePersonne: {
+              nom: t.reservationAcceptee.annonce.conducteur.nom,
+              prenom: t.reservationAcceptee.annonce.conducteur.prenom,
+            },
+            evaluationNote: t.evaluationNoteConducteur,
+            evaluationCommentaire: t.evaluationCommentaireConducteur,
+            peutEvaluer: t.evaluationNoteConducteur == null,
+          }));
+          this.annonces = [];
+          this.loading = false;
+        },
+        error: () => {
+          this.errorMessage = "Impossible de charger l'historique.";
+          this.loading = false;
+        },
+      });
   }
 }
