@@ -1,1 +1,229 @@
-<p>annonce-modification-component works!</p>
+<div class="modifier-container" [formGroup]="annonceForm">
+  <h1 class="page-title">Modifier une annonce</h1>
+  <p class="page-subtitle">Modifier les informations de votre trajet.</p>
+
+  <section class="form-card">
+    <div class="section-header">
+      <div class="section-icon icon-blue">📍</div>
+      <h2 class="section-title">Trajet</h2>
+    </div>
+
+    <div class="form-group autocomplete-wrapper">
+      <label for="lieuDepart">Lieu de départ</label>
+
+      <input
+        id="lieuDepart"
+        type="text"
+        formControlName="lieuDepart"
+        placeholder="Ex: Montréal"
+        (input)="rechercherLieuDepart()"
+      />
+
+      <ul *ngIf="suggestionsDepart.length > 0" class="suggestions-list">
+        <li
+          *ngFor="let lieu of suggestionsDepart"
+          class="suggestion-item"
+          (click)="choisirLieuDepart(lieu)"
+        >
+          {{ extraireNomLieu(lieu) }}
+        </li>
+      </ul>
+
+      <div
+        class="error-message"
+        *ngIf="
+          formulaireSoumis &&
+          annonceForm.get('lieuDepart')?.hasError('required')
+        "
+      >
+        Le lieu de départ est requis.
+      </div>
+
+      <div
+        class="error-message"
+        *ngIf="
+          formulaireSoumis &&
+          !annonceForm.get('lieuDepart')?.hasError('required') &&
+          annonceForm.get('lieuDepart')?.hasError('selectionInvalide')
+        "
+      >
+        Veuillez choisir une ville dans la liste.
+      </div>
+    </div>
+
+    <div class="form-group autocomplete-wrapper">
+      <label for="lieuArrivee">Lieu d'arrivée</label>
+
+      <input
+        id="lieuArrivee"
+        type="text"
+        formControlName="lieuArrivee"
+        placeholder="Ex: Québec"
+        (input)="rechercherLieuArrivee()"
+      />
+
+      <ul *ngIf="suggestionsArrivee.length > 0" class="suggestions-list">
+        <li
+          *ngFor="let lieu of suggestionsArrivee"
+          class="suggestion-item"
+          (click)="choisirLieuArrivee(lieu)"
+        >
+          {{ extraireNomLieu(lieu) }}
+        </li>
+      </ul>
+
+      <div
+        class="error-message"
+        *ngIf="
+          formulaireSoumis &&
+          annonceForm.get('lieuArrivee')?.hasError('required')
+        "
+      >
+        Le lieu d’arrivée est requis.
+      </div>
+
+      <div
+        class="error-message"
+        *ngIf="
+          formulaireSoumis &&
+          !annonceForm.get('lieuArrivee')?.hasError('required') &&
+          !annonceForm.get('lieuArrivee')?.hasError('lieuxIdentiques') &&
+          annonceForm.get('lieuArrivee')?.hasError('selectionInvalide')
+        "
+      >
+        Veuillez choisir une ville dans la liste.
+      </div>
+
+      <div
+        class="error-message"
+        *ngIf="
+          formulaireSoumis &&
+          !annonceForm.get('lieuArrivee')?.hasError('required') &&
+          annonceForm.get('lieuArrivee')?.hasError('lieuxIdentiques')
+        "
+      >
+        Le lieu de départ doit être différent du lieu d’arrivée.
+      </div>
+    </div>
+  </section>
+
+  <section class="form-card">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📅</div>
+      <h2 class="section-title">Date et horaire</h2>
+    </div>
+
+    <div class="two-columns">
+      <div class="form-group">
+        <label for="dateDepart">Date de départ</label>
+        <input
+          id="dateDepart"
+          type="date"
+          formControlName="dateDepart"
+          [min]="dateMinimum"
+        />
+
+        <div
+          class="error-message"
+          *ngIf="
+            formulaireSoumis &&
+            annonceForm.get('dateDepart')?.hasError('required')
+          "
+        >
+          La date de départ est requise.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="heureDepart">Heure de départ</label>
+        <input id="heureDepart" type="time" formControlName="heureDepart" />
+
+        <div
+          class="error-message"
+          *ngIf="
+            formulaireSoumis &&
+            annonceForm.get('heureDepart')?.hasError('required')
+          "
+        >
+          L’heure de départ est requise.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-card">
+    <div class="section-header">
+      <div class="section-icon icon-green">👥</div>
+      <h2 class="section-title">Détails du voyage</h2>
+    </div>
+
+    <div class="form-group">
+      <label>Places disponibles</label>
+
+      <div class="places-stepper">
+        <button type="button" class="stepper-btn" (click)="decrementerPlaces()">
+          −
+        </button>
+
+        <div class="places-value">
+          {{ annonceForm.get('nombrePlacesTotal')?.value }}
+          <span>
+            {{
+              annonceForm.get('nombrePlacesTotal')?.value > 1
+                ? 'places'
+                : 'place'
+            }}
+          </span>
+        </div>
+
+        <button type="button" class="stepper-btn" (click)="incrementerPlaces()">
+          +
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="prixParPlace">Prix par place</label>
+      <input
+        id="prixParPlace"
+        type="number"
+        formControlName="prixParPlace"
+        placeholder="Ex: 25.00"
+      />
+
+      <div
+        class="error-message"
+        *ngIf="
+          formulaireSoumis &&
+          annonceForm.get('prixParPlace')?.hasError('required')
+        "
+      >
+        Le prix par place est requis.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description (optionnel)</label>
+      <textarea
+        id="description"
+        rows="5"
+        formControlName="description"
+        placeholder="Ajoutez des détails sur votre trajet..."
+      ></textarea>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn-delete" (click)="supprimerAnnonce()">
+      🗑 Supprimer l’annonce
+    </button>
+
+    <button type="button" class="btn-cancel" (click)="annuler()">
+      Annuler
+    </button>
+
+    <button type="button" class="btn-save" (click)="modifierAnnonce()">
+      Enregistrer les modifications
+    </button>
+  </div>
+</div>

@@ -55,33 +55,36 @@
 
     <hr />
 
-    <!-- Route Details -->
-    <div class="route-details">
-      <div class="timeline">
-        <div class="stop">
-          <span class="dot blue"></span>
-          <span class="location">{{ annonce?.lieuDepart }}</span>
-        </div>
-
-        <div class="line"></div>
-
-        <div class="stop">
-          <span class="dot green"></span>
-          <span class="location">{{ annonce.lieuArrivee }}</span>
-        </div>
-      </div>
-
-      <div class="date-info">
-        <span class="date">{{
-          annonce?.dateHeureDepart | date: 'fullDate' : '' : 'fr-CA'
-        }}</span
-        ><br />
-        <span class="time">{{
-          annonce?.dateHeureDepart | date: 'HH : mm'
-        }}</span
-        ><br />
+ <div class="route-details">
+  <div class="timeline">
+    <div class="stop">
+      <span class="dot blue"></span>
+      <div class="stop-text">
+        <span class="stop-label">Départ</span>
+        <span class="location">{{ annonce?.lieuDepart }}</span>
       </div>
     </div>
+
+    <div class="line"></div>
+
+    <div class="stop">
+      <span class="dot green"></span>
+      <div class="stop-text">
+        <span class="stop-label">Destination</span>
+        <span class="location">{{ annonce.lieuArrivee }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="date-info">
+    <span class="date">{{
+      annonce?.dateHeureDepart | date: 'fullDate' : '' : 'fr-CA'
+    }}</span>
+    <span class="time">{{
+      annonce?.dateHeureDepart | date: 'HH:mm'
+    }}</span>
+  </div>
+</div>
 
     <hr />
 

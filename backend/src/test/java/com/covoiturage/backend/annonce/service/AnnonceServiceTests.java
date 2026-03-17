@@ -23,6 +23,8 @@ import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
+import com.covoiturage.backend.reservation.model.Reservation;
+import com.covoiturage.backend.reservation.repository.ReservationRepository;
 
 @ExtendWith(MockitoExtension.class)
 class AnnonceServiceTests {
@@ -32,6 +34,9 @@ class AnnonceServiceTests {
 
     @Mock
     private UtilisateurService utilisateurServiceMock;
+
+    @Mock
+    private ReservationRepository reservationRepositoryMock;
 
     @InjectMocks
     private AnnonceService annonceService;
@@ -207,4 +212,53 @@ class AnnonceServiceTests {
         assertThrows(RuntimeException.class,
             () -> annonceService.getAnnonceById(999L));
     }
+
+    @Test
+    void supprimerAnnonceSupprimeReservationsEtAnnonce() {
+        Annonce annonce = new Annonce();
+    annonce.setId(1L);
+
+    Reservation reservation = new Reservation();
+    reservation.setStatut("ACCEPTEE");
+
+    when(annonceRepositoryMock.findById(1L))
+        .thenReturn(Optional.of(annonce));
+
+    when(reservationRepositoryMock.findByAnnonceId(1L))
+        .thenReturn(List.of(reservation));
+
+    annonceService.supprimerAnnonce(1L);
+
+    verify(reservationRepositoryMock).deleteAll(anyList());
+    verify(annonceRepositoryMock).delete(annonce);
+    }
+
+    @Test
+    void modifierAnnonceSucces() {
+
+        Annonce annonceExistante = new Annonce();
+        annonceExistante.setId(1L);
+        annonceExistante.setLieuDepart("Montreal");
+        annonceExistante.setLieuArrivee("Quebec");
+        annonceExistante.setDateHeureDepart(LocalDateTime.now().plusDays(5));
+        annonceExistante.setNombrePlacesTotal(4);
+
+        Annonce annonceModifiee = new Annonce();
+        annonceModifiee.setLieuDepart("Montreal");
+        annonceModifiee.setLieuArrivee("Toronto");
+        annonceModifiee.setDateHeureDepart(LocalDateTime.now().plusDays(6));
+        annonceModifiee.setNombrePlacesTotal(4);
+        annonceModifiee.setPrixParPlace(20);
+
+        when(annonceRepositoryMock.findById(1L))
+            .thenReturn(Optional.of(annonceExistante));
+
+        when(reservationRepositoryMock
+            .findReservationsAccepteesParAnnoncePourReduction(1L))
+            .thenReturn(List.of());
+
+        annonceService.modifierAnnonce(1L, annonceModifiee);
+
+        verify(annonceRepositoryMock).save(any(Annonce.class));
+}
 }

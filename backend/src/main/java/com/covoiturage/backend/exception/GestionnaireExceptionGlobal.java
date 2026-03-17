@@ -65,4 +65,18 @@ public class GestionnaireExceptionGlobal {
         ErreurReponse erreur = new ErreurReponse(ex.getMessage());
         return new ResponseEntity<>(erreur, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(CourrielExistantException.class)
+    public ResponseEntity<ErreurReponse> gererCourrielExistant(
+        CourrielExistantException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(NomUtilisateurExistantException.class)
+    public ResponseEntity<ErreurReponse> gererNomUtilisateurExistant(
+        NomUtilisateurExistantException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.CONFLICT);
+    }
 }

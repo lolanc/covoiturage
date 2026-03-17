@@ -2,9 +2,12 @@ package com.covoiturage.backend.reservation.repository;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.covoiturage.backend.reservation.model.Reservation;
 
 /**
@@ -16,8 +19,6 @@ import com.covoiturage.backend.reservation.model.Reservation;
 @Repository
 public interface ReservationRepository
     extends JpaRepository<Reservation, Long> {
-
-    // ========== REQUÊTES POUR LE CONDUCTEUR ==========
 
     /**
      * Récupère les réservations ayant le statut "EN ATTENTE" pour un conducteur
@@ -33,7 +34,8 @@ public interface ReservationRepository
             r.dateHeureReservation DESC
         """)
     List<Reservation> findReservationsEnAttenteParConducteur(
-        @Param("conducteurId") Long conducteurId);
+        @Param("conducteurId")
+        Long conducteurId);
 
     /**
      * Récupère les réservations ayant le statut "ACCEPTEE" pour un conducteur
@@ -49,7 +51,8 @@ public interface ReservationRepository
             r.annonce.dateHeureDepart ASC
         """)
     List<Reservation> findReservationsAccepteesParConducteur(
-        @Param("conducteurId") Long conducteurId);
+        @Param("conducteurId")
+        Long conducteurId);
 
     /**
      * Compte le nombre de réservations en attente pour un conducteur donné.
@@ -63,9 +66,25 @@ public interface ReservationRepository
             AND r.statut = 'EN ATTENTE'
         """)
     long countReservationsEnAttenteParConducteur(
-        @Param("conducteurId") Long conducteurId);
+        @Param("conducteurId")
+        Long conducteurId);
 
-    // ========== REQUÊTES POUR LE PASSAGER ==========
+    /**
+     * Récupère les réservations acceptées d'une annonce, des plus récentes aux
+     * plus anciennes.
+     *
+     * @param annonceId identifiant de l'annonce
+     * @return liste des réservations acceptées triées par décision décroissante
+     */
+    @Query("""
+            SELECT r FROM Reservation r WHERE
+            r.annonce.id = :annonceId
+            AND r.statut = 'ACCEPTEE' ORDER BY
+            r.dateHeureDecision DESC
+        """)
+    List<Reservation> findReservationsAccepteesParAnnoncePourReduction(
+        @Param("annonceId")
+        Long annonceId);
 
     /**
      * Récupère les réservations ayant le statut "EN ATTENTE" faites par un
@@ -80,7 +99,8 @@ public interface ReservationRepository
             r.dateHeureReservation DESC
         """)
     List<Reservation> findReservationsEnAttenteParPassager(
-        @Param("passagerId") Long passagerId);
+        @Param("passagerId")
+        Long passagerId);
 
     /**
      * Récupère les réservations ayant le statut "ACCEPTEE" faites par un
@@ -95,5 +115,24 @@ public interface ReservationRepository
             r.annonce.dateHeureDepart ASC
         """)
     List<Reservation> findReservationsAccepteesParPassager(
-        @Param("passagerId") Long passagerId);
+        @Param("passagerId")
+        Long passagerId);
+
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.annonce.id = :annonceId
+        """)
+    List<Reservation> findByAnnonceId(
+        @Param("annonceId")
+        Long annonceId);
+
+    @Modifying
+    @Transactional
+    @Query("""
+            DELETE FROM Reservation r
+            WHERE r.annonce.id = :annonceId
+        """)
+    void deleteByAnnonceId(
+        @Param("annonceId")
+        Long annonceId);
 }

@@ -1,4 +1,4 @@
-package com.covoiturage.backend.annonce.model;
+package com.covoiturage.backend.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
+
+import com.covoiturage.backend.config.ConvertisseurDateHeureLocaleEnTexte;
 
 class ConvertisseurDateHeureLocaleEnTexteTest {
 

@@ -3,18 +3,14 @@ DELETE FROM reservation;
 DELETE FROM annonce;
 DELETE FROM utilisateur;
 
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (1, 'Desjardins', 'Olivier', 'olivier@gmail.com');
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (2, 'Mbaye', 'Ramatoulaye', 'Rama@gmail.com');
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (3, 'Nguyen', 'Annie', 'annie.nguyen@hotmail.com');
-
-
 -- ========== UTILISATEURS ==========
 
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (1, 'Desjardins', 'Olivier', 'olivier@gmail.com');
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (2, 'Mbaye', 'Ramatoulaye', 'rama@gmail.com');
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (3, 'Nguyen', 'Annie', 'annie.nguyen@hotmail.com');
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (4, 'Tremblay', 'Marie', 'marie.tremblay@outlook.com');
-INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email) VALUES (5, 'Gagnon', 'Pierre', 'pierre.gagnon@yahoo.com');
+-- Mot de passe utilisé pour tous les utilisateurs : "test123" (hashé avec BCrypt) --
+INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (1, 'Desjardins', 'Olivier', 'olivier@gmail.com', '$2a$10$azCVNAtFneGtU9B59mQDo.ZRZPADfzjnbtDiksdKFcrac2wSMC/7O', 'olivier');
+INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (2, 'Mbaye', 'Ramatoulaye', 'rama@gmail.com', '$2a$10$azCVNAtFneGtU9B59mQDo.ZRZPADfzjnbtDiksdKFcrac2wSMC/7O', 'rama');
+INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (3, 'Nguyen', 'Annie', 'annie.nguyen@hotmail.com', '$2a$10$azCVNAtFneGtU9B59mQDo.ZRZPADfzjnbtDiksdKFcrac2wSMC/7O', 'annie');
+INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (4, 'Tremblay', 'Marie', 'marie.tremblay@outlook.com', '$2a$10$azCVNAtFneGtU9B59mQDo.ZRZPADfzjnbtDiksdKFcrac2wSMC/7O', 'marie');
+INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (5, 'Gagnon', 'Pierre', 'pierre.gagnon@yahoo.com', '$2a$10$azCVNAtFneGtU9B59mQDo.ZRZPADfzjnbtDiksdKFcrac2wSMC/7O', 'pierre');
 
 -- ========== ANNONCES ==========
 
