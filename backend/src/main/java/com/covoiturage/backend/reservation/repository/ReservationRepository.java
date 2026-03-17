@@ -65,6 +65,20 @@ public interface ReservationRepository
     long countReservationsEnAttenteParConducteur(
         @Param("conducteurId") Long conducteurId);
 
+    /**
+    * Récupère les réservations acceptées pour une annonce donnée.
+    *
+    * @param annonceId identifiant de l'annonce
+    * @return liste des réservations acceptées
+    */
+    @Query("""
+        SELECT r FROM Reservation r 
+        WHERE r.annonce.id = :annonceId
+        AND r.statut = 'ACCEPTEE'
+        """)
+    List<Reservation> findReservationsAccepteesParAnnonce(
+        @Param("annonceId") Long annonceId);
+
     // ========== REQUÊTES POUR LE PASSAGER ==========
 
     /**

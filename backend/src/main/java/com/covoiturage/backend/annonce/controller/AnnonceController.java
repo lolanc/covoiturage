@@ -126,4 +126,14 @@ public class AnnonceController {
         Annonce annonce = annonceService.getAnnonceById(idAnnonce);
         return ResponseEntity.ok(annonce);
     }
+
+    @GetMapping("/conducteurs/{conducteurId}/actives")
+    public ResponseEntity<List<Annonce>> getAnnoncesActivesDuConducteur(
+        @PathVariable Long conducteurId) {
+
+        List<Annonce> annonces = annonceService
+            .getAnnoncesActivesDuConducteur(conducteurId);
+
+        return ResponseEntity.ok(annonces);
+    }
 }
