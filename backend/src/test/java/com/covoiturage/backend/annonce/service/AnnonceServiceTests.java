@@ -190,15 +190,15 @@ class AnnonceServiceTests {
     void testRechercherAnnonces() {
         LocalDateTime date = LocalDateTime.now().plusDays(1);
         List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
-
+ 
         when(annonceRepositoryMock
-                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
-                        eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class), eq(0)))
+                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfter(
+                        eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class)))
                 .thenReturn(mockAnnonces);
-
+ 
         List<Annonce> result = annonceService.rechercherAnnonces(MONTREAL,
                 QUEBEC, date);
-
+ 
         assertNotNull(result);
         assertEquals(1, result.size());
     }
