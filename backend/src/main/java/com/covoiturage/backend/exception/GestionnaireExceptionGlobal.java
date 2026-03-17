@@ -72,4 +72,11 @@ public class GestionnaireExceptionGlobal {
         return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
             HttpStatus.CONFLICT);
     }
+
+    @ExceptionHandler(NomUtilisateurExistantException.class)
+    public ResponseEntity<ErreurReponse> gererNomUtilisateurExistant(
+        NomUtilisateurExistantException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.CONFLICT);
+    }
 }

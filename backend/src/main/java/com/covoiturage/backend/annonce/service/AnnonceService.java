@@ -132,19 +132,20 @@ public class AnnonceService {
     }
 
     /**
-     * Recherche des annonces selon les critères de trajet et de date.
+     * Recherche des annonces selon les critères de trajet et de date,
+     * en excluant les annonces sans places disponibles.
      *
      * @param lieuDepart  lieu de départ
      * @param lieuArrivee lieu d'arrivée
      * @param date        date minimale de départ
-     * @return liste des annonces correspondantes
+     * @return liste des annonces correspondantes avec des places disponibles
      */
     public List<Annonce> rechercherAnnonces(String lieuDepart,
                                             String lieuArrivee,
                                             LocalDateTime date) {
         return annonceRepository
-                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfter(
-                        lieuDepart, lieuArrivee, date);
+            .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
+                lieuDepart, lieuArrivee, date, 0);
     }
 
     /**
@@ -207,15 +208,12 @@ public class AnnonceService {
      * Modifie une annonce existante si la modification est faite
      * au moins 72 heures avant la date de départ.
      *
-     * Si le nouveau nombre de places est inférieur aux places déjà acceptées,
-     * le système refuse les dernières réservations acceptées jusqu'à ce que le
-     * total des places acceptées soit compatible avec le nouveau total.
-     *
      * @param idAnnonce identifiant de l'annonce à modifier
      * @param annonceModifiee nouvelles informations de l'annonce
      */
     @Transactional
     public void modifierAnnonce(Long idAnnonce, Annonce annonceModifiee) {
+
         Annonce annonceExistante = annonceRepository.findById(idAnnonce)
             .orElseThrow(() -> new RuntimeException("Annonce introuvable"));
 
@@ -225,14 +223,24 @@ public class AnnonceService {
 
         if (LocalDateTime.now().isAfter(dateLimiteModification)) {
             throw new RuntimeException(
-                "Modification impossible a moins de 72h du depart"
-            );
+                "Modification impossible a moins de 72h du depart");
+        }
+
+        if (annonceModifiee.getLieuDepart().equalsIgnoreCase(
+            annonceModifiee.getLieuArrivee())) {
+            throw new LieuxIdentiquesException();
+        }
+
+        if (annonceModifiee.getDateHeureDepart().isBefore(
+            LocalDateTime.now())) {
+            throw new DatePasseeException();
         }
 
         int nouveauNombrePlaces = annonceModifiee.getNombrePlacesTotal();
 
-        List<Reservation> reservationsAcceptees = reservationRepository
-            .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
+        List<Reservation> reservationsAcceptees =
+            reservationRepository
+                .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
 
         int placesAcceptees = 0;
         for (Reservation reservation : reservationsAcceptees) {
@@ -240,51 +248,67 @@ public class AnnonceService {
         }
 
         if (placesAcceptees > nouveauNombrePlaces) {
+
             int placesAAnnuler = placesAcceptees - nouveauNombrePlaces;
 
             for (Reservation reservation : reservationsAcceptees) {
+
                 if (placesAAnnuler <= 0) {
                     break;
                 }
 
-                reservation.setStatut("REFUSEE");
-                reservation.setDateHeureDecision(LocalDateTime.now());
-                reservationRepository.save(reservation);
+                int placesReservation = reservation.getNombrePlaces();
 
-                placesAAnnuler -= reservation.getNombrePlaces();
+                if (placesReservation <= placesAAnnuler) {
+                    reservation.setStatut("REFUSEE");
+                    reservation.setDateHeureDecision(LocalDateTime.now());
+                    reservationRepository.save(reservation);
+
+                    placesAAnnuler -= placesReservation;
+
+                } else {
+                    reservation.setNombrePlaces(
+                        placesReservation - placesAAnnuler);
+                    reservationRepository.save(reservation);
+
+                    placesAAnnuler = 0;
+                }
             }
         }
 
         int nouvellesPlacesAcceptees = 0;
-        List<Reservation> reservationsAccepteesApresReduction =
+
+        List<Reservation> reservationsApres =
             reservationRepository
                 .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
 
-        for (Reservation reservation : reservationsAccepteesApresReduction) {
+        for (Reservation reservation : reservationsApres) {
             nouvellesPlacesAcceptees += reservation.getNombrePlaces();
         }
 
         annonceExistante.setLieuDepart(annonceModifiee.getLieuDepart());
         annonceExistante.setLieuArrivee(annonceModifiee.getLieuArrivee());
         annonceExistante.setDateHeureDepart(
-            annonceModifiee.getDateHeureDepart()
-        );
-        annonceExistante.setPrixParPlace(annonceModifiee.getPrixParPlace());
+            annonceModifiee.getDateHeureDepart());
+        annonceExistante.setPrixParPlace(
+            annonceModifiee.getPrixParPlace());
         annonceExistante.setNombrePlacesTotal(nouveauNombrePlaces);
         annonceExistante.setNombrePlacesRestantes(
-            nouveauNombrePlaces - nouvellesPlacesAcceptees
-        );
+            nouveauNombrePlaces - nouvellesPlacesAcceptees);
+        annonceExistante.setDescription(
+            annonceModifiee.getDescription());
 
         annonceRepository.save(annonceExistante);
     }
 
     @Transactional
     public void supprimerAnnonce(Long idAnnonce) {
+
         Annonce annonce = annonceRepository.findById(idAnnonce)
             .orElseThrow(() -> new RuntimeException("Annonce introuvable"));
 
-        List<Reservation> reservations = reservationRepository
-            .findByAnnonceId(idAnnonce);
+        List<Reservation> reservations =
+            reservationRepository.findByAnnonceId(idAnnonce);
 
         for (Reservation reservation : reservations) {
             reservation.setStatut("REFUSEE");
