@@ -16,9 +16,15 @@ export class AuthentificationService {
     );
   }
   connecterUtilisateur(identifiant: string, motDePasse: string): any {
+    return this.http.post<{ token: string }>(
+    `${environnement.backendUrl}/api/auth/connexion`,
+    { identifiant, motDePasse }
+  );
+  }
+  deconnecterUtilisateur(): any {
     return this.http.post<HttpStatusCode>(
-      `${environnement.backendUrl}/api/auth/connexion`,
-      { identifiant, motDePasse },
+      `${environnement.backendUrl}/api/auth/deconnexion`,
+      {},
     );
   }
 }
