@@ -27,9 +27,7 @@ public class AuthentificationService {
             .findByEmail(
                 inscriptionUtilisateur.getCourriel().toLowerCase()) != null) {
             throw new CourrielExistantException();
-        }
-
-        if (this.utilisateurRepository
+        } else if (this.utilisateurRepository
             .findByNomUtilisateur(
                 inscriptionUtilisateur.getNomUtilisateur()) != null) {
             throw new NomUtilisateurExistantException();
