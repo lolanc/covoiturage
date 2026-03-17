@@ -1,1 +1,35 @@
-<p>authentification-formulaire-component works!</p>
+<div class="form-container">
+  <form (ngSubmit)="onSubmit()" [formGroup]="authForm">
+    <div class="form-group">
+      <div class="identifiant-container">
+        <label for="identifiant">Email:</label>
+        <input
+          type="text"
+          id="identifiant"
+          name="identifiant"
+          formControlName="identifiant"
+          required
+        />
+      </div>
+      @if (showIdentifiantError()) {
+        <mat-error>Vous devez saisir un identifiant valide.</mat-error>
+      }
+      <div class="mot-de-paasse-container">
+        <label for="motDePasse">Password:</label>
+        <input
+          type="password"
+          id="motDePasse"
+          name="motDePasse"
+          formControlName="motDePasse"
+          required
+        />
+      </div>
+      @if (showPasswordError()) {
+        <mat-error>Vous devez saisir un mot de passe valide.</mat-error>
+      }
+    </div>
+    <button type="submit" [disabled]="!authForm.form.valid">
+      Se connecter
+    </button>
+  </form>
+</div>

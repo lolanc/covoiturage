@@ -15,4 +15,10 @@ export class AuthentificationService {
       inscription,
     );
   }
+  connecterUtilisateur(identifiant: string, motDePasse: string): any {
+    return this.http.post<HttpStatusCode>(
+      `${environnement.backendUrl}/api/auth/connexion`,
+      { identifiant, motDePasse },
+    );
+  }
 }
