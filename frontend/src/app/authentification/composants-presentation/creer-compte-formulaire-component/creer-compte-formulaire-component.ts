@@ -35,7 +35,7 @@ export class CreerCompteFormulaireComponent {
       this.donneesFormulaire.confirmationMotDePasse
     ) {
       formulaire.controls['confirmationMotDePasse']?.setErrors({
-        ...(formulaire.controls['confirmationMotDePasse']?.errors ?? {}),
+        ...formulaire.controls['confirmationMotDePasse']?.errors,
         mismatch: true,
       });
       formulaire.controls['confirmationMotDePasse']?.markAsTouched();
