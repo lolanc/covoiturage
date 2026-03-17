@@ -17,4 +17,6 @@ public interface UtilisateurRepository
     Utilisateur findByPrenomAndNom(String prenom, String nom);
 
     Utilisateur findByEmail(String email);
+
+    Utilisateur findByNomUtilisateur(String nomUtilisateur);
 }
