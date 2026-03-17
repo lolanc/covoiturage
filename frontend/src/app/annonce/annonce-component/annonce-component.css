@@ -17,16 +17,17 @@
 }
 
 .title {
-  font-size: 44px;
+  font-size: var(--text-page);
   margin: 0;
-  font-weight: 800;
+  font-weight: var(--title-weight);
   letter-spacing: -0.5px;
+  letter-spacing: var(--title-letter-spacing);
 }
 
 .subtitle {
   margin: 8px 0 0;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 .grid {
@@ -66,7 +67,7 @@
 
 .priceValue {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: var(--title-weight);
   line-height: 1;
 }
 

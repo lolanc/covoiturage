@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -26,6 +27,9 @@ import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
 import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
+import com.covoiturage.backend.reservation.model.Reservation;
+import com.covoiturage.backend.reservation.repository.ReservationRepository;
+import com.covoiturage.backend.trajet.repository.TrajetRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
@@ -37,6 +41,12 @@ class AnnonceServiceTests {
 
     @Mock
     private UtilisateurService utilisateurServiceMock;
+
+    @Mock
+    private ReservationRepository reservationRepositoryMock;
+
+    @Mock
+    private TrajetRepository trajetRepositoryMock;
 
     @InjectMocks
     private AnnonceService annonceService;
@@ -190,15 +200,15 @@ class AnnonceServiceTests {
     void testRechercherAnnonces() {
         LocalDateTime date = LocalDateTime.now().plusDays(1);
         List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
- 
+
         when(annonceRepositoryMock
                 .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfter(
                         eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class)))
                 .thenReturn(mockAnnonces);
- 
+
         List<Annonce> result = annonceService.rechercherAnnonces(MONTREAL,
                 QUEBEC, date);
- 
+
         assertNotNull(result);
         assertEquals(1, result.size());
     }
@@ -224,5 +234,54 @@ class AnnonceServiceTests {
                 () -> annonceService.getAnnonceById(999L));
 
         assertNotNull(exception);
+    }
+
+    @Test
+    void supprimerAnnonceSupprimeReservationsEtAnnonce() {
+        Annonce annonce = new Annonce();
+        annonce.setId(1L);
+
+        Reservation reservation = new Reservation();
+        reservation.setStatut("ACCEPTEE");
+
+        when(annonceRepositoryMock.findById(1L))
+            .thenReturn(Optional.of(annonce));
+
+        when(reservationRepositoryMock.findByAnnonceId(1L))
+            .thenReturn(List.of(reservation));
+
+        annonceService.supprimerAnnonce(1L);
+
+        verify(reservationRepositoryMock).deleteAll(anyList());
+        verify(annonceRepositoryMock).delete(annonce);
+    }
+
+    @Test
+    void modifierAnnonceSucces() {
+
+        Annonce annonceExistante = new Annonce();
+        annonceExistante.setId(1L);
+        annonceExistante.setLieuDepart("Montreal");
+        annonceExistante.setLieuArrivee("Quebec");
+        annonceExistante.setDateHeureDepart(LocalDateTime.now().plusDays(5));
+        annonceExistante.setNombrePlacesTotal(4);
+
+        Annonce annonceModifiee = new Annonce();
+        annonceModifiee.setLieuDepart("Montreal");
+        annonceModifiee.setLieuArrivee("Toronto");
+        annonceModifiee.setDateHeureDepart(LocalDateTime.now().plusDays(6));
+        annonceModifiee.setNombrePlacesTotal(4);
+        annonceModifiee.setPrixParPlace(20);
+
+        when(annonceRepositoryMock.findById(1L))
+            .thenReturn(Optional.of(annonceExistante));
+
+        when(reservationRepositoryMock
+            .findReservationsAccepteesParAnnoncePourReduction(1L))
+            .thenReturn(List.of());
+
+        annonceService.modifierAnnonce(1L, annonceModifiee);
+
+        verify(annonceRepositoryMock).save(any(Annonce.class));
     }
 }

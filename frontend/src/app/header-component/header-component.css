@@ -44,3 +44,36 @@
   background-color: black;
   color: white;
 }
+
+.bouton-compte-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: #000000;
+  color: white;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.bouton-compte-header:hover {
+  transform: scale(1.05);
+}
+
+.barre-separation {
+  width: 1px;
+  height: 1.5rem;
+  background-color: #e5e7eb;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .barre-separation {
+    display: none;
+  }
+}

@@ -1,1 +1,123 @@
 /* You can add global styles to this file, and also import other style files */
+/*Couleur de fond de la page*/
+
+:root {
+  /* ── Style pour le text (Typographie --basé sur annonce-componenent.css   */
+  --font-family: system-ui, apple-system, Segoe UI, Roboto, Arial,sans-serif;
+
+  --text-xs:   12px;   /* smallLabel (annonce-component) */
+  --text-sm:   13px;   /* badges, meta sub-text */
+  --text-base: 14px;   /* body, labels (both files) */
+  --text-md:   15px;   /* buttons, tab labels */
+  --text-lg:   16px;   /* standard body, inputs */
+  --text-xl:   20px;   /* place names (annonce-component) */
+  --text-2xl:  1.875rem; /* section h1 (formulaire: 1.875rem) */
+  --text-page: 44px;   /* page-level h1 (annonce-component)titre principal*/
+  --title-weight: 800; /* annonce-component titres principaux (e.g. page title, card titles) */ 
+  --title-letter-spacing: -0.5px; /*espaces entre les lettres des titres*/
+  --subtitle-weight: 600; /* annonce-component sous-titres (e.g. les sous-titres
+  des sections dans la page du formulaire anonce[identité,itinéraire, etc.]) */ 
+  --subtitle-size: 28px;
+
+  /* ── Colors: Backgrounds ────────────────────────────────────  */
+  --color-bg:      #f7f8fb;   /* page background */
+  --color-surface: #f9fafb;   /* section cards, form panels */
+  --color-subtle:  #f1f5f9;   /* icon bg, chips, hover states */
+  --color-white:   #ffffff;
+
+  /* ── Colors: texte globale ───────────────────────────────────────────     */
+  --color-text-primary:   #0f172a;   /* headings, card titles */
+  --color-text-secondary: #475569;   /* body, descriptions, meta */
+  --color-text-label:     #6b7280;   /* form labels, sous-titres */
+  --color-text-muted:     #94a3b8;   /* hints, smallLabel */
+
+  /* ── Colors: Borders ────────────────────────────────────────
+    Couleur pour les bordures des cartes          */
+  --color-border:       #eef2f7;   /* cards, dividers */
+  --color-border-input: #e5e7eb;   /* form fields, sections */
+
+  /* ── Colors: Actions ────────────────────────────────────────*/
+  --color-primary:        #0f172a;   /* dark buttons, active tabs */
+  --color-primary-hover:  rgb(50, 72, 104);   /* annonce-component hover(e.g.bouton)*/
+
+  --color-publish:        #16a34a;   /* formulaire bouton-publier */
+  --color-publish-hover:  #15803d;
+
+  --color-success:        #10b981;   /* btnAccept, success icons */
+  --color-success-hover:  #059669;
+  --color-success-bg:     #e9fbf1;   /* status badge bg (annonce-component) */
+  --color-success-text:   #117a37;   /* status badge text */
+
+  --color-danger:         #ef4444;   /* btnRefuse */
+  --color-danger-hover:   #dc2626;   /* formulaire error, refuse hover */
+
+  --color-warning-bg:     #fef3c7;
+  --color-warning-text:   #78350f;
+
+  --color-link:           #3b82f6;   /* descToggle + formulaire focus */
+
+  /* ── Colors: Route Icons ────────────────────────────────────               */
+  --color-depart-bg:    rgba(16, 185, 129, 0.12);
+  --color-depart-text:  #0f766e;
+  --color-arrivee-bg:   rgba(239, 68, 68, 0.10);
+  --color-arrivee-text: #b91c1c;
+
+
+  /* ── Border Radii ───────────────────────────────────────────
+     1. Card radius (18px) from annonce-component — generous rounding.
+     2. Input radius (8px / 0.5rem) from formulaire — tighter for fields.
+     3. Section radius (16px / 1rem) from formulaire — carte-section.
+     4. Icon radius (14px) from annonce-component — .icon containers.  */
+  --radius-sm:     6px;    /* small inner chips */
+  --radius-input:  8px;    /* inputs, small buttons (formulaire) */
+  --radius-lg:     12px;   /* inner panels, reservation cards */
+  --radius-section: 16px;  /* form sections / carte-section */
+  --radius-card:   18px;   /* main cards (annonce-component) */
+  --radius-icon:   14px;   /* route icon containers */
+  --radius-pill:   999px;  /* badges, tabs */
+  --radius-circle: 50%;    /* avatars */
+
+  /* ── Shadows (e.g. carte) ────────────────────────────────────────────────
+     Card shadow from annonce-component (deeper, more dramatic).
+     Button shadow lighter from formulaire publish button style.
+     Focus ring from formulaire (#3b82f6 blue, 2px spread).     */
+  --shadow-card:  0 8px 20px rgba(15, 23, 42, 0.06);
+  --shadow-btn:   0 10px 15px -3px rgba(0, 0, 0, 0.10);
+  --shadow-focus: 0 0 0 2px rgba(59, 130, 246, 0.20);
+
+  /* ── Transitions ────────────────────────────────────────────
+     Both files used 0.2s; annonce-component also transitioned
+     transform — kept as the standard.                          */
+  --transition: all 0.2s ease;
+
+  /* ── Boutons ───────────────────────────────────────────────*/
+   
+    --btn-padding-sm:   8px 14px;   /* small inline buttons */
+    --btn-padding:      10px 16px;  /* default (accept/refuse) */
+    --btn-padding-md:   12px 16px;  /* toggle buttons */
+    --btn-padding-lg:   12px 20px;  /* large action buttons */
+
+    /* Font */
+    --btn-font-size-sm: 13px;
+    --btn-font-size:    14px;        /* default */
+    --btn-font-size-md: 15px;
+    --btn-font-size-lg: 16px;
+    --btn-font-weight:  600 ;        /* all buttons */
+
+    /* Shape */
+    --btn-radius-sm:    8px  ;       /* bouton-publier */
+    --btn-radius:       10px  ;      /* accept/refuse */
+    --btn-radius-md:    12px  ;      /* primary/toggle */
+
+    /* Hover */
+    --btn-hover-lift: translateY(-2px); /* all hover lifts */
+
+    /*Colors*/
+    --btn-bg-primary: #0f172a; /* primary buttons */
+}
+body {
+  font-family: var(--font-family);
+  background: var(--color-bg); /* #f7f8fb */
+  min-height: 100vh;
+  margin: 0;
+}

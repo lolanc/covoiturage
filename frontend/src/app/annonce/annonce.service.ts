@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, ObservedValueOf } from 'rxjs';
-import { HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AnnonceService {
-  constructor(private http: HttpClient) {}
+  constructor(private readonly http: HttpClient) {}
 
   private readonly apiUrl = 'http://localhost:8080/api/annonces';
   getById(id: number): Observable<any> {
@@ -23,9 +22,6 @@ export class AnnonceService {
       .set('lieuArrivee', arrivee) // ← nom corrigé
       .set('date', dateTime); // ← format corrigé
 
-    return this.http.get<any[]>(
-      'http://localhost:8080/api/annonces/recherche',
-      { params },
-    );
+    return this.http.get<any[]>(`${this.apiUrl}/recherche`, { params });
   }
 }

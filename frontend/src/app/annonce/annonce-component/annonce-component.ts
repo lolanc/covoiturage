@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AnnonceService, Reservation } from '../annonce-module';
 import { HeaderComponent } from '../../header-component/header-component';
+import { RouterModule } from '@angular/router';
 
 type AnnonceUI = {
   id: number;
@@ -26,7 +27,7 @@ type PassagerPresence = {
 @Component({
   selector: 'app-annonce',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, FormsModule],
+  imports: [CommonModule, HeaderComponent, FormsModule, RouterModule],
   templateUrl: './annonce-component.html',
   styleUrls: ['./annonce-component.css'],
 })

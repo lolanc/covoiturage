@@ -6,16 +6,19 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
 import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
-import com.covoiturage.backend.utilisateur.model.Utilisateur;
-import com.covoiturage.backend.utilisateur.service.UtilisateurService;
+import com.covoiturage.backend.reservation.model.Reservation;
+import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.trajet.model.Trajet;
 import com.covoiturage.backend.trajet.repository.TrajetRepository;
+import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
 /**
  * Service métier responsable de la gestion des annonces de covoiturage.
@@ -29,20 +32,25 @@ public class AnnonceService {
     private final UtilisateurService utilisateurService;
     private final AnnonceRepository annonceRepository;
     private final TrajetRepository trajetRepository;
+    private final ReservationRepository reservationRepository;
 
     /**
      * Constructeur du service Annonce.
      *
-     * @param annonceRepository   repository des annonces
-     * @param utilisateurService  service de gestion des utilisateurs
-     * @param trajetRepository    repository des trajets
+     * @param annonceRepository     repository des annonces
+     * @param utilisateurService    service de gestion des utilisateurs
+     * @param trajetRepository      repository des trajets
+     * @param reservationRepository repository des réservations
      */
-    public AnnonceService(AnnonceRepository annonceRepository,
-                          UtilisateurService utilisateurService, 
-                          TrajetRepository trajetRepository){
+    public AnnonceService(
+            AnnonceRepository annonceRepository,
+            UtilisateurService utilisateurService,
+            TrajetRepository trajetRepository,
+            ReservationRepository reservationRepository) {
         this.annonceRepository = annonceRepository;
         this.utilisateurService = utilisateurService;
-        this.trajetRepository = trajetRepository; 
+        this.trajetRepository = trajetRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     /**
@@ -172,12 +180,12 @@ public class AnnonceService {
     }
 
     /**
-    * Récupère les annonces actives d'un conducteur.
-    * Une annonce est active si elle n'a pas de trajets terminés.
-    *
-    * @param conducteurId identifiant du conducteur
-    * @return liste des annonces actives
-    */
+     * Récupère les annonces actives d'un conducteur.
+     * Une annonce est active si elle n'a pas de trajets terminés.
+     *
+     * @param conducteurId identifiant du conducteur
+     * @return liste des annonces actives
+     */
     public List<Annonce> getAnnoncesActivesDuConducteur(Long conducteurId) {
 
         List<Annonce> annonces = annonceRepository
@@ -193,5 +201,98 @@ public class AnnonceService {
         return annonces.stream()
                 .filter(a -> !idsAnnoncesTerminees.contains(a.getId()))
                 .toList();
+    }
+
+    /**
+     * Modifie une annonce existante si la modification est faite
+     * au moins 72 heures avant la date de départ.
+     *
+     * Si le nouveau nombre de places est inférieur aux places déjà acceptées,
+     * le système refuse les dernières réservations acceptées jusqu'à ce que le
+     * total des places acceptées soit compatible avec le nouveau total.
+     *
+     * @param idAnnonce identifiant de l'annonce à modifier
+     * @param annonceModifiee nouvelles informations de l'annonce
+     */
+    @Transactional
+    public void modifierAnnonce(Long idAnnonce, Annonce annonceModifiee) {
+        Annonce annonceExistante = annonceRepository.findById(idAnnonce)
+            .orElseThrow(() -> new RuntimeException("Annonce introuvable"));
+
+        LocalDateTime dateLimiteModification = annonceExistante
+            .getDateHeureDepart()
+            .minusHours(72);
+
+        if (LocalDateTime.now().isAfter(dateLimiteModification)) {
+            throw new RuntimeException(
+                "Modification impossible a moins de 72h du depart"
+            );
+        }
+
+        int nouveauNombrePlaces = annonceModifiee.getNombrePlacesTotal();
+
+        List<Reservation> reservationsAcceptees = reservationRepository
+            .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
+
+        int placesAcceptees = 0;
+        for (Reservation reservation : reservationsAcceptees) {
+            placesAcceptees += reservation.getNombrePlaces();
+        }
+
+        if (placesAcceptees > nouveauNombrePlaces) {
+            int placesAAnnuler = placesAcceptees - nouveauNombrePlaces;
+
+            for (Reservation reservation : reservationsAcceptees) {
+                if (placesAAnnuler <= 0) {
+                    break;
+                }
+
+                reservation.setStatut("REFUSEE");
+                reservation.setDateHeureDecision(LocalDateTime.now());
+                reservationRepository.save(reservation);
+
+                placesAAnnuler -= reservation.getNombrePlaces();
+            }
+        }
+
+        int nouvellesPlacesAcceptees = 0;
+        List<Reservation> reservationsAccepteesApresReduction =
+            reservationRepository
+                .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
+
+        for (Reservation reservation : reservationsAccepteesApresReduction) {
+            nouvellesPlacesAcceptees += reservation.getNombrePlaces();
+        }
+
+        annonceExistante.setLieuDepart(annonceModifiee.getLieuDepart());
+        annonceExistante.setLieuArrivee(annonceModifiee.getLieuArrivee());
+        annonceExistante.setDateHeureDepart(
+            annonceModifiee.getDateHeureDepart()
+        );
+        annonceExistante.setPrixParPlace(annonceModifiee.getPrixParPlace());
+        annonceExistante.setNombrePlacesTotal(nouveauNombrePlaces);
+        annonceExistante.setNombrePlacesRestantes(
+            nouveauNombrePlaces - nouvellesPlacesAcceptees
+        );
+
+        annonceRepository.save(annonceExistante);
+    }
+
+    @Transactional
+    public void supprimerAnnonce(Long idAnnonce) {
+        Annonce annonce = annonceRepository.findById(idAnnonce)
+            .orElseThrow(() -> new RuntimeException("Annonce introuvable"));
+
+        List<Reservation> reservations = reservationRepository
+            .findByAnnonceId(idAnnonce);
+
+        for (Reservation reservation : reservations) {
+            reservation.setStatut("REFUSEE");
+            reservation.setDateHeureDecision(LocalDateTime.now());
+            reservationRepository.save(reservation);
+        }
+
+        reservationRepository.deleteAll(reservations);
+        annonceRepository.delete(annonce);
     }
 }

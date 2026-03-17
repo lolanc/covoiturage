@@ -65,6 +65,14 @@
           {{ a.nombrePlacesRestantes }}/{{ a.nombrePlacesTotal }} places
           restantes
         </div>
+        <div class="actionsAnnonce">
+          <button
+            class="btnModifier"
+            [routerLink]="['/modifier-annonce', a.id]"
+          >
+            Modifier
+          </button>
+        </div>
       </div>
 
       <div *ngIf="a.description" class="descSection">
