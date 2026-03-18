@@ -63,6 +63,23 @@ export class AnnonceService {
     );
   }
 
+  // Récupère les annonces terminées d'un conducteur (avec trajets terminés)
+  getAnnoncesTerminees(conducteurId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${this.apiUrl}/trajets/conducteur/${conducteurId}/annonces-terminees`,
+    );
+  }
+
+  /**
+   * Récupère les annonces actives d'un conducteur
+   * (annonces futures uniquement, sans les trajets terminés)
+   */
+  getAnnoncesActives(conducteurId: number): Observable<Annonce[]> {
+    return this.http.get<Annonce[]>(
+      `${this.apiUrl}/annonces/conducteurs/${conducteurId}/actives`,
+    );
+  }
+
   // Actions
   accepterReservation(
     reservationId: number,
@@ -83,6 +100,23 @@ export class AnnonceService {
       `${this.apiUrl}/reservations/${reservationId}/refuser`,
       null,
       { params: { conducteurId: conducteurId.toString() } },
+    );
+  }
+
+  /**
+   * Termine un trajet avec la liste des passagers présents.
+   *
+   * @param annonceId l'identifiant de l'annonce
+   * @param passagersPresents liste des IDs des passagers présents
+   * @returns Observable du résultat
+   */
+  terminerTrajetAvecPresences(
+    annonceId: number,
+    passagersPresents: number[],
+  ): Observable<any> {
+    return this.http.put(
+      `${this.apiUrl}/trajets/annonce/${annonceId}/terminer`,
+      { passagersPresents },
     );
   }
 }

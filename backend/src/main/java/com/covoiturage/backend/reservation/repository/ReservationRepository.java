@@ -70,6 +70,20 @@ public interface ReservationRepository
         Long conducteurId);
 
     /**
+     * Récupère les réservations acceptées pour une annonce donnée.
+     *
+     * @param annonceId identifiant de l'annonce
+     * @return liste des réservations acceptées
+     */
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.annonce.id = :annonceId
+            AND r.statut = 'ACCEPTEE'
+        """)
+    List<Reservation> findReservationsAccepteesParAnnonce(
+        @Param("annonceId") Long annonceId);
+
+    /**
      * Récupère les réservations acceptées d'une annonce, des plus récentes aux
      * plus anciennes.
      *
@@ -85,6 +99,8 @@ public interface ReservationRepository
     List<Reservation> findReservationsAccepteesParAnnoncePourReduction(
         @Param("annonceId")
         Long annonceId);
+
+    // ========== REQUÊTES POUR LE PASSAGER ==========
 
     /**
      * Récupère les réservations ayant le statut "EN ATTENTE" faites par un

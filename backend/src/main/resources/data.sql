@@ -1,4 +1,5 @@
 -- Nettoie d'abord tout
+DELETE FROM trajet;
 DELETE FROM reservation;
 DELETE FROM annonce;
 DELETE FROM utilisateur;
@@ -16,7 +17,7 @@ INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_uti
 
 -- Annonces d'Olivier (Conducteur ID=1)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (1, 1, 'Montréal', 'Québec', '2026-04-01 08:00:00', 4, 2, 25.0, '2026-02-18 22:00:00', 'Trajet direct par l''autoroute 20. Départ ponctuel.');
+VALUES (1, 1, 'Montréal', 'Québec', '2026-03-01 08:00:00', 4, 2, 25.0, '2026-02-18 22:00:00', 'Trajet direct par l''autoroute 20. Départ ponctuel.');
 
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description) 
 VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-04-02 10:00:00', 3, 2, 28.0, '2026-02-18 23:00:00', 'Arrêt possible à Berthierville. Bagages légers seulement.');
@@ -88,3 +89,13 @@ INSERT OR IGNORE INTO reservation (id_reservation, id_annonce, id_passager, stat
 VALUES (1, 1, 2, 'EN ATTENTE', 1, '2026-02-18 23:00:00');
 INSERT OR IGNORE INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation)
 VALUES (2, 2, 3, 'EN ATTENTE', 1, '2026-02-18 23:30:00');
+
+-- ========== TRAJETS ==========
+
+INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (1, 3, 'EN_COURS', 5, 'Olivier était un excellent conducteur, très ponctuel et courtois.', 5, null);
+
+INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (2, 4, 'EN_COURS', null, null, null, null);
+
+INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (3, 6, 'EN_COURS', 5, null, 3, null);
+
+

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AnnonceService, Reservation, Annonce } from '../annonce-module';
+import { FormsModule } from '@angular/forms';
+import { AnnonceService, Reservation } from '../annonce-module';
 import { HeaderComponent } from '../../header-component/header-component';
 import { RouterModule } from '@angular/router';
 
@@ -16,10 +17,17 @@ type AnnonceUI = {
   statut: 'Disponible' | 'Complet' | 'Annulé';
 };
 
+type PassagerPresence = {
+  id: number;
+  nom: string;
+  prenom: string;
+  present: boolean;
+};
+
 @Component({
   selector: 'app-annonce',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, RouterModule],
+  imports: [CommonModule, HeaderComponent, FormsModule, RouterModule],
   templateUrl: './annonce-component.html',
   styleUrls: ['./annonce-component.css'],
 })
@@ -38,7 +46,12 @@ export class AnnonceComponent implements OnInit {
   detailsCharges = new Set<number>();
   loadingReservations = new Set<number>();
 
-  conducteurId = 1; // Olivier - à rendre dynamique plus tard
+  modalPresenceOuverte = false;
+  annonceSelectionne: AnnonceUI | null = null;
+  passagersPresents: PassagerPresence[] = [];
+  trajetsTermines = new Set<number>();
+
+  conducteurId = 1;
 
   constructor(private readonly annonceService: AnnonceService) {}
 
@@ -46,12 +59,81 @@ export class AnnonceComponent implements OnInit {
     this.chargerAnnonces();
   }
 
+  isAnnoncePassee(annonce: AnnonceUI): boolean {
+    return annonce.dateHeureDepart < new Date();
+  }
+
+  trajetDejaTermine(annonceId: number): boolean {
+    return this.trajetsTermines.has(annonceId);
+  }
+
+  peutTerminerTrajet(annonce: AnnonceUI): boolean {
+    return (
+      this.isAnnoncePassee(annonce) &&
+      this.getReservations(annonce.id).acceptees.length > 0 &&
+      !this.trajetDejaTermine(annonce.id)
+    );
+  }
+
+  ouvrirModalPresence(annonce: AnnonceUI): void {
+    const reservations = this.getReservations(annonce.id).acceptees;
+
+    this.annonceSelectionne = annonce;
+    this.passagersPresents = reservations.map((r) => ({
+      id: r.passager.id,
+      nom: r.passager.nom,
+      prenom: r.passager.prenom,
+      present: true,
+    }));
+
+    this.modalPresenceOuverte = true;
+
+    setTimeout(() => {
+      const modalElement = document.querySelector(
+        '.modalContent',
+      ) as HTMLElement;
+      if (modalElement) {
+        modalElement.focus();
+      }
+    }, 100);
+  }
+
+  fermerModal(): void {
+    this.modalPresenceOuverte = false;
+    this.annonceSelectionne = null;
+    this.passagersPresents = [];
+  }
+
+  confirmerPresences(): void {
+    if (!this.annonceSelectionne) return;
+
+    const annonceId = this.annonceSelectionne.id;
+    const idsPresents = this.passagersPresents
+      .filter((p) => p.present)
+      .map((p) => p.id);
+
+    this.annonceService
+      .terminerTrajetAvecPresences(annonceId, idsPresents)
+      .subscribe({
+        next: () => {
+          this.trajetsTermines.add(annonceId);
+          this.fermerModal();
+          this.chargerAnnonces();
+          alert('Trajet terminé avec succès !');
+        },
+        error: (err: any) => {
+          console.error('Erreur lors de la terminaison du trajet', err);
+          alert('Erreur lors de la terminaison du trajet');
+        },
+      });
+  }
+
   chargerAnnonces(): void {
     this.loading = true;
     this.errorMessage = null;
 
-    this.annonceService.getAnnoncesDuConducteur(this.conducteurId).subscribe({
-      next: (data: Annonce[]) => {
+    this.annonceService.getAnnoncesActives(this.conducteurId).subscribe({
+      next: (data: any[]) => {
         this.annonces = data.map((a) => ({
           id: a.id,
           lieuDepart: a.lieuDepart,
@@ -64,7 +146,6 @@ export class AnnonceComponent implements OnInit {
           statut: a.nombrePlacesRestantes === 0 ? 'Complet' : 'Disponible',
         }));
 
-        // Charger le count des réservations pour chaque annonce
         this.annonces.forEach((annonce, index) => {
           this.chargerCountReservations(index);
         });
@@ -72,14 +153,14 @@ export class AnnonceComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        console.error('Erreur chargement annonces', err);
-        this.errorMessage = 'Impossible de charger les annonces.';
+        console.error(err);
+        this.errorMessage = 'Erreur lors du chargement des annonces';
         this.loading = false;
       },
     });
   }
 
-  chargerCountReservations(annonceIndex: number) {
+  chargerCountReservations(annonceIndex: number): void {
     const annonceId = this.annonces[annonceIndex].id;
 
     this.annonceService
@@ -107,7 +188,7 @@ export class AnnonceComponent implements OnInit {
       });
   }
 
-  toggleDesc(i: number) {
+  toggleDesc(i: number): void {
     if (this.openedDesc.has(i)) {
       this.openedDesc.delete(i);
     } else {
@@ -115,11 +196,11 @@ export class AnnonceComponent implements OnInit {
     }
   }
 
-  isDescOpen(i: number) {
+  isDescOpen(i: number): boolean {
     return this.openedDesc.has(i);
   }
 
-  toggleReservations(annonceIndex: number) {
+  toggleReservations(annonceIndex: number): void {
     const annonceId = this.annonces[annonceIndex].id;
 
     if (this.openedReservations.has(annonceIndex)) {
@@ -132,11 +213,11 @@ export class AnnonceComponent implements OnInit {
     }
   }
 
-  isReservationsOpen(i: number) {
+  isReservationsOpen(i: number): boolean {
     return this.openedReservations.has(i);
   }
 
-  chargerReservations(annonceIndex: number) {
+  chargerReservations(annonceIndex: number): void {
     const annonceId = this.annonces[annonceIndex].id;
 
     this.loadingReservations.add(annonceId);
@@ -186,11 +267,11 @@ export class AnnonceComponent implements OnInit {
     );
   }
 
-  getTotalReservations(annonceId: number) {
+  getTotalReservations(annonceId: number): number {
     return this.reservationsCountParAnnonce.get(annonceId) || 0;
   }
 
-  isLoadingReservations(annonceId: number) {
+  isLoadingReservations(annonceId: number): boolean {
     return this.loadingReservations.has(annonceId);
   }
 
@@ -201,7 +282,7 @@ export class AnnonceComponent implements OnInit {
     return 'Disponible';
   }
 
-  accepterReservation(reservationId: number, annonceId: number) {
+  accepterReservation(reservationId: number, annonceId: number): void {
     this.annonceService
       .accepterReservation(reservationId, this.conducteurId)
       .subscribe({
@@ -225,7 +306,7 @@ export class AnnonceComponent implements OnInit {
       });
   }
 
-  refuserReservation(reservationId: number, annonceId: number) {
+  refuserReservation(reservationId: number, annonceId: number): void {
     if (confirm('Êtes-vous sûr de vouloir refuser cette réservation ?')) {
       this.annonceService
         .refuserReservation(reservationId, this.conducteurId)
