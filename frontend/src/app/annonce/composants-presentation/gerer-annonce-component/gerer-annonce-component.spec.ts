@@ -10,7 +10,7 @@ describe('GererAnnonceComponent', () => {
     await TestBed.configureTestingModule({
       imports: [GererAnnonceComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(GererAnnonceComponent);
     component = fixture.componentInstance;
