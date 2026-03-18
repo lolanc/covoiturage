@@ -19,6 +19,10 @@ export const routes: Routes = [
   { path: 'reservation-confirmation/:id', component: ReservationConfirmation },
   { path: 'reservation-confirmation-reussie', component: PageConfirmation },
   { path: 'inscription', component: CreerCompteComponent },
-  { path: 'gerer-annonce/:id', component: GererAnnonceComponent },
+  {
+    path: 'gerer-annonce/:id',
+    component: GererAnnonceComponent,
+    data: { renderMode: 'client' },
+  },
   { path: '**', redirectTo: '' },
 ];
