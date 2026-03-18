@@ -202,8 +202,8 @@ class AnnonceServiceTests {
         List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
 
         when(annonceRepositoryMock
-                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfter(
-                        eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class)))
+                .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
+                        eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class), eq(0)))
                 .thenReturn(mockAnnonces);
 
         List<Annonce> result = annonceService.rechercherAnnonces(MONTREAL,
