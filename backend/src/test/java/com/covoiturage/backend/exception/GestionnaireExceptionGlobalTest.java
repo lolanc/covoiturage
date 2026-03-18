@@ -16,82 +16,113 @@ import java.util.List;
 
 class GestionnaireExceptionGlobalTest {
 
-    private GestionnaireExceptionGlobal gestionnaireExceptionGlobal;
+        private GestionnaireExceptionGlobal gestionnaireExceptionGlobal;
 
-    @BeforeEach
-    void setUp() {
-        gestionnaireExceptionGlobal = new GestionnaireExceptionGlobal();
-    }
+        @BeforeEach
+        void setUp() {
+                gestionnaireExceptionGlobal = new GestionnaireExceptionGlobal();
+        }
 
-    @Test
-    void testLieuxIdentiquesExceptionDoitRetournerBadRequest() {
-        LieuxIdentiquesException exception = new LieuxIdentiquesException();
+        @Test
+        void testLieuxIdentiquesExceptionDoitRetournerBadRequest() {
+                LieuxIdentiquesException exception = new LieuxIdentiquesException();
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
-                .gererExceptionLieuxIdentiques(exception);
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererExceptionLieuxIdentiques(exception);
 
-        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
-        assertNotNull(reponse.getBody());
-        assertEquals(
-                "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !",
-                reponse.getBody().message());
-    }
+                assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !",
+                        reponse.getBody().message());
+        }
 
-    @Test
-    void testChevauchementTrajetsExceptionDoitRetournerConflict() {
-        ChevauchementTrajetsException exception = new ChevauchementTrajetsException();
+        @Test
+        void testChevauchementTrajetsExceptionDoitRetournerConflict() {
+                ChevauchementTrajetsException exception = new ChevauchementTrajetsException();
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
-                .gererExceptionChevauchementTrajets(exception);
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererExceptionChevauchementTrajets(exception);
 
-        assertEquals(HttpStatus.CONFLICT, reponse.getStatusCode());
-        assertNotNull(reponse.getBody());
-        assertEquals(
-                "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure de départ est prévu dans la même plage horaire !",
-                reponse.getBody().message());
-    }
+                assertEquals(HttpStatus.CONFLICT, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "Erreur : Vous avez déjà une annonce avec la même date et dont l'heure de départ est prévu dans la même plage horaire !",
+                        reponse.getBody().message());
+        }
 
-    @Test
-    void testDatePasseeExceptionDoitRetournerBadRequest() {
-        DatePasseeException exception = new DatePasseeException();
+        @Test
+        void testDatePasseeExceptionDoitRetournerBadRequest() {
+                DatePasseeException exception = new DatePasseeException();
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
-                .gererDatePassee(exception);
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererDatePassee(exception);
 
-        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
-        assertNotNull(reponse.getBody());
-        assertEquals("La date et l'heure de départ doivent être dans le futur.",
-                reponse.getBody().message());
-    }
+                assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "La date et l'heure de départ doivent être dans le futur.",
+                        reponse.getBody().message());
+        }
 
-    @Test
-    void testDatePasseeExceptionAvecMessagePersonnalise() {
-        DatePasseeException exception = new DatePasseeException(
-                "Message personnalisé");
+        @Test
+        void testDatePasseeExceptionAvecMessagePersonnalise() {
+                DatePasseeException exception = new DatePasseeException(
+                        "Message personnalisé");
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
-                .gererDatePassee(exception);
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererDatePassee(exception);
 
-        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
-        assertNotNull(reponse.getBody());
-        assertEquals("Message personnalisé", reponse.getBody().message());
-    }
+                assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals("Message personnalisé",
+                        reponse.getBody().message());
+        }
 
-    @Test
-    void testMethodArgumentNotValidExceptionDoitRetournerBadRequest() {
-        BindingResult bindingResult = mock(BindingResult.class);
-        MethodArgumentNotValidException exception = mock(
-                MethodArgumentNotValidException.class);
+        @Test
+        void testMethodArgumentNotValidExceptionDoitRetournerBadRequest() {
+                BindingResult bindingResult = mock(BindingResult.class);
+                MethodArgumentNotValidException exception = mock(
+                        MethodArgumentNotValidException.class);
 
-        ObjectError error = new ObjectError("test", "Champ invalide");
-        when(exception.getBindingResult()).thenReturn(bindingResult);
-        when(bindingResult.getAllErrors()).thenReturn(List.of(error));
+                ObjectError error = new ObjectError("test", "Champ invalide");
+                when(exception.getBindingResult()).thenReturn(bindingResult);
+                when(bindingResult.getAllErrors()).thenReturn(List.of(error));
 
-        ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
-                .gererExceptionValidation(exception);
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererExceptionValidation(exception);
 
-        assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
-        assertNotNull(reponse.getBody());
-        assertEquals("Champ invalide", reponse.getBody().message());
-    }
+                assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals("Champ invalide", reponse.getBody().message());
+        }
+
+        @Test
+        void testCourrielExistantExceptionDoitRetournerConflict() {
+                CourrielExistantException exception = new CourrielExistantException();
+
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererCourrielExistant(exception);
+
+                assertEquals(HttpStatus.CONFLICT, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "Erreur : un utilisateur avec ce courriel existe déjà.",
+                        reponse.getBody().message());
+        }
+
+        @Test
+        void testNomUtilisateurExistantExceptionDoitRetournerConflict() {
+                NomUtilisateurExistantException exception = new NomUtilisateurExistantException();
+
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererNomUtilisateurExistant(exception);
+
+                assertEquals(HttpStatus.CONFLICT, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "Erreur : Ce nom d'utilisateur est déjà utilisé.",
+                        reponse.getBody().message());
+        }
+
 }

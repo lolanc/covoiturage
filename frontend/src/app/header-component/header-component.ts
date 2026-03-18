@@ -1,10 +1,81 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { LucideAngularModule } from 'lucide-angular';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-header-component',
   standalone: true,
-  imports: [],
   templateUrl: './header-component.html',
   styleUrls: ['./header-component.css'],
+  imports: [LucideAngularModule, CommonModule],
 })
-export class HeaderComponent {}
+export class HeaderComponent implements OnInit {
+  menusDeroulants = {
+    conducteur: false,
+    passager: false,
+    utilisateur: false,
+  };
+
+  afficherModaleDeconnexion = false;
+  urlActuelle = '';
+  @Output() deconnexionConfirmee = new EventEmitter<void>();
+
+  constructor(private readonly routeur: Router) {
+    this.routeur.events
+      .pipe(filter((evenement) => evenement instanceof NavigationEnd))
+      .subscribe((evenement: any) => {
+        this.urlActuelle = evenement.urlAfterRedirects;
+      });
+  }
+
+  ngOnInit(): void {
+    this.urlActuelle = this.routeur.url;
+  }
+
+  private routeNormalisee(): string {
+    return this.urlActuelle.split('?')[0].split('#')[0];
+  }
+
+  basculerMenu(type: keyof typeof this.menusDeroulants): void {
+    Object.keys(this.menusDeroulants).forEach((cle) => {
+      if (cle !== type)
+        this.menusDeroulants[cle as keyof typeof this.menusDeroulants] = false;
+    });
+    this.menusDeroulants[type] = !this.menusDeroulants[type];
+  }
+
+  estModeConducteurActif(): boolean {
+    const routeCourante = this.routeNormalisee();
+    return (
+      routeCourante === '/annonces' ||
+      routeCourante === '/annoncer' ||
+      routeCourante.startsWith('/modifier-annonce')
+    );
+  }
+
+  estModePassagerActif(): boolean {
+    const routeCourante = this.routeNormalisee();
+    return (
+      routeCourante === '/' ||
+      routeCourante === '/rechercher' ||
+      routeCourante === '/reservations' ||
+      routeCourante.startsWith('/reservation-confirmation')
+    );
+  }
+
+  estHistoriqueActif(): boolean {
+    return this.routeNormalisee() === '/historique';
+  }
+
+  confirmerDeconnexion(): void {
+    this.afficherModaleDeconnexion = true;
+    this.menusDeroulants.utilisateur = false;
+  }
+
+  validerDeconnexion(): void {
+    this.afficherModaleDeconnexion = false;
+    this.deconnexionConfirmee.emit();
+  }
+}

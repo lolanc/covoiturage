@@ -9,6 +9,12 @@ export const serverRoutes: ServerRoute[] = [
     path: 'modifier-annonce/:id',
     renderMode: RenderMode.Client,
   },
+
+  {
+    path: 'gerer-annonce/:id',
+    renderMode: RenderMode.Client,
+  },
+
   {
     path: '**',
     renderMode: RenderMode.Prerender,

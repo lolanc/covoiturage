@@ -59,12 +59,17 @@ export class ReservationComponent implements OnInit {
    */
   chargerReservations() {
     this.loading.set(true);
+    const maintenant = new Date();
 
     this.reservationService
       .getReservationsEnAttentePassager(this.passagerId)
       .subscribe({
         next: (data) => {
-          this.reservationsEnAttente.set(data);
+          const reservationsFiltrees = data.filter((reservation) => {
+            const dateDepart = new Date(reservation.annonce.dateHeureDepart);
+            return dateDepart > maintenant;
+          });
+          this.reservationsEnAttente.set(reservationsFiltrees);
           this.loading.set(false);
         },
         error: (err) => {
@@ -80,7 +85,11 @@ export class ReservationComponent implements OnInit {
       .getReservationsAccepteesPassager(this.passagerId)
       .subscribe({
         next: (data) => {
-          this.reservationsAcceptees.set(data);
+          const reservationsFiltrees = data.filter((reservation) => {
+            const dateDepart = new Date(reservation.annonce.dateHeureDepart);
+            return dateDepart > maintenant;
+          });
+          this.reservationsAcceptees.set(reservationsFiltrees);
         },
         error: (err) => {
           console.error(

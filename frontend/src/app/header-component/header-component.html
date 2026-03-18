@@ -1,55 +1,164 @@
-<div class="en-tete-principal">
-  <div class="en-tete-logo">
-    <div class="logo-boite">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="white"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="w-6 h-6"
-      >
-        <path
-          d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"
-        />
-        <circle cx="7" cy="17" r="2" />
-        <path d="M9 17h6" />
-        <circle cx="17" cy="17" r="2" />
-      </svg>
+<header class="en-tete-principal">
+  <a href="/" class="en-tete-logo group">
+    <div class="logo-boite group-hover:scale-110">
+      <lucide-icon name="car" class="icone-logo"></lucide-icon>
     </div>
-    <span class="text-xl font-bold">GoRide</span>
-  </div>
+    <span class="logo-texte">GoRide</span>
+  </a>
 
   <nav class="menu-navigation">
-    <a href="./reservations" class="lien-navigation">Mes réservations</a>
-    <a href="./annonces" class="lien-navigation">Mes annonces</a>
-    <a href="./annoncer" class="lien-navigation">Annoncer</a>
-    <a href="./rechercher" class="lien-navigation">Rechercher</a>
-    <div
-      class="barre-separation mx-2 h-6 w-px bg-gray-200 hidden md:block"
-    ></div>
-
-    <a href="./inscription" class="bouton-compte-header">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="w-4 h-4"
+    <!-- Menu Conducteur -->
+    <div class="groupe-menu-deroulant">
+      <button
+        type="button"
+        class="bouton-menu-header"
+        [class.actif]="estModeConducteurActif()"
+        (click)="basculerMenu('conducteur')"
       >
-        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </svg>
-      Créer un compte
+        Mode conducteur
+        <lucide-icon
+          name="chevron-down"
+          class="w-4 h-4 transition-transform duration-200"
+          [class.rotate-180]="menusDeroulants.conducteur"
+        ></lucide-icon>
+      </button>
+
+      <div
+        *ngIf="menusDeroulants.conducteur"
+        class="menu-deroulant-contenu absolute left-0"
+      >
+        <a href="/annoncer" class="item-menu-deroulant">
+          <lucide-icon name="circle-plus" class="w-4 h-4"></lucide-icon>
+          Annoncer
+        </a>
+        <a href="/annonces" class="item-menu-deroulant">
+          <lucide-icon name="layout-grid" class="w-4 h-4"></lucide-icon>
+          Mes annonces
+        </a>
+      </div>
+    </div>
+
+    <!-- Menu Passager -->
+    <div class="groupe-menu-deroulant">
+      <button
+        type="button"
+        class="bouton-menu-header"
+        [class.actif]="estModePassagerActif()"
+        (click)="basculerMenu('passager')"
+      >
+        Mode passager
+        <lucide-icon
+          name="chevron-down"
+          class="w-4 h-4 transition-transform duration-200"
+          [class.rotate-180]="menusDeroulants.passager"
+        ></lucide-icon>
+      </button>
+
+      <div
+        *ngIf="menusDeroulants.passager"
+        class="menu-deroulant-contenu absolute left-0"
+      >
+        <a href="/rechercher" class="item-menu-deroulant">
+          <lucide-icon name="search" class="w-4 h-4"></lucide-icon>
+          Rechercher
+        </a>
+        <a href="/reservations" class="item-menu-deroulant">
+          <lucide-icon name="history" class="w-4 h-4"></lucide-icon>
+          Mes réservations
+        </a>
+      </div>
+    </div>
+
+    <!-- Historique -->
+    <a
+      href="/historique"
+      class="lien-header-simple lien-historique hidden md:flex"
+      [class.actif]="estHistoriqueActif()"
+    >
+      Historique
     </a>
+
+    <div class="barre-separation"></div>
+
+    <!-- Menu Profil -->
+    <div class="groupe-menu-deroulant">
+      <button
+        type="button"
+        class="bouton-profil-header"
+        (click)="basculerMenu('utilisateur')"
+      >
+        <lucide-icon
+          name="user"
+          class="w-5 h-5 text-gray-600 hover:text-black transition-colors"
+        ></lucide-icon>
+      </button>
+
+      <div
+        *ngIf="menusDeroulants.utilisateur"
+        class="menu-deroulant-contenu menu-deroulant-profil absolute right-0"
+      >
+        <p class="profil-titre">Mon Compte</p>
+
+        <a href="/" class="item-menu-deroulant">
+          <lucide-icon name="log-in" class="w-4 h-4"></lucide-icon>
+          Connexion
+        </a>
+        <a href="/inscription" class="item-menu-deroulant">
+          <lucide-icon name="user-plus" class="w-4 h-4"></lucide-icon>
+          Créer un compte
+        </a>
+
+        <div class="separateur-menu-deroulant"></div>
+
+        <button
+          type="button"
+          class="item-menu-deroulant item-menu-deroulant-danger"
+          (click)="confirmerDeconnexion()"
+        >
+          <lucide-icon name="log-out" class="w-4 h-4"></lucide-icon>
+          Se déconnecter
+        </button>
+      </div>
+    </div>
   </nav>
+</header>
+
+<!-- Déconnexion -->
+<div *ngIf="afficherModaleDeconnexion" class="modale-overlay">
+  <div class="modale-carte">
+    <button
+      (click)="afficherModaleDeconnexion = false"
+      class="modale-fermer"
+      aria-label="Fermer"
+    >
+      <lucide-icon name="x" class="w-5 h-5"></lucide-icon>
+    </button>
+
+    <div class="modale-contenu">
+      <div class="modale-icone">
+        <lucide-icon name="log-out" class="w-8 h-8"></lucide-icon>
+      </div>
+
+      <h2 class="modale-titre">Déconnexion</h2>
+      <p class="modale-texte">
+        Êtes-vous sûr de vouloir vous déconnecter de votre compte GoRide ? Vous
+        devrez vous reconnecter pour accéder à vos trajets.
+      </p>
+
+      <div class="modale-actions">
+        <button
+          (click)="afficherModaleDeconnexion = false"
+          class="modale-bouton modale-bouton-secondaire"
+        >
+          Annuler
+        </button>
+        <button
+          (click)="validerDeconnexion()"
+          class="modale-bouton modale-bouton-primaire"
+        >
+          Se déconnecter
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

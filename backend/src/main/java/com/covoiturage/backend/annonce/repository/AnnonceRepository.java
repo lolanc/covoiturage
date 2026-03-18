@@ -32,6 +32,12 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
      */
     List<Annonce> findByConducteurId(Long conducteurId);
 
+    List<Annonce> findByLieuDepartAndLieuArriveeAndDateHeureDepartAfter(
+        String lieuDepart,
+        String lieuArrivee,
+        LocalDateTime date
+    );
+    
     /**
      * Récupère les annonces d'un conducteur comprises dans une plage de dates
      * de départ.
