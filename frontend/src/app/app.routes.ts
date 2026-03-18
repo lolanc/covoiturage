@@ -7,6 +7,7 @@ import { PageConfirmation } from './reservation/page-confirmation/page-confirmat
 import { AnnonceRechercheComponent } from './annonce/annonce-recherche/annonce-recherche-component';
 import { CreerCompteComponent } from './authentification/composants-intelligents/creer-compte-component/creer-compte-component';
 import { AnnonceModificationComponent } from './annonce/composants-presentation/annonce-modification-component/annonce-modification-component';
+import { GererAnnonceComponent } from './annonce/composants-presentation/gerer-annonce-component/gerer-annonce-component';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -18,5 +19,6 @@ export const routes: Routes = [
   { path: 'reservation-confirmation/:id', component: ReservationConfirmation },
   { path: 'reservation-confirmation-reussie', component: PageConfirmation },
   { path: 'inscription', component: CreerCompteComponent },
+  { path: 'gerer-annonce/:id', component: GererAnnonceComponent },
   { path: '**', redirectTo: '' },
 ];

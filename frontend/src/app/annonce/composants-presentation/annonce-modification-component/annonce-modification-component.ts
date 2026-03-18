@@ -258,7 +258,7 @@ export class AnnonceModificationComponent implements OnInit {
     this.annonceService.modifierAnnonce(this.idAnnonce, annonce).subscribe({
       next: () => {
         alert('Annonce modifiée avec succès');
-        this.router.navigate(['/']);
+        this.router.navigate(['annonces']);
       },
       error: (err) => {
         console.error('Erreur modification :', err);
@@ -294,28 +294,6 @@ export class AnnonceModificationComponent implements OnInit {
         nombrePlacesTotal: valeurActuelle - 1,
       });
     }
-  }
-
-  supprimerAnnonce(): void {
-    if (!confirm('Voulez-vous vraiment supprimer cette annonce ?')) {
-      return;
-    }
-
-    this.annonceService.supprimerAnnonce(this.idAnnonce).subscribe({
-      next: () => {
-        alert('Annonce supprimée avec succès');
-        this.router.navigate(['/mes-annonces']);
-      },
-      error: (err) => {
-        console.error('Erreur suppression :', err);
-        alert(
-          err?.error?.message ||
-            err?.error ||
-            err?.message ||
-            'Impossible de supprimer l’annonce',
-        );
-      },
-    });
   }
 
   extraireNomLieu(lieu: any): string {
