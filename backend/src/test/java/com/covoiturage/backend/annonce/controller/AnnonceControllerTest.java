@@ -39,10 +39,10 @@ class AnnonceControllerTest {
     @BeforeEach
     void setUp() {
         Utilisateur conducteur = new Utilisateur("Jean", "Dupont",
-            "jean@example.com");
+                "jean@example.com");
 
         annonce = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(7),
-            4, 25.0, null);
+                4, 25.0, null);
 
         annonce.setId(1L);
         annonce.setConducteur(conducteur);
@@ -56,14 +56,14 @@ class AnnonceControllerTest {
         when(annonceService.getAll()).thenReturn(annonces);
 
         mockMvc.perform(get("/api/annonces")).andExpect(status().isOk())
-            .andExpect(jsonPath("$").isArray())
-            .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
     }
 
     @Test
     void testPosterUneAnnonceSuccess() throws Exception {
         doNothing().when(annonceService).creerAnnonce(any(Annonce.class),
-            eq(PRENOM), eq(NOM));
+                eq(PRENOM), eq(NOM));
 
         String requestBody = String.format("""
             {
@@ -76,11 +76,11 @@ class AnnonceControllerTest {
             """, MONTREAL, QUEBEC);
 
         mockMvc.perform(post("/api/annonces/annoncer").param("prenom", PRENOM)
-            .param("nom", NOM).contentType("application/json")
-            .content(requestBody)).andExpect(status().isCreated());
+                .param("nom", NOM).contentType("application/json")
+                .content(requestBody)).andExpect(status().isCreated());
 
         verify(annonceService).creerAnnonce(any(Annonce.class), eq(PRENOM),
-            eq(NOM));
+                eq(NOM));
     }
 
     @Test
@@ -89,22 +89,22 @@ class AnnonceControllerTest {
         when(annonceService.getAnnoncesDuConducteur(1L)).thenReturn(annonces);
 
         mockMvc.perform(get("/api/annonces/conducteurs/1"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
-            .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
     }
 
     @Test
     void testRechercherAnnonces() throws Exception {
         List<Annonce> annonces = Arrays.asList(annonce);
         when(annonceService.rechercherAnnonces(eq(MONTREAL), eq(QUEBEC),
-            any(LocalDateTime.class))).thenReturn(annonces);
+                any(LocalDateTime.class))).thenReturn(annonces);
 
         mockMvc
-            .perform(get("/api/annonces/recherche")
-                .param("lieuDepart", MONTREAL).param("lieuArrivee", QUEBEC)
-                .param("date", "2027-04-15T08:00:00"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
-            .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
+                .perform(get("/api/annonces/recherche")
+                        .param("lieuDepart", MONTREAL).param("lieuArrivee", QUEBEC)
+                        .param("date", "2027-04-15T08:00:00"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
     }
 
     @Test
@@ -112,7 +112,42 @@ class AnnonceControllerTest {
         when(annonceService.getAnnonceById(1L)).thenReturn(annonce);
 
         mockMvc.perform(get("/api/annonces/1")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.lieuDepart").value(MONTREAL))
-            .andExpect(jsonPath("$.lieuArrivee").value(QUEBEC));
+                .andExpect(jsonPath("$.lieuDepart").value(MONTREAL))
+                .andExpect(jsonPath("$.lieuArrivee").value(QUEBEC));
+    }
+
+    @Test
+    void testAnnonceEstPasseeAnnoncePassee() throws Exception {
+        Annonce annoncePassee = new Annonce(MONTREAL, QUEBEC,
+                LocalDateTime.now().minusDays(1), 4, 25.0, null);
+        annoncePassee.setId(1L);
+
+        when(annonceService.getAnnonceById(1L)).thenReturn(annoncePassee);
+
+        mockMvc.perform(get("/api/annonces/1/est-passee"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(true));
+    }
+
+    @Test
+    void testAnnonceEstPasseeAnnonceFuture() throws Exception {
+        Annonce annonceFuture = new Annonce(MONTREAL, QUEBEC,
+                LocalDateTime.now().plusDays(7), 4, 25.0, null);
+        annonceFuture.setId(1L);
+
+        when(annonceService.getAnnonceById(1L)).thenReturn(annonceFuture);
+
+        mockMvc.perform(get("/api/annonces/1/est-passee"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(false));
+    }
+
+    @Test
+    void testAnnonceEstPasseeAnnonceNonTrouvee() throws Exception {
+        when(annonceService.getAnnonceById(999L))
+                .thenThrow(new RuntimeException("Annonce non trouvée"));
+
+        mockMvc.perform(get("/api/annonces/999/est-passee"))
+                .andExpect(status().isNotFound());
     }
 }

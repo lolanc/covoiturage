@@ -20,7 +20,7 @@ export default [
         {
           code: 80,
           ignoreUrls: true,
-          ignorePattern: '^import\\s.+\\sfrom\\s.+;$',
+          ignorePattern: String.raw`^import\s.+\sfrom\s.+;$`,
         },
       ],
     },

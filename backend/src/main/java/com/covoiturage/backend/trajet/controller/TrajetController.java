@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.covoiturage.backend.trajet.exception.TrajetNotFoundException;
 import com.covoiturage.backend.trajet.model.PresenceRequest;
 import com.covoiturage.backend.trajet.model.Trajet;
 import com.covoiturage.backend.trajet.repository.TrajetRepository;
@@ -113,7 +114,7 @@ public class TrajetController {
         try {
             Trajet trajet = trajetService.terminerTrajet(trajetId);
             return ResponseEntity.ok(trajet);
-        } catch (IllegalArgumentException e) {
+        } catch (TrajetNotFoundException e) {
             return ResponseEntity.notFound().build();
         }
     }
@@ -131,7 +132,7 @@ public class TrajetController {
         try {
             Trajet trajet = trajetService.annulerTrajet(trajetId);
             return ResponseEntity.ok(trajet);
-        } catch (IllegalArgumentException e) {
+        } catch (TrajetNotFoundException e) {
             return ResponseEntity.notFound().build();
         }
     }

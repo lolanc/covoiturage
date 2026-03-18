@@ -2,7 +2,7 @@ package com.covoiturage.backend.reservation.model;
 
 import java.time.LocalDateTime;
 import com.covoiturage.backend.annonce.model.Annonce;
-import com.covoiturage.backend.annonce.model.ConvertisseurDateHeureLocaleEnTexte;
+import com.covoiturage.backend.config.ConvertisseurDateHeureLocaleEnTexte;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 import jakarta.persistence.Column;

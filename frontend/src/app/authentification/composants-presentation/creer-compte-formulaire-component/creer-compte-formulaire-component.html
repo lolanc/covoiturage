@@ -1,1 +1,310 @@
-<p>creer-compte-formulaire-component works!</p>
+<div class="conteneur-page-inscription">
+  <div class="formulaire-header">
+    <a href="/" class="lien-retour">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </svg>
+      Retour à l'accueil
+    </a>
+  </div>
+  <div class="inscription-formulaire-section">
+    <div class="formulaire-corps">
+      <div class="titre-bloc">
+        <h1 class="titre-principal">Créer un compte</h1>
+        <p class="texte-description">
+          Prêt à partir ? Inscrivez-vous en quelques secondes.
+        </p>
+      </div>
+
+      <form
+        (ngSubmit)="soumettreFormulaire(formulaireInscription)"
+        #formulaireInscription="ngForm"
+        class="formulaire-champs"
+      >
+        <div class="grille-deux-colonnes">
+          <div class="groupe-champ">
+            <label class="label-champ">Prénom</label>
+            <div class="champ-avec-icone">
+              <span class="icone-champ">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                [(ngModel)]="donneesFormulaire.prenom"
+                name="prenom"
+                #prenomCtrl="ngModel"
+                required
+                placeholder="Clara"
+                class="champ-saisie-icone"
+              />
+              <p
+                *ngIf="
+                  prenomCtrl.invalid &&
+                  (prenomCtrl.touched || formulaireInscription.submitted)
+                "
+                class="texte-erreur"
+              >
+                Le prénom est requis.
+              </p>
+            </div>
+          </div>
+          <div class="groupe-champ">
+            <label class="label-champ">Nom</label>
+            <div class="champ-avec-icone">
+              <span class="icone-champ">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                [(ngModel)]="donneesFormulaire.nom"
+                name="nom"
+                #nomCtrl="ngModel"
+                required
+                placeholder="Desjardins"
+                class="champ-saisie-icone"
+              />
+              <p
+                *ngIf="
+                  nomCtrl.invalid &&
+                  (nomCtrl.touched || formulaireInscription.submitted)
+                "
+                class="texte-erreur"
+              >
+                Le nom est requis.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="groupe-champ">
+          <label class="label-champ">Nom d'utilisateur</label>
+          <div class="champ-avec-icone">
+            <span class="icone-champ">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              [(ngModel)]="donneesFormulaire.nomUtilisateur"
+              name="nomUtilisateur"
+              #nomUtilisateurCtrl="ngModel"
+              required
+              placeholder="clara_desjardins"
+              class="champ-saisie-icone"
+            />
+            <p
+              *ngIf="
+                nomUtilisateurCtrl.invalid &&
+                (nomUtilisateurCtrl.touched || formulaireInscription.submitted)
+              "
+              class="texte-erreur"
+            >
+              Le nom d'utilisateur est requis.
+            </p>
+          </div>
+        </div>
+
+        <div class="groupe-champ">
+          <label class="label-champ">Courriel</label>
+          <div class="champ-avec-icone">
+            <span class="icone-champ">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <input
+              type="email"
+              [(ngModel)]="donneesFormulaire.courriel"
+              name="courriel"
+              #courrielCtrl="ngModel"
+              required
+              placeholder="clara.desjardins@hotmail.com"
+              class="champ-saisie-icone"
+            />
+            <p
+              *ngIf="
+                courrielCtrl.invalid &&
+                (courrielCtrl.touched || formulaireInscription.submitted)
+              "
+              class="texte-erreur"
+            >
+              Le courriel est requis.
+            </p>
+          </div>
+        </div>
+
+        <div class="groupe-champ">
+          <label class="label-champ">Mot de passe</label>
+          <div class="champ-avec-icone">
+            <span class="icone-champ">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <input
+              type="password"
+              [(ngModel)]="donneesFormulaire.motDePasse"
+              name="motDePasse"
+              #motDePasseCtrl="ngModel"
+              required
+              placeholder="••••••••"
+              class="champ-saisie-icone"
+            />
+            <p
+              *ngIf="
+                motDePasseCtrl.invalid &&
+                (motDePasseCtrl.touched || formulaireInscription.submitted)
+              "
+              class="texte-erreur"
+            >
+              Le mot de passe est requis.
+            </p>
+          </div>
+        </div>
+
+        <div class="groupe-champ">
+          <label class="label-champ">Confirmer le mot de passe</label>
+          <div class="champ-avec-icone">
+            <span class="icone-champ">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <input
+              type="password"
+              [(ngModel)]="donneesFormulaire.confirmationMotDePasse"
+              name="confirmationMotDePasse"
+              #confirmationMotDePasseCtrl="ngModel"
+              required
+              placeholder="••••••••"
+              class="champ-saisie-icone"
+            />
+            <p
+              *ngIf="
+                confirmationMotDePasseCtrl.errors?.['required'] &&
+                (confirmationMotDePasseCtrl.touched ||
+                  formulaireInscription.submitted)
+              "
+              class="texte-erreur"
+            >
+              La confirmation du mot de passe est requise.
+            </p>
+            <p
+              *ngIf="
+                confirmationMotDePasseCtrl.errors?.['mismatch'] &&
+                (confirmationMotDePasseCtrl.touched ||
+                  formulaireInscription.submitted)
+              "
+              class="texte-erreur"
+            >
+              Les mots de passe saisis ne correspondent pas.
+            </p>
+          </div>
+        </div>
+
+        <button type="submit" class="bouton-principal-inscription">
+          Créer mon compte
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </button>
+      </form>
+
+      <p class="texte-pied-formulaire">
+        Vous avez déjà un compte ?
+        <a routerLink="/connexion" class="lien-souligne">Se connecter</a>
+      </p>
+    </div>
+  </div>
+</div>

@@ -22,10 +22,10 @@ public class UtilisateurService {
      */
     public Utilisateur rechercherOuCreerUtilisateur(String prenom, String nom) {
         Utilisateur utilisateur = this.utilisateurRepository
-                .findByPrenomAndNom(prenom, nom);
+            .findByPrenomAndNom(prenom, nom);
         if (utilisateur == null) {
             String email = prenom.toLowerCase() + "." + nom.toLowerCase()
-                    + "@gmail.com";
+                + "@gmail.com";
             utilisateur = new Utilisateur(prenom, nom, email);
             this.utilisateurRepository.save(utilisateur);
         }

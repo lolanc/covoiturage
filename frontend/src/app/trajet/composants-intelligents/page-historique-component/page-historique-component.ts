@@ -158,4 +158,51 @@ export class PageHistoriqueComponent implements OnInit {
         },
       });
   }
+  private transformerTrajets(trajets: Trajet[]): TrajetUI[] {
+    return trajets.map((t) => ({
+      id: t.id,
+      lieuDepart: t.reservationAcceptee.annonce.lieuDepart,
+      lieuArrivee: t.reservationAcceptee.annonce.lieuArrivee,
+      dateHeureDepart: new Date(t.reservationAcceptee.annonce.dateHeureDepart),
+      statutTrajet: t.statutTrajet,
+      role: this.ongletActif,
+      autrePersonne: {
+        nom: t.reservationAcceptee.annonce.conducteur.nom,
+        prenom: t.reservationAcceptee.annonce.conducteur.prenom,
+      },
+      evaluationNote: t.evaluationNoteConducteur,
+      evaluationCommentaire: t.evaluationCommentaireConducteur,
+      peutEvaluer: !t.evaluationNoteConducteur,
+    }));
+  }
+
+  onEvaluer(event: {
+    trajetId: number;
+    note: number;
+    commentaire: string;
+  }): void {
+    const observable =
+      this.ongletActif === 'conducteur'
+        ? this.trajetService.evaluerPassager(
+          event.trajetId,
+          event.note,
+          event.commentaire,
+        )
+        : this.trajetService.evaluerConducteur(
+          event.trajetId,
+          event.note,
+          event.commentaire,
+        );
+
+    observable.subscribe({
+      next: () => {
+        this.chargerHistorique();
+        alert('Évaluation enregistrée avec succès !');
+      },
+      error: (err: any) => {
+        console.error("Erreur lors de l'évaluation", err);
+        alert("Erreur lors de l'évaluation");
+      },
+    });
+  }
 }

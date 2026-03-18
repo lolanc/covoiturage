@@ -6,7 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * Entité JPA représentant un utilisateur de l'application de covoiturage.
@@ -36,7 +38,7 @@ public class Utilisateur {
      * être nul.
      */
     @Column(nullable = false)
-    @NotNull
+    @NotBlank(message = "Erreur: Le nom est obligatoire.")
     private String nom;
 
     /**
@@ -44,7 +46,7 @@ public class Utilisateur {
      * nul.
      */
     @Column(nullable = false)
-    @NotNull
+    @NotBlank(message = "Erreur: Le prénom est obligatoire.")
     private String prenom;
 
     /**
@@ -53,8 +55,19 @@ public class Utilisateur {
      * l'utilisateur.
      */
     @Column(unique = true, nullable = false)
-    @NotNull
+    @NotBlank(message = "Erreur: Le courriel est obligatoire.")
+    @Email(message = "Erreur: Le format de l'adresse courriel est invalide.")
     private String email;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Erreur: Le mot de passe est obligatoire.")
+    private String motDePasse;
+
+    @Column(unique = true, nullable = false)
+    @NotBlank(message = "Erreur: Le nom d'utilisateur est obligatoire.")
+    @Size(min = 2, max = 10, message = "Erreur: Le nom d'utilisateur"
+        + " doit comporter entre 2 et 10 caractères.")
+    private String nomUtilisateur;
 
     /**
      * Constructeur par défaut requis par JPA. Ne doit pas être utilisé
@@ -64,13 +77,15 @@ public class Utilisateur {
         // Constructeur par défaut requis par JPA
     }
 
-    /**
-     * Construit un nouvel utilisateur avec les informations fournies.
-     * 
-     * @param prenom le prénom de l'utilisateur
-     * @param nom    le nom de famille de l'utilisateur
-     * @param email  l'adresse email unique de l'utilisateur
-     */
+    public Utilisateur(String prenom, String nom, String email,
+        String nomUtilisateur, String motDePasse) {
+        this.prenom = prenom;
+        this.nom = nom;
+        this.email = email;
+        this.nomUtilisateur = nomUtilisateur;
+        this.motDePasse = motDePasse;
+    }
+
     public Utilisateur(String prenom, String nom, String email) {
         this.prenom = prenom;
         this.nom = nom;
@@ -149,5 +164,23 @@ public class Utilisateur {
      */
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    /**
+     * Retourne le mot de passe de l'utilisateur.
+     * 
+     * @return le mot de passe de l'utilisateur
+     */
+    public String getMotDePasse() {
+        return motDePasse;
+    }
+
+    /**
+     * Modifie le mot de passe de l'utilisateur.
+     * 
+     * @param motDePasse le nouveau mot de passe
+     */
+    public void setMotDePasse(String motDePasse) {
+        this.motDePasse = motDePasse;
     }
 }

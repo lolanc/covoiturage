@@ -14,12 +14,4 @@ public class TrajetNotFoundException extends RuntimeException {
         super(MESSAGE);
     }
 
-    /**
-     * Construit une nouvelle exception avec un message personnalisé.
-     *
-     * @param message le message d'erreur
-     */
-    public TrajetNotFoundException(String message) {
-        super(message);
-    }
 }
