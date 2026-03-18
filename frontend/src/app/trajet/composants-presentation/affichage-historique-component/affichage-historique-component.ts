@@ -66,19 +66,19 @@ export class AffichageHistoriqueComponent {
     this.passagerAEvaluer = null;
   }
 
-confirmerEvaluation(): void {
-  const trajetId = this.trajetAEvaluer?.id ?? this.passagerAEvaluer?.trajetId;
-  if (!trajetId) return;
-  if (this.noteEvaluation === 0) return;
+  confirmerEvaluation(): void {
+    const trajetId = this.trajetAEvaluer?.id ?? this.passagerAEvaluer?.trajetId;
+    if (!trajetId) return;
+    if (this.noteEvaluation === 0) return;
 
-  this.evaluer.emit({
-    trajetId,
-    note: this.noteEvaluation,
-    commentaire: this.commentaireEvaluation,
-  });
+    this.evaluer.emit({
+      trajetId,
+      note: this.noteEvaluation,
+      commentaire: this.commentaireEvaluation,
+    });
 
-  this.fermerModalEvaluation();
-}
+    this.fermerModalEvaluation();
+  }
 
   getStatutBadgeClass(statut: string): string {
     return statut === 'TERMINE' ? 'statutTermine' : 'statutAbsent';

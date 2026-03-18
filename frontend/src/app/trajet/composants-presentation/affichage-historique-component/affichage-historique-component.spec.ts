@@ -118,7 +118,7 @@ describe('AffichageHistoriqueComponent', () => {
     expect(component.modalEvaluationOuverte).toBeFalse();
   });
 
-  it('confirmerEvaluation émet le bon event pour un passager (mode conducteur)', () => {
+  it('confirmerEvaluation émet le bon event pour un passager', () => {
     spyOn(component.evaluer, 'emit');
     component.ouvrirModalEvaluation(mockPassager);
     component.noteEvaluation = 3;

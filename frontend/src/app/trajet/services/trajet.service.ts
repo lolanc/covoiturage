@@ -35,9 +35,11 @@ export class TrajetService {
     );
   }
 
-  getAnnoncesTerminees(conducteurId: number): Observable<AnnonceHistoriqueUI[]> {
+  getAnnoncesTerminees(conducteurId: number):
+    Observable<AnnonceHistoriqueUI[]> {
     return this.http
-      .get<Trajet[]>(`${this.apiUrl}/conducteur/${conducteurId}/annonces-terminees`)
+      .get<Trajet[]>(`${this.apiUrl}/conducteur/${conducteurId}
+        /annonces-terminees`)
       .pipe(map((trajets) => this.regrouperParAnnonce(trajets)));
   }
 
