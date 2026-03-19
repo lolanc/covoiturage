@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { HeaderComponent } from '../../header-component/header-component';
+import { FooterComponent } from '../../footer-component/footer-component';
 
 @Component({
   selector: 'app-page-confirmation',
-  imports: [RouterLink],
+  imports: [RouterLink , HeaderComponent, FooterComponent],
   templateUrl: './page-confirmation.html',
   styleUrl: './page-confirmation.css',
 })

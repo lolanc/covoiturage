@@ -17,16 +17,17 @@
 }
 
 .title {
-  font-size: 44px;
+  font-size: var(--text-page);
   margin: 0;
-  font-weight: 800;
+  font-weight: var(--title-weight);
   letter-spacing: -0.5px;
+  letter-spacing: var(--title-letter-spacing);
 }
 
 .subtitle {
   margin: 8px 0 0;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 .grid {
@@ -66,7 +67,7 @@
 
 .priceValue {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: var(--title-weight);
   line-height: 1;
 }
 
@@ -381,6 +382,7 @@
   line-height: 1.5;
 }
 
+
 /* ========== BOUTON TERMINER TRAJET ========== */
 
 .terminerTrajetSection {
@@ -580,4 +582,33 @@
 
 .btnConfirmer:active {
   transform: translateY(0);
+}
+.btnGerer {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 15px rgba(79, 70, 229, 00.25);
+}
+
+.btnGerer:hover {
+  background: linear-gradient(135deg, #4338ca, #7e22ce);
+  box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+  transform: translateY(-2px);
+}
+
+.btnGerer:active {
+  transform: scale(0.97);
+}
+
+.btnGerer:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+
 }

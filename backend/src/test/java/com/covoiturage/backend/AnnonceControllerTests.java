@@ -19,27 +19,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
 
 @WebMvcTest(controllers = AnnonceController.class, excludeAutoConfiguration = {
-        SecurityAutoConfiguration.class,
-        SecurityFilterAutoConfiguration.class })
+    SecurityAutoConfiguration.class,
+    SecurityFilterAutoConfiguration.class})
 @AutoConfigureMockMvc(addFilters = false)
 class AnnonceControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @MockBean
-    private AnnonceService annonceService;
+        @MockBean
+        private AnnonceService annonceService;
 
-    @Test
-    void rechercherTrajetOk() throws Exception {
-        LocalDateTime expectedDate = LocalDateTime.of(2025, 3, 1, 0, 0);
+        @Test
+        void rechercherTrajetOk() throws Exception {
+                LocalDateTime expectedDate = LocalDateTime.of(2025, 3, 1, 0, 0);
 
-        when(annonceService.rechercherAnnonces("Montréal", "Québec",
-                expectedDate)).thenReturn(List.of());
+                when(annonceService.rechercherAnnonces("Montréal", "Québec",
+                        expectedDate)).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/annonces/recherche")
-                .param("lieuDepart", "Montréal").param("lieuArrivee", "Québec")
-                .param("date", "2025-03-01T00:00:00"))
-                .andExpect(status().isOk());
-    }
+                mockMvc.perform(get("/api/annonces/recherche")
+                        .param("lieuDepart", "Montréal")
+                        .param("lieuArrivee", "Québec")
+                        .param("date", "2025-03-01T00:00:00"))
+                        .andExpect(status().isOk());
+        }
 }

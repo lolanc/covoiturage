@@ -63,6 +63,23 @@ export class AnnonceService {
     );
   }
 
+  // Récupère les annonces terminées d'un conducteur (avec trajets terminés)
+  getAnnoncesTerminees(conducteurId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${this.apiUrl}/trajets/conducteur/${conducteurId}/annonces-terminees`,
+    );
+  }
+
+  /**
+   * Récupère les annonces actives d'un conducteur
+   * (annonces futures uniquement, sans les trajets terminés)
+   */
+  getAnnoncesActives(conducteurId: number): Observable<Annonce[]> {
+    return this.http.get<Annonce[]>(
+      `${this.apiUrl}/annonces/conducteurs/${conducteurId}/actives`,
+    );
+  }
+
   // Actions
   accepterReservation(
     reservationId: number,

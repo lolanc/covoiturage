@@ -4,12 +4,21 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 3rem 1rem 2rem;
+  font-family: var(--font-family);
 }
 
-.recherche-trajet h2 {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #1a1a1a;
+.title {
+  font-size: var(--text-page);
+  letter-spacing: var(--title-letter-spacing);
+  font-weight: var(--title-weight);
+  color: var(--color-primary);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+h2{
+  font-size: var(--text-2xl);
+  font-weight: var(--subtitle-weight);
+  color: var(--color-text-label);
   text-align: center;
   margin-bottom: 2rem;
 }
@@ -74,24 +83,41 @@
 }
 
 .recherche-trajet button[type='submit'] {
+  position: relative;
   padding: 0.875rem 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--btn-radius-md);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  overflow: hidden;   /* keeps the pseudo-element clipped to the button shape */
+  z-index: 0;
 }
 
-.recherche-trajet button[type='submit']:hover {
+
+button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: -1;
+}
+
+button:hover::after {
+  opacity: 1;
+}
+
+button:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
 }
-
-.recherche-trajet button[type='submit']:active {
+button:active {
   transform: translateY(0);
 }
 
@@ -152,10 +178,10 @@
 ::ng-deep app-annonce-carte-component button#reservation {
   width: 240px;
   padding: 0.875rem 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--btn-radius-md);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -172,7 +198,15 @@
 ::ng-deep app-annonce-carte-component button#reservation {
   transform: translateY(0);
 }
-
+::ng-deep app-annonce-carte-component button#reservation:hover {
+  cursor: pointer;
+  background: var(--color-primary-hover);
+  transition:var(--transition);
+  transform: var(--btn-hover-lift);
+}
+::ng-deep app-annonce-carte-component button#reservation::after {
+  border-radius: inherit;   /* ← this is what was missing */
+}
 /* Responsive Design */
 @media (max-width: 768px) {
   .recherche-trajet {
@@ -223,6 +257,7 @@
 
   .recherche-trajet button[type='submit'] {
     padding: 0.75rem 1.5rem;
+    border-radius: var(--btn-radius-md);
     font-size: 0.9375rem;
   }
 

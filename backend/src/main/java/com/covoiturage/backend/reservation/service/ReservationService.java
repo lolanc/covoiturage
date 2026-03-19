@@ -18,7 +18,6 @@ import com.covoiturage.backend.reservation.exception.ReservationNotFoundExceptio
 import com.covoiturage.backend.reservation.exception.ReservationStatutInvalideException;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
-import com.covoiturage.backend.trajet.service.TrajetService;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
@@ -44,23 +43,21 @@ public class ReservationService {
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
     private static final String STATUT_ACCEPTEE = "ACCEPTEE";
     private static final String STATUT_REFUSEE = "REFUSEE";
-    private final TrajetService trajetService;
 
     /**
      * Constructeur du service avec injection des dépendances.
      *
      * @param reservationRepository le repository pour les réservations
      * @param annonceRepository le repository pour les annonces
+     * @param utilisateurRepository le repository pour les utilisateurs
      */
     public ReservationService(
             ReservationRepository reservationRepository,
             AnnonceRepository annonceRepository,
-            UtilisateurRepository utilisateurRepository,
-            TrajetService trajetService) {
+            UtilisateurRepository utilisateurRepository) {
         this.reservationRepository = reservationRepository;
         this.annonceRepository = annonceRepository;
         this.utilisateurRepository = utilisateurRepository;
-        this.trajetService = trajetService;
     }
 
     // ========== POUR LE CONDUCTEUR ==========
@@ -104,7 +101,8 @@ public class ReservationService {
      * @param passagerId l'identifiant du passager
      * @return la liste des réservations en attente effectuées par ce passager
      */
-    public List<Reservation> getReservationsEnAttentePassager(Long passagerId) {
+    public List<Reservation> getReservationsEnAttentePassager(
+            Long passagerId) {
         return reservationRepository
                 .findReservationsEnAttenteParPassager(passagerId);
     }
@@ -115,7 +113,8 @@ public class ReservationService {
      * @param passagerId l'identifiant du passager
      * @return la liste des réservations acceptées pour ce passager
      */
-    public List<Reservation> getReservationsAccepteesPassager(Long passagerId) {
+    public List<Reservation> getReservationsAccepteesPassager(
+            Long passagerId) {
         return reservationRepository
                 .findReservationsAccepteesParPassager(passagerId);
     }
@@ -247,6 +246,12 @@ public class ReservationService {
         reservationRepository.delete(reservation);
     }
 
+    /**
+     * Récupère une réservation par son identifiant.
+     *
+     * @param idReservation l'identifiant de la réservation
+     * @return la réservation si elle existe
+     */
     public Optional<Reservation> obtenirReservationParId(Long idReservation) {
         return reservationRepository.findById(idReservation);
 
@@ -254,10 +259,10 @@ public class ReservationService {
 
     /**
      * Cette fonction permet de créer une réservation pour une offre de
-     * covoiturage
+     * covoiturage.
      *
-     * @param numéro d'authentification (ID) de la réservation
-     * @param le nombre de place à réserver
+     * @param utilisateurId numéro d'authentification (ID) de l'utilisateur
+     * @param nombrePlaces le nombre de place à réserver
      * @param annonceId l'identifiant de l'annonce
      * @return une réservation
      * @throws ResponseStatusException si l'annonce n'existe pas, ou

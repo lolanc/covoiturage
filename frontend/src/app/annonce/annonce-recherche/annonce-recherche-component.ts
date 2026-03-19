@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AnnonceService } from '../annonce.service';
@@ -14,7 +14,7 @@ import { ReservationService } from '../../reservation/service/reservation-servic
   templateUrl: './annonce-recherche-component.html',
   styleUrls: ['./annonce-recherche-component.css'],
 })
-export class AnnonceRechercheComponent {
+export class AnnonceRechercheComponent implements OnInit {
   villes = ['Montréal', 'Québec', 'Laval', 'Longueuil', 'Sherbrooke'];
 
   depart = '';
@@ -26,9 +26,9 @@ export class AnnonceRechercheComponent {
   rechercheEffectuee = false;
 
   constructor(
-    private annonceService: AnnonceService,
-    private router: Router,
-    private reservationService: ReservationService,
+    private readonly annonceService: AnnonceService,
+    private readonly router: Router,
+    private readonly reservationService: ReservationService,
   ) {}
 
   reserver(idAnnonce: number) {

@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AnnonceService, Reservation, Annonce } from '../annonce-module';
+import { AnnonceService, Reservation } from '../annonce-module';
 import { HeaderComponent } from '../../header-component/header-component';
+import { RouterModule } from '@angular/router';
 
 type AnnonceUI = {
   id: number;
@@ -26,7 +27,7 @@ type PassagerPresence = {
 @Component({
   selector: 'app-annonce',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, FormsModule],
+  imports: [CommonModule, HeaderComponent, FormsModule, RouterModule],
   templateUrl: './annonce-component.html',
   styleUrls: ['./annonce-component.css'],
 })
@@ -87,7 +88,6 @@ export class AnnonceComponent implements OnInit {
 
     this.modalPresenceOuverte = true;
 
-    // Focus automatique sur le modal après ouverture
     setTimeout(() => {
       const modalElement = document.querySelector(
         '.modalContent',
@@ -132,8 +132,8 @@ export class AnnonceComponent implements OnInit {
     this.loading = true;
     this.errorMessage = null;
 
-    this.annonceService.getAnnoncesDuConducteur(this.conducteurId).subscribe({
-      next: (data: Annonce[]) => {
+    this.annonceService.getAnnoncesActives(this.conducteurId).subscribe({
+      next: (data: any[]) => {
         this.annonces = data.map((a) => ({
           id: a.id,
           lieuDepart: a.lieuDepart,
@@ -153,8 +153,8 @@ export class AnnonceComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        console.error('Erreur chargement annonces', err);
-        this.errorMessage = 'Impossible de charger les annonces.';
+        console.error(err);
+        this.errorMessage = 'Erreur lors du chargement des annonces';
         this.loading = false;
       },
     });

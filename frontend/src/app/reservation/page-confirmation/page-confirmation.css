@@ -49,16 +49,25 @@ p { color: #6b7280; line-height: 1.5; }
   display: flex;
   flex-direction: column;
   gap: 12px;
+  
 }
-
+button {
+  box-shadow: var(--shadow-btn);
+}
+button:hover {
+  transition:0.2s;
+  transform: var(--btn-hover-lift);
+}
 .btn-primary {
-  background-color: #1d4ed8;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)
+  ;
   color: white;
   border: none;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--btn-radius-md);
   font-weight: 600;
   cursor: pointer;
+  
 }
 
 .btn-secondary {
