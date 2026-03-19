@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { LucideAngularModule } from 'lucide-angular';
+import { Car, LucideAngularModule } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 
 @Component({

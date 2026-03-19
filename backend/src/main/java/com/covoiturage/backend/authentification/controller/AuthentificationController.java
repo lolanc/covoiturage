@@ -2,6 +2,8 @@ package com.covoiturage.backend.authentification.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 
+import com.covoiturage.backend.authentification.model.ReponseConnexion;
+import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 
@@ -31,5 +33,13 @@ public class AuthentificationController {
             .creerCompteUtilisateur(inscriptionUtilisateur);
         return ResponseEntity.ok().build();
     }
-
+    @PostMapping("/connexion")
+    public ResponseEntity<ReponseConnexion> connecter(
+        @Valid @RequestBody RequeteConnexion requeteConnexion
+    ) {
+    
+        ReponseConnexion reponse =
+            this.authentificationService.connecter(requeteConnexion);
+        return ResponseEntity.ok(reponse);
+    }
 }

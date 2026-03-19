@@ -5,3 +5,7 @@ export interface Inscription {
   courriel: string;
   motDePasse: string;
 }
+export interface Connexion {
+  courriel: string;
+  motDePasse: string;
+}

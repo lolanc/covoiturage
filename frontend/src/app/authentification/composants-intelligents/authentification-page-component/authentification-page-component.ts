@@ -13,21 +13,29 @@ import { HttpErrorResponse } from '@angular/common/http';
 })
 export class AuthentificationPageComponent {
 
-  constructor(private router: Router, private authService: AuthentificationService) {
+  constructor(private router: Router
+    , private authService: AuthentificationService) {
   }
   messageErreur: string = '';
-  
+ 
   async onLogin(userCredentials: UserCredentials) {
-      try{ 
+    try {
+    
       this.messageErreur = '';
-      await this.authService.connecterUtilisateur(userCredentials.identifiant, userCredentials.motDePasse).toPromise();
-      this.router.navigate(['/rechercher']);
-    }catch (e : unknown){
-      if(e instanceof HttpErrorResponse){
-        this.messageErreur= 
-        "Nom d'utilisateur ou mot de passe invalide";
-      }else{ 
-        this.messageErreur= "Problème de connexion"; 
+      const reponse = await this.authService
+        .connecterUtilisateur(userCredentials.courriel
+          , userCredentials.motDePasse) 
+        .toPromise();
+      if (reponse?.token){
+        localStorage.setItem('auth_token', reponse.token);
+      }
+      this.router.navigate(['/']);console.log("Tentative de connexion avec:"
+        , userCredentials);
+    } catch (e: unknown) {
+      if (e instanceof HttpErrorResponse) {
+        this.messageErreur = "Courriel ou mot de passe invalide";
+      } else {
+        this.messageErreur = "Problème de connexion";
       }
     }
   }

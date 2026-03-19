@@ -2,12 +2,12 @@
   <form (ngSubmit)="onSubmit()" [formGroup]="authForm">
     <div class="form-group">
       <div class="identifiant-container">
-        <label for="identifiant">Identifiant:</label>
+        <label for="courriel">Votre courriel:</label>
         <input
           type="text"
-          id="identifiant"
-          name="identifiant"
-          formControlName="identifiant"
+          id="courriel"
+          name="courriel"
+          formControlName="courriel"
           required
         />
       </div>
@@ -28,7 +28,7 @@
         <mat-error>Vous devez saisir un mot de passe valide.</mat-error>
       }
     </div>
-    <button type="submit"  [disabled]="!authForm.form.valid">
+    <button type="submit"  [disabled]="authForm.invalid">
       Se connecter
     </button>
   </form>

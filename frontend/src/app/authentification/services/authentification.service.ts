@@ -7,6 +7,7 @@ import { environnement } from '../../../environnements/environnements';
   providedIn: 'root',
 })
 export class AuthentificationService {
+  private readonly TOKEN_KEY = 'auth_token';
   constructor(private readonly http: HttpClient) {}
 
   inscrireUtilisateur(inscription: Inscription): any {
@@ -15,11 +16,11 @@ export class AuthentificationService {
       inscription,
     );
   }
-  connecterUtilisateur(identifiant: string, motDePasse: string): any {
-    return this.http.post<{ token: string }>(
-    `${environnement.backendUrl}/api/auth/connexion`,
-    { identifiant, motDePasse }
-  );
+  connecterUtilisateur(courriel: string, motDePasse: string): any {
+    return this.http.post<{message: string, token: string }>(
+      `${environnement.backendUrl}/api/auth/connexion`,
+      {courriel, motDePasse }
+    );
   }
   deconnecterUtilisateur(): any {
     return this.http.post<HttpStatusCode>(

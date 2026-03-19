@@ -5,13 +5,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 
 export interface UserCredentials {
-  identifiant: string;
+  courriel: string;
   motDePasse: string;
 }
 
 @Component({
   selector: 'app-authentification-formulaire-component',
-  imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule, MatButtonModule],
+  imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule
+    , MatButtonModule],
   templateUrl: './authentification-formulaire-component.html',
   styleUrl: './authentification-formulaire-component.css',
 })
@@ -22,26 +23,29 @@ export class AuthentificationFormulaireComponent {
 
   constructor(private formBuilder: FormBuilder) {}
   ngOnInit() {
-  this.authForm = this.formBuilder.group({
-      identifiant: ['', Validators.required],
+    this.authForm = this.formBuilder.group({
+      courriel: ['', [Validators.required, Validators.email]],
       motDePasse: ['', Validators.required]
     });
   }
   
   onSubmit() {
     if (this.authForm.valid) {
-      const identifiant = this.authForm.get('identifiant')?.value;
+      console.log(this.authForm.get('courriel')?.value);
+      const courriel = this.authForm.get('courriel')?.value;
       const motDePasse = this.authForm.get('motDePasse')?.value;
-      this.login.emit({ identifiant, motDePasse });
+      this.login.emit({ courriel, motDePasse });
     }
   }
 
   showIdentifiantError(){
-    return this.authForm.get('identifiant')?.invalid && this.authForm.get('identifiant')?.touched;
+    return this.authForm.get('courriel')?.invalid && this.authForm
+      .get('courriel')?.touched;
   }
 
   showPasswordError(){
-    return this.authForm.get('motDePasse')?.invalid && this.authForm.get('motDePasse')?.touched;
+    return this.authForm.get('motDePasse')?.invalid && this.authForm
+      .get('motDePasse')?.touched;
   }
 
 }
