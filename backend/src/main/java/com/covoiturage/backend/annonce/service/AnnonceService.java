@@ -107,7 +107,7 @@ public class AnnonceService {
      * @return true si les lieux sont différents, sinon false
      */
     private boolean validerLieuxTrajet(String lieuDepart,
-                                       String lieuArrivee) {
+                                    String lieuArrivee) {
         return !lieuDepart.equalsIgnoreCase(lieuArrivee);
     }
 
@@ -122,7 +122,7 @@ public class AnnonceService {
      * @return true si aucun chevauchement n'est détecté, sinon false
      */
     private boolean verifierChevauchementTrajets(Annonce annonce,
-                                                 Utilisateur conducteur) {
+                                                Utilisateur conducteur) {
         return this.annonceRepository
                 .findByConducteurIdAndDateHeureDepartBetween(
                         conducteur.getId(),

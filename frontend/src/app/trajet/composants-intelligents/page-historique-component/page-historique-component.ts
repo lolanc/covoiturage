@@ -40,31 +40,7 @@ export class PageHistoriqueComponent implements OnInit {
     this.chargerHistorique();
   }
 
-  onEvaluer(event: {
-    trajetId: number;
-    note: number;
-    commentaire: string;
-  }): void {
-    const observable =
-      this.ongletActif === 'conducteur'
-        ? this.trajetService.evaluerPassager(
-          event.trajetId,
-          event.note,
-          event.commentaire,
-        )
-        : this.trajetService.evaluerConducteur(
-          event.trajetId,
-          event.note,
-          event.commentaire,
-        );
 
-    observable.subscribe({
-      next: () => this.chargerHistorique(),
-      error: () => {
-        this.errorMessage = "Erreur lors de l'enregistrement de l'évaluation.";
-      },
-    });
-  }
 
   chargerHistorique(): void {
     this.loading = true;
