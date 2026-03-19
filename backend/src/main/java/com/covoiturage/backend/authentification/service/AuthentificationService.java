@@ -5,12 +5,10 @@ import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.config.SecuriteConfiguration;
 import com.covoiturage.backend.exception.CourrielExistantException;
+import com.covoiturage.backend.exception.NomUtilisateurExistantException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
-import java.util.Optional;
-
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -38,13 +36,21 @@ public class AuthentificationService {
             throw new CourrielExistantException();
         }
 
+        Utilisateur nomUtilisateurExistant = utilisateurRepository.findByNomUtilisateur(
+            inscription.getNomUtilisateur());
+
+        if (nomUtilisateurExistant != null) {
+            throw new NomUtilisateurExistantException();
+        }
+
         utilisateurRepository.save(
                 new Utilisateur(
                         inscription.getPrenom(),
                         inscription.getNom(),
                         email.toLowerCase(),
                         securiteConfiguration.encoderMotDePasse()
-                                .encode(inscription.getMotDePasse())));
+                                .encode(inscription.getMotDePasse())
+                        ,inscription.getNomUtilisateur()));
     }
 
     public ReponseConnexion connecter(RequeteConnexion requete) {

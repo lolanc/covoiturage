@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
+import com.covoiturage.backend.authentification.service.JwtService;
 import com.covoiturage.backend.config.SecuriteConfiguration;
 import com.covoiturage.backend.exception.CourrielExistantException;
 import com.covoiturage.backend.exception.NomUtilisateurExistantException;
@@ -37,7 +38,9 @@ class AuthentificationServiceTest {
     private PasswordEncoder passwordEncoderMock;
 
     private RequeteInscription inscriptionAlbert;
-
+    @Mock
+    private JwtService jwtServiceMock;
+    
     @InjectMocks
     private AuthentificationService authentificationService;
 
@@ -52,8 +55,8 @@ class AuthentificationServiceTest {
     void creerCompteUtilisateur_succes() {
         when(utilisateurRepositoryMock.findByEmail(anyString()))
             .thenReturn(null);
-        /*when(utilisateurRepositoryMock.findByNomUtilisateur(anyString()))
-            .thenReturn(null);*/
+        when(utilisateurRepositoryMock.findByNomUtilisateur(anyString()))
+            .thenReturn(null);
         when(securiteConfigurationMock.encoderMotDePasse())
             .thenReturn(passwordEncoderMock);
         when(passwordEncoderMock.encode(anyString()))
@@ -80,14 +83,14 @@ class AuthentificationServiceTest {
     void creerCompteUtilisateur_nomUtilisateurExistant() {
         when(utilisateurRepositoryMock.findByEmail(anyString()))
             .thenReturn(null);
-        /*when(utilisateurRepositoryMock.findByNomUtilisateur(anyString()))
+        when(utilisateurRepositoryMock.findByNomUtilisateur(anyString()))
             .thenReturn(new Utilisateur());
-*/
+
         assertThrows(NomUtilisateurExistantException.class, () -> {
             authentificationService.creerCompteUtilisateur(inscriptionAlbert);
         });
         verify(utilisateurRepositoryMock).findByEmail(anyString());
-       /*  verify(utilisateurRepositoryMock).findByNomUtilisateur(anyString());*/
+        verify(utilisateurRepositoryMock).findByNomUtilisateur(anyString());
     }
 
 }

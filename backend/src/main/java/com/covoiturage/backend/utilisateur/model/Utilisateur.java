@@ -83,12 +83,13 @@ public class Utilisateur {
      * @param email      l'adresse email unique de l'utilisateur
      * @param motDePasse le mot de passe de l'utilisateur
      */
-    public Utilisateur(String prenom, String nom, String email
-        , String motDePasse) {
+    public Utilisateur(String prenom, String nom, String email,
+         String motDePasse, String nomUtilisateur) {
         this.prenom = prenom;
         this.nom = nom;
         this.email = email;
         this.motDePasse = motDePasse;
+        this.nomUtilisateur = nomUtilisateur;
     }
 
     public Utilisateur(String prenom, String nom, String email) {
@@ -187,5 +188,12 @@ public class Utilisateur {
      */
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
+    }
+    public String getNomUtilisateur() {
+        return nomUtilisateur;
+    }
+
+    public void setNomUtilisateur(String nomUtilisateur) {
+        this.nomUtilisateur = nomUtilisateur;
     }
 }

@@ -20,5 +20,5 @@ public interface UtilisateurRepository
 
     Utilisateur findByEmail(String email);
 
-    //Utilisateur findByNomUtilisateur(String nomUtilisateur);
+    Utilisateur findByNomUtilisateur(String nomUtilisateur);
 }
