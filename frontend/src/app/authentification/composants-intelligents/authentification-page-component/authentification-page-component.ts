@@ -29,6 +29,7 @@ export class AuthentificationPageComponent {
       if (reponse?.token){
         localStorage.setItem('auth_token', reponse.token);
       }
+      console.log('Login successful, token received:', reponse?.token);
       this.router.navigate(['/']);console.log("Tentative de connexion avec:"
         , userCredentials);
     } catch (e: unknown) {

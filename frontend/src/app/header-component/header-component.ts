@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { Car, LucideAngularModule } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
+import { AuthentificationService } from '../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-header-component',
@@ -22,7 +23,8 @@ export class HeaderComponent implements OnInit {
   urlActuelle = '';
   @Output() deconnexionConfirmee = new EventEmitter<void>();
 
-  constructor(private readonly routeur: Router) {
+  constructor(private readonly routeur: Router
+    , private readonly authentificationService: AuthentificationService) {
     this.routeur.events
       .pipe(filter((evenement) => evenement instanceof NavigationEnd))
       .subscribe((evenement: any) => {
@@ -77,5 +79,11 @@ export class HeaderComponent implements OnInit {
   validerDeconnexion(): void {
     this.afficherModaleDeconnexion = false;
     this.deconnexionConfirmee.emit();
+    this.authentificationService.deconnecterUtilisateur()
+      .subscribe({
+        next: () => this.routeur.navigate(['/connexion']),
+        error: () => this.routeur.navigate(['/connexion']), 
+      });
+  
   }
 }
