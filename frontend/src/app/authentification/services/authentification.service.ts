@@ -17,17 +17,17 @@ export class AuthentificationService {
     );
   }
   connecterUtilisateur(courriel: string, motDePasse: string): any {
-    return this.http.post<{message: string, token: string }>(
+    return this.http.post<{ message: string; token: string }>(
       `${environnement.backendUrl}/api/auth/connexion`,
-      {courriel, motDePasse },
-     {withCredentials: true}
+      { courriel, motDePasse },
+      { withCredentials: true },
     );
   }
   deconnecterUtilisateur(): any {
     return this.http.post<HttpStatusCode>(
       `${environnement.backendUrl}/api/auth/deconnexion`,
       {},
-     {withCredentials: true}
+      { withCredentials: true },
     );
   }
 }
