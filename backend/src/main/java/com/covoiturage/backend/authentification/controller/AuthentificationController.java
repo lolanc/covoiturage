@@ -29,33 +29,55 @@ public class AuthentificationController {
     }
 
     @PostMapping("/inscrire")
-    public ResponseEntity<Void> inscrireUtilisateur(
+    public ResponseEntity<ReponseConnexion> inscrireUtilisateur(
         @Valid @RequestBody
-        RequeteInscription inscriptionUtilisateur) {
+        RequeteInscription inscriptionUtilisateur,
+        HttpServletResponse reponse) {
         this.authentificationService
             .creerCompteUtilisateur(inscriptionUtilisateur);
-        return ResponseEntity.ok().build();
+
+        ReponseConnexion resultat = authentificationService.connecter(
+            new RequeteConnexion(
+                inscriptionUtilisateur.getCourriel(),
+                inscriptionUtilisateur.getMotDePasse()));
+
+        Cookie authCookie = new Cookie(
+            AuthentificationFiltre.SESSION_COOKIE_NAME, resultat.getToken());
+        authCookie.setHttpOnly(true);
+        authCookie.setSecure(false);
+        authCookie.setPath("/");
+        authCookie.setMaxAge(24 * 60 * 60);
+        reponse.addCookie(authCookie);
+
+        return ResponseEntity.ok(resultat);
     }
+
     @PostMapping("/connexion")
     public ResponseEntity<ReponseConnexion> connecter(
-        @Valid @RequestBody RequeteConnexion requeteConnexion,
+        @Valid @RequestBody
+        RequeteConnexion requeteConnexion,
         HttpServletResponse reponse) {
-        ReponseConnexion resultat = authentificationService.connecter(requeteConnexion);
+        ReponseConnexion resultat = authentificationService
+            .connecter(requeteConnexion);
 
         // Set the JWT as an HttpOnly cookie instead of returning it in the body
-        Cookie authCookie = new Cookie(AuthentificationFiltre.SESSION_COOKIE_NAME, resultat.getToken());
+        Cookie authCookie = new Cookie(
+            AuthentificationFiltre.SESSION_COOKIE_NAME, resultat.getToken());
         authCookie.setHttpOnly(true);
-        authCookie.setSecure(false);  // set to false locally if not or dtrue in production using HTTPS
+        authCookie.setSecure(false); // set to false locally if not or dtrue in
+                                     // production using HTTPS
         authCookie.setPath("/");
         authCookie.setMaxAge(24 * 60 * 60); // 24h matches jwt.expiration
         reponse.addCookie(authCookie);
 
         return ResponseEntity.ok(resultat);
     }
+
     @PostMapping("/deconnexion")
     public ResponseEntity<Void> deconnecter(HttpServletResponse reponse) {
-    
-        Cookie cookieExpire = new Cookie(AuthentificationFiltre.SESSION_COOKIE_NAME, null);
+
+        Cookie cookieExpire = new Cookie(
+            AuthentificationFiltre.SESSION_COOKIE_NAME, null);
         cookieExpire.setPath("/");
         cookieExpire.setHttpOnly(true);
         cookieExpire.setSecure(true);
