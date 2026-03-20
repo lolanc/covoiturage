@@ -8,7 +8,16 @@ import { environnement } from '../../../environnements/environnements';
 })
 export class AuthentificationService {
   private readonly TOKEN_KEY = 'auth_token';
+
   constructor(private readonly http: HttpClient) {}
+
+  private nettoyerTokenLocal(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    localStorage.removeItem(this.TOKEN_KEY);
+  }
 
   inscrireUtilisateur(inscription: Inscription): any {
     return this.http.post<HttpStatusCode>(
@@ -24,6 +33,8 @@ export class AuthentificationService {
     );
   }
   deconnecterUtilisateur(): any {
+    this.nettoyerTokenLocal();
+
     return this.http.post<HttpStatusCode>(
       `${environnement.backendUrl}/api/auth/deconnexion`,
       {},
