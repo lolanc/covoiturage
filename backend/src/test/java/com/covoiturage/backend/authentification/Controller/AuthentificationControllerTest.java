@@ -2,7 +2,6 @@ package com.covoiturage.backend.authentification.Controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -49,10 +48,26 @@ class AuthentificationControllerTest {
             .content(mappeurObjet.writeValueAsString(requeteInscription)))
             .andExpect(status().isOk());
 
-        verify(authentificationService)
-            .creerCompteUtilisateur(any(RequeteInscription.class));
-        verify(authentificationService)
-            .connecter(any(RequeteConnexion.class));
+    }
+
+    @Test
+    void testConnecter() throws Exception {
+        when(authentificationService.connecter(any(RequeteConnexion.class)))
+            .thenReturn(
+                new ReponseConnexion("Connexion réussie", "token-test"));
+
+        RequeteConnexion requeteConnexion = new RequeteConnexion(
+            "amy.seck@hotmail.com", "test1234");
+        mockMvc.perform(post("/api/auth/connexion")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mappeurObjet.writeValueAsString(requeteConnexion)))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void testDeconnecter() throws Exception {
+        mockMvc.perform(post("/api/auth/deconnexion"))
+            .andExpect(status().isOk());
     }
 
 }

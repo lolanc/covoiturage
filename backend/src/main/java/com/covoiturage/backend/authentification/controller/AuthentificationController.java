@@ -60,14 +60,12 @@ public class AuthentificationController {
         ReponseConnexion resultat = authentificationService
             .connecter(requeteConnexion);
 
-        // Set the JWT as an HttpOnly cookie instead of returning it in the body
         Cookie authCookie = new Cookie(
             AuthentificationFiltre.SESSION_COOKIE_NAME, resultat.getToken());
         authCookie.setHttpOnly(true);
-        authCookie.setSecure(false); // set to false locally if not or dtrue in
-                                     // production using HTTPS
+        authCookie.setSecure(false);
         authCookie.setPath("/");
-        authCookie.setMaxAge(24 * 60 * 60); // 24h matches jwt.expiration
+        authCookie.setMaxAge(24 * 60 * 60);
         reponse.addCookie(authCookie);
 
         return ResponseEntity.ok(resultat);
