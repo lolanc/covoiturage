@@ -1,4 +1,8 @@
 <div class="form-container">
+   <div class="logo-boite group-hover:scale-110">
+      <lucide-icon [img]="icones.car" class="icone-logo" [size] = "44"></lucide-icon>
+    </div>
+    <p>Bienvenue sur GoRide. Veuillez saisir votre courriel et votre mot de passe.</p>
   <form (ngSubmit)="onSubmit()" [formGroup]="authForm">
     <div class="form-group">
       <div class="identifiant-container">
@@ -28,8 +32,10 @@
         <mat-error>Vous devez saisir un mot de passe valide.</mat-error>
       }
     </div>
+    <a routerLink="/inscription">Pas de compte ? Inscrivez-vous ici.</a>
     <button type="submit"  [disabled]="authForm.invalid">
       Se connecter
     </button>
   </form>
+  
 </div>

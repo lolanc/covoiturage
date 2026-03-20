@@ -5,5 +5,6 @@ import { inject } from '@angular/core';
 export const authentificationGuard: CanActivateFn = (
   route : ActivatedRouteSnapshot,
   state : RouterStateSnapshot) => {
-  return inject(AuthentificationService).estConnecte()?true: inject(Router).parseUrl('/') ;
+  return inject(AuthentificationService).estConnecte() ?
+    true : inject(Router).parseUrl('/') ;
 };

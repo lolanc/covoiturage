@@ -12,8 +12,8 @@ export class AuthentificationService {
     return typeof localStorage !== 'undefined';
   }
   estConnecte(): boolean {
-     if (!this.isBrowser()) return false;
-      return !!localStorage.getItem(this.TOKEN_KEY);
+    if (!this.isBrowser()) return false;
+    return !!localStorage.getItem(this.TOKEN_KEY);
   }
   private readonly TOKEN_KEY = 'auth_token';
 
@@ -38,8 +38,11 @@ export class AuthentificationService {
       `${environnement.backendUrl}/api/auth/connexion`,
       { courriel, motDePasse },
       { withCredentials: true }).pipe(
-    tap(response => {
-      if(this.isBrowser()){localStorage.setItem(this.TOKEN_KEY, response.token);}
+      tap(response => {
+        if (this.isBrowser()){
+          localStorage
+            .setItem(this.TOKEN_KEY, response.token);
+        }
       })
     );
   }
