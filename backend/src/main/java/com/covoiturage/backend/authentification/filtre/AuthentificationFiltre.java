@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -62,7 +63,7 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
         // Check that cookies exist at all
         Cookie[] cookies = requete.getCookies();
         if (cookies == null) {
-            envoyerErreurAuth(requete, reponse);
+            filterChain.doFilter(requete, reponse);
             return;
         }
 
@@ -72,7 +73,7 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
                 .findFirst();
 
         if (authCookie.isEmpty()) {
-            envoyerErreurAuth(requete, reponse);
+            filterChain.doFilter(requete, reponse);
             return;
         }
 
@@ -81,9 +82,12 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             String token = authCookie.get().getValue();
             String courriel = jwtService.extraireCourriel(token);
 
-            if (courriel != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(courriel,
-                        null, List.of());
+            if (courriel != null && SecurityContextHolder.getContext().         getAuthentication() == null) {
+                UsernamePasswordAuthenticationToken authentication = new  UsernamePasswordAuthenticationToken(
+                    courriel,
+                    null,
+                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                );
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(requete));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }

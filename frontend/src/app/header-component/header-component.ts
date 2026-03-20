@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import {
   Car,
@@ -23,7 +23,7 @@ import { AuthentificationService } from '../authentification/services/authentifi
   standalone: true,
   templateUrl: './header-component.html',
   styleUrls: ['./header-component.css'],
-  imports: [LucideAngularModule, CommonModule],
+  imports: [LucideAngularModule, CommonModule, RouterLink],
 })
 export class HeaderComponent implements OnInit {
   readonly icones = {
