@@ -28,79 +28,6 @@
       Veuillez remplir tous les champs obligatoires.
     </p>
 
-    <!-- Section Identité -->
-    <div class="carte-section">
-      <div class="entete-section">
-        <div class="icone-bulle bg-gray-200">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="w-5 h-5 text-gray-700"
-          >
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        </div>
-        <div>
-          <h2 class="titre-section">Identité</h2>
-          <p class="sous-titre-section">Informations sur le conducteur</p>
-        </div>
-      </div>
-
-      <div class="grille-deux-colonnes">
-        <div>
-          <label class="label-champ">Prénom
-          <input
-            type="text"
-            name="prenom"
-            #prenomCtrl="ngModel"
-            required
-            [(ngModel)]="donneesFormulaire.prenom"
-            placeholder="Ex: Jean"
-            class="champ-saisie-complet"
-          /></label>
-          <p
-            *ngIf="
-              prenomCtrl.invalid &&
-              (prenomCtrl.touched || formulaireTrajet.submitted)
-            "
-            class="texte-erreur"
-          >
-            Le prénom est requis.
-          </p>
-        </div>
-        <div>
-          <label class="label-champ">Nom
-          <input
-            type="text"
-            name="nom"
-            #nomCtrl="ngModel"
-            required
-            [(ngModel)]="donneesFormulaire.nom"
-            placeholder="Ex: Tremblay"
-            class="champ-saisie-complet"
-          /></label>
-          <p
-            *ngIf="
-              nomCtrl.invalid && (nomCtrl.touched || formulaireTrajet.submitted)
-            "
-            class="texte-erreur"
-          >
-            Le nom est requis.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <br />
-
     <!-- Section Itinéraire -->
     <div class="carte-section">
       <div class="entete-section">
@@ -225,15 +152,16 @@
 
       <div class="grille-deux-colonnes">
         <div>
-          <label class="label-champ">Date de départ
-          <input
-            type="date"
-            name="date"
-            #dateCtrl="ngModel"
-            required
-            [(ngModel)]="donneesFormulaire.date"
-            [min]="dateMinimale"
-            class="champ-saisie-complet"
+          <label class="label-champ"
+            >Date de départ
+            <input
+              type="date"
+              name="date"
+              #dateCtrl="ngModel"
+              required
+              [(ngModel)]="donneesFormulaire.date"
+              [min]="dateMinimale"
+              class="champ-saisie-complet"
           /></label>
           <br />
           <p
@@ -248,14 +176,15 @@
         </div>
 
         <div>
-          <label class="label-champ">Heure de départ
-          <input
-            type="time"
-            name="heure"
-            #heureCtrl="ngModel"
-            required
-            [(ngModel)]="donneesFormulaire.heure"
-            class="champ-saisie-complet"
+          <label class="label-champ"
+            >Heure de départ
+            <input
+              type="time"
+              name="heure"
+              #heureCtrl="ngModel"
+              required
+              [(ngModel)]="donneesFormulaire.heure"
+              class="champ-saisie-complet"
           /></label>
           <br />
           <p
@@ -307,65 +236,68 @@
 
       <div class="grille-deux-colonnes mb-6">
         <div>
-          <label class="label-champ">Places disponibles
-          <div class="selecteur-places">
-            <button
-              type="button"
-              (click)="decrementerNbrPlaces()"
-              class="bouton-compteur"
-            >
-              <i-lucide name="minus" class="w-4 h-4"></i-lucide>
-            </button>
-            <span class="flex-1 text-center font-semibold">{{
-              donneesFormulaire.nombrePlaces
-            }}</span>
-            <button
-              type="button"
-              (click)="incrementerNbrPlaces()"
-              class="bouton-compteur"
-            >
-              <i-lucide name="plus" class="w-4 h-4"></i-lucide>
-            </button>
-          </div>
+          <label class="label-champ"
+            >Places disponibles
+            <div class="selecteur-places">
+              <button
+                type="button"
+                (click)="decrementerNbrPlaces()"
+                class="bouton-compteur"
+              >
+                <i-lucide name="minus" class="w-4 h-4"></i-lucide>
+              </button>
+              <span class="flex-1 text-center font-semibold">{{
+                donneesFormulaire.nombrePlaces
+              }}</span>
+              <button
+                type="button"
+                (click)="incrementerNbrPlaces()"
+                class="bouton-compteur"
+              >
+                <i-lucide name="plus" class="w-4 h-4"></i-lucide>
+              </button>
+            </div>
 
-          <!-- Champ caché pour valider ngForm -->
-          <input
-            type="number"
-            name="nombrePlaces"
-            #placesCtrl="ngModel"
-            [(ngModel)]="donneesFormulaire.nombrePlaces"
-            required
-            min="1"
-            hidden
-          />
-          <br />
-          <p
-            *ngIf="
-              placesCtrl.invalid &&
-              (placesCtrl.touched || formulaireTrajet.submitted)
-            "
-            class="texte-erreur"
+            <!-- Champ caché pour valider ngForm -->
+            <input
+              type="number"
+              name="nombrePlaces"
+              #placesCtrl="ngModel"
+              [(ngModel)]="donneesFormulaire.nombrePlaces"
+              required
+              min="1"
+              hidden
+            />
+            <br />
+            <p
+              *ngIf="
+                placesCtrl.invalid &&
+                (placesCtrl.touched || formulaireTrajet.submitted)
+              "
+              class="texte-erreur"
+            >
+              Le nombre de places doit être au moins 1.
+            </p></label
           >
-            Le nombre de places doit être au moins 1.
-          </p></label>
         </div>
 
         <div>
-          <label class="label-champ">Prix par place
-          <div class="conteneur-prix">
-            <span class="symbole-devise">$</span>
-            <input
-              type="number"
-              name="prix"
-              #prixCtrl="ngModel"
-              required
-              min="0"
-              step="any"
-              [(ngModel)]="donneesFormulaire.prix"
-              placeholder="0"
-              class="champ-prix"
-            />
-          </div></label>
+          <label class="label-champ"
+            >Prix par place
+            <div class="conteneur-prix">
+              <span class="symbole-devise">$</span>
+              <input
+                type="number"
+                name="prix"
+                #prixCtrl="ngModel"
+                required
+                min="0"
+                step="any"
+                [(ngModel)]="donneesFormulaire.prix"
+                placeholder="0"
+                class="champ-prix"
+              /></div
+          ></label>
           <br />
           <p
             *ngIf="
@@ -390,14 +322,16 @@
       </div>
 
       <div>
-        <label class="label-champ">Informations complémentaires
-        <textarea
-          name="description"
-          [(ngModel)]="donneesFormulaire.description"
-          rows="4"
-          placeholder="Détails sur le point de rendez-vous, taille des bagages acceptés, musique, animaux, etc..."
-          class="zone-texte"
-        ></textarea></label>
+        <label class="label-champ"
+          >Informations complémentaires
+          <textarea
+            name="description"
+            [(ngModel)]="donneesFormulaire.description"
+            rows="4"
+            placeholder="Détails sur le point de rendez-vous, taille des bagages acceptés, musique, animaux, etc..."
+            class="zone-texte"
+          ></textarea>
+        </label>
       </div>
     </div>
 

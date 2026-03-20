@@ -4,7 +4,7 @@ import { AnnonceService } from '../../services/annonce.service';
 import { AnnonceFormulaireComponent } from '../../composants-presentation/annonce-formulaire-component/annonce-formulaire-component';
 import { FooterComponent } from '../../../footer-component/footer-component';
 import { HeaderComponent } from '../../../header-component/header-component';
-import { PublicationAnnonce } from '../../models/annonce.model';
+import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
 import {
   debounceTime,
@@ -13,6 +13,7 @@ import {
   map,
 } from 'rxjs/operators';
 import { LocalisationService } from '../../services/localisation.service';
+import { Annonce } from '../../models/annonce.model';
 
 @Component({
   selector: 'app-page-annonce',
@@ -31,6 +32,7 @@ export class PageAnnonceComponent implements OnInit {
   constructor(
     private readonly annonceService: AnnonceService,
     private readonly localisationService: LocalisationService,
+    private readonly router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -58,11 +60,12 @@ export class PageAnnonceComponent implements OnInit {
     this.recherche.next(event);
   }
 
-  onPublierAnnonce(annonceEtIdentite: PublicationAnnonce): void {
-    this.annonceService.publierAnnonce(annonceEtIdentite).subscribe({
+  onPublierAnnonce(annonce: Annonce): void {
+    this.annonceService.publierAnnonce(annonce).subscribe({
       next: () => {
         alert('Votre annonce a été publiée avec succès !');
         this.formulaireComponent?.reinitialiserFormulaire();
+        this.router.navigate(['/annonces']);
       },
       error: (err: HttpErrorResponse) => {
         const message =

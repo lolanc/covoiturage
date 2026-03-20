@@ -1,6 +1,5 @@
 package com.covoiturage.backend.authentification.filtre;
 
-import com.covoiturage.backend.authentification.service.JwtService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -11,15 +10,19 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.covoiturage.backend.authentification.service.JwtService;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @org.springframework.context.annotation.Profile("!test")
 @Component
@@ -32,12 +35,15 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
     private final List<String> allowedOrigins;
 
     public AuthentificationFiltre(JwtService jwtService,
-                                  @org.springframework.beans.factory.annotation.Value(
-                                      "${cors.allowed-origins:http://localhost:4200}"
-                                  ) String allowedOriginsStr) {
+        @org.springframework.beans.factory.annotation.Value("${cors.allowed-origins:http://localhost:4200}")
+        String allowedOriginsStr) {
         this.jwtService = jwtService;
-        this.allowedOrigins = List.of(allowedOriginsStr.split(","));
+        this.allowedOrigins = Arrays.stream(allowedOriginsStr.split(","))
+            .map(String::trim)
+            .filter(origin -> !origin.isEmpty())
+            .collect(Collectors.toList());
     }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest requete) {
         String path = requete.getRequestURI();
@@ -48,10 +54,12 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
-            @NonNull HttpServletRequest requete,
-            @NonNull HttpServletResponse reponse,
-            @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
+        @NonNull
+        HttpServletRequest requete,
+        @NonNull
+        HttpServletResponse reponse,
+        @NonNull
+        FilterChain filterChain) throws ServletException, IOException {
 
         // Let OPTIONS (CORS preflight) pass through without auth
         if (requete.getMethod().equalsIgnoreCase(HttpMethod.OPTIONS.name())) {
@@ -68,8 +76,9 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
 
         // Find the auth cookie by name
         Optional<Cookie> authCookie = Arrays.stream(cookies)
-                .filter(c -> c.getName() != null && c.getName().equals(SESSION_COOKIE_NAME))
-                .findFirst();
+            .filter(c -> c.getName() != null
+                && c.getName().equals(SESSION_COOKIE_NAME))
+            .findFirst();
 
         if (authCookie.isEmpty()) {
             envoyerErreurAuth(requete, reponse);
@@ -81,11 +90,25 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             String token = authCookie.get().getValue();
             String courriel = jwtService.extraireCourriel(token);
 
-            if (courriel != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(courriel, null, List.of());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(requete));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+            if (courriel == null || courriel.isBlank()) {
+                envoyerErreurAuth(requete, reponse);
+                return;
+            }
+
+            Authentication authCourante = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+            boolean authAbsenteOuAnonyme = authCourante == null
+                || !authCourante.isAuthenticated()
+                || "anonymousUser".equals(authCourante.getName());
+
+            if (authAbsenteOuAnonyme) {
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    courriel, null, List.of());
+                authentication.setDetails(
+                    new WebAuthenticationDetailsSource().buildDetails(requete));
+                SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
             }
 
         } catch (JwtException e) {
@@ -96,8 +119,9 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
         filterChain.doFilter(requete, reponse);
     }
 
-    protected void envoyerErreurAuth(HttpServletRequest requete, HttpServletResponse reponse)
-            throws IOException {
+    protected void envoyerErreurAuth(HttpServletRequest requete,
+        HttpServletResponse reponse)
+        throws IOException {
 
         // Clear the cookie on the client side
         Cookie cookieExpire = new Cookie(SESSION_COOKIE_NAME, null);
@@ -109,9 +133,10 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
 
         // Maintain CORS headers so the frontend can read the error
         String origin = requete.getHeader(HttpHeaders.ORIGIN);
-        if (allowedOrigins.contains(origin)) {
+        if (origin != null && allowedOrigins.contains(origin)) {
             reponse.setHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin);
-            reponse.setHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
+            reponse.setHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS,
+                "true");
         }
 
         // Logout gets a 200 even if the session is already gone
@@ -121,5 +146,5 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             reponse.sendError(HttpServletResponse.SC_FORBIDDEN);
         }
     }
-    
+
 }

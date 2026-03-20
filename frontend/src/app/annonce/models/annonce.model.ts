@@ -6,9 +6,3 @@ export interface Annonce {
   prixParPlace: number;
   description?: string | null;
 }
-
-export interface PublicationAnnonce {
-  annonce: Annonce;
-  prenomConducteur: string;
-  nomConducteur: string;
-}
