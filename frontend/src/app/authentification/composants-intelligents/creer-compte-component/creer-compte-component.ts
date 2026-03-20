@@ -20,7 +20,6 @@ export class CreerCompteComponent {
   onInscrire(inscription: Inscription): void {
     this.authentificationService.inscrireUtilisateur(inscription).subscribe({
       next: (response: any) => {
-        console.log('Inscription réussie:', response);
         alert(
           "Inscription réussie ! Vous serez redirigé vers la page d'acceuil.",
         );
