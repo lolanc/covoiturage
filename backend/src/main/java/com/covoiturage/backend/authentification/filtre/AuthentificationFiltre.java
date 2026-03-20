@@ -32,17 +32,18 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
     private final List<String> allowedOrigins;
 
     public AuthentificationFiltre(JwtService jwtService,
-                                  @org.springframework.beans.factory.annotation.Value(
-                                      "${cors.allowed-origins:http://localhost:4200}"
-                                  ) String allowedOriginsStr) {
+            @org.springframework.beans.factory.annotation.Value("${cors.allowed-origins:http://localhost:4200}") String allowedOriginsStr) {
         this.jwtService = jwtService;
         this.allowedOrigins = List.of(allowedOriginsStr.split(","));
     }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest requete) {
         String path = requete.getRequestURI();
         return path.startsWith("/api/auth/connexion")
-            || path.startsWith("/api/auth/inscrire");
+                || path.startsWith("/api/auth/inscrire")
+                || path.startsWith("/api/annonces/rechercher")
+                || path.startsWith("/api/annonces");
 
     }
 
@@ -50,8 +51,7 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
     protected void doFilterInternal(
             @NonNull HttpServletRequest requete,
             @NonNull HttpServletResponse reponse,
-            @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
+            @NonNull FilterChain filterChain) throws ServletException, IOException {
 
         // Let OPTIONS (CORS preflight) pass through without auth
         if (requete.getMethod().equalsIgnoreCase(HttpMethod.OPTIONS.name())) {
@@ -82,8 +82,8 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             String courriel = jwtService.extraireCourriel(token);
 
             if (courriel != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(courriel, null, List.of());
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(courriel,
+                        null, List.of());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(requete));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
@@ -121,5 +121,5 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             reponse.sendError(HttpServletResponse.SC_FORBIDDEN);
         }
     }
-    
+
 }
