@@ -22,6 +22,7 @@ export class AnnonceService {
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
     return this.http.get<Annonce[]>(
       `${this.apiUrl}/conducteurs/${conducteurId}`,
+      
     );
   }
 

@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import {Car,LucideAngularModule} from 'lucide-angular';
 
 export interface UserCredentials {
   courriel: string;
@@ -12,12 +13,15 @@ export interface UserCredentials {
 @Component({
   selector: 'app-authentification-formulaire-component',
   imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule
-    , MatButtonModule],
+    , MatButtonModule, LucideAngularModule],
   templateUrl: './authentification-formulaire-component.html',
   styleUrl: './authentification-formulaire-component.css',
 })
 
 export class AuthentificationFormulaireComponent {
+  readonly icones = {
+    car: Car
+  };
   authForm: any;
   login = output<UserCredentials>();
 

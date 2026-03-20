@@ -1,10 +1,14 @@
 package com.covoiturage.backend.reservation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,9 +16,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.covoiturage.backend.annonce.model.Annonce;
+import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.reservation.service.ReservationService;
+import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
 /**
  * Tests unitaires pour le ReservationService.
@@ -33,7 +41,12 @@ import com.covoiturage.backend.reservation.service.ReservationService;
  */
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
-
+    @Mock 
+    private AnnonceRepository annonceRepository;
+    
+    @Mock
+    private UtilisateurRepository utilisateurRepository;
+    
     @Mock
     private ReservationRepository reservationRepository;
 
@@ -123,5 +136,107 @@ class ReservationServiceTest {
         List<Reservation> result = reservationService.getReservationsAccepteesPassager(2L);
 
         assertThat(result).isNotNull();
+    }
+    @Test
+    void testAccepterReservation_Success() {
+        // GIVEN
+        Long reservationId = 1L;
+        Long conducteurId = 10L;
+
+        Utilisateur conducteur = new Utilisateur();
+        conducteur.setId(conducteurId);
+
+        Annonce annonce = new Annonce();
+        annonce.setConducteur(conducteur);
+        annonce.setNombrePlacesRestantes(4);
+        annonce.setDateHeureDepart(LocalDateTime.now().plusDays(1));
+
+        Reservation reservation = new Reservation();
+        reservation.setId(reservationId);
+        reservation.setAnnonce(annonce);
+        reservation.setStatut("EN ATTENTE");
+        reservation.setNombrePlaces(2);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(annonceRepository.save(annonce)).thenReturn(annonce);
+        when(reservationRepository.save(reservation)).thenReturn(reservation);
+
+        // WHEN
+        Reservation result = reservationService.accepterReservation(reservationId, conducteurId);
+
+        // THEN
+        assertThat(result.getStatut()).isEqualTo("ACCEPTEE");
+        assertThat(annonce.getNombrePlacesRestantes()).isEqualTo(2);
+        assertThat(result.getDateHeureDecision()).isNotNull();
+    }
+    @Test
+    void testRefuserReservation_Success() {
+        Long reservationId = 1L;
+        Long conducteurId = 10L;
+
+        Utilisateur conducteur = new Utilisateur();
+        conducteur.setId(conducteurId);
+
+        Annonce annonce = new Annonce();
+        annonce.setConducteur(conducteur);
+
+        Reservation reservation = new Reservation();
+        reservation.setAnnonce(annonce);
+        reservation.setStatut("EN ATTENTE");
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(reservation)).thenReturn(reservation);
+
+        Reservation result = reservationService.refuserReservation(reservationId, conducteurId);
+
+        assertThat(result.getStatut()).isEqualTo("REFUSEE");
+    }
+
+    /**
+     * Teste l'annulation d'une réservation acceptée.
+     * Vérifie que les places sont bien rendues à l'annonce.
+     */
+    @Test
+    void testAnnulerReservation_Acceptee() {
+        Long reservationId = 1L;
+        Annonce annonce = new Annonce();
+        annonce.setNombrePlacesRestantes(2);
+
+        Reservation reservation = new Reservation();
+        reservation.setAnnonce(annonce);
+        reservation.setStatut("ACCEPTEE");
+        reservation.setNombrePlaces(2);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+
+        reservationService.annulerReservation(reservationId);
+
+        assertThat(annonce.getNombrePlacesRestantes()).isEqualTo(4);
+        verify(reservationRepository).delete(reservation);
+    }
+
+    /**
+     * Teste la création d'une nouvelle réservation (méthode reserver).
+     */
+    @Test
+    void testReserver_Success() {
+        Long utilisateurId = 1L;
+        Long annonceId = 2L;
+        int nbPlaces = 2;
+
+        Utilisateur passager = new Utilisateur();
+        Annonce annonce = new Annonce();
+        annonce.setNombrePlacesRestantes(5);
+
+        when(annonceRepository.findById(annonceId)).thenReturn(Optional.of(annonce));
+        when(utilisateurRepository.findById(utilisateurId)).thenReturn(Optional.of(passager));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        Reservation result = reservationService.reserver(utilisateurId, nbPlaces, annonceId);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getStatut()).isEqualTo("EN ATTENTE");
+        assertThat(result.getNombrePlaces()).isEqualTo(nbPlaces);
+        assertThat(result.getPassager()).isEqualTo(passager);
     }
 }

@@ -222,4 +222,8 @@ public class Reservation {
     public void setDateHeureDecision(LocalDateTime dateHeureDecision) {
         this.dateHeureDecision = dateHeureDecision;
     }
+
+    public void setId(Long reservationId) {
+        this.idReservation = reservationId;
+    }
 }

@@ -48,7 +48,9 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest requete) {
         String path = requete.getRequestURI();
         return path.startsWith("/api/auth/connexion")
-            || path.startsWith("/api/auth/inscrire");
+            || path.startsWith("/api/auth/inscrire")
+            || path.startsWith("/api/annonces/rechercher")
+            || path.startsWith("/api/annonces");
 
     }
 

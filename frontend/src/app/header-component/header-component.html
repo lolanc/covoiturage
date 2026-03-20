@@ -1,5 +1,5 @@
 <header class="en-tete-principal">
-  <a href="/" class="en-tete-logo group">
+  <a routerLink="/" class="en-tete-logo group">
     <div class="logo-boite group-hover:scale-110">
       <lucide-icon [img]="icones.car" class="icone-logo"></lucide-icon>
     </div>
@@ -27,11 +27,11 @@
         *ngIf="menusDeroulants.conducteur"
         class="menu-deroulant-contenu absolute left-0"
       >
-        <a href="/annoncer" class="item-menu-deroulant">
+        <a routerLink="/annoncer" class="item-menu-deroulant">
           <lucide-icon [img]="icones.circlePlus" class="w-4 h-4"></lucide-icon>
           Annoncer
         </a>
-        <a href="/annonces" class="item-menu-deroulant">
+        <a routerLink="/annonces" class="item-menu-deroulant">
           <lucide-icon [img]="icones.layoutGrid" class="w-4 h-4"></lucide-icon>
           Mes annonces
         </a>
@@ -58,11 +58,11 @@
         *ngIf="menusDeroulants.passager"
         class="menu-deroulant-contenu absolute left-0"
       >
-        <a href="/rechercher" class="item-menu-deroulant">
+        <a routerLink="/rechercher" class="item-menu-deroulant">
           <lucide-icon [img]="icones.search" class="w-4 h-4"></lucide-icon>
           Rechercher
         </a>
-        <a href="/reservations" class="item-menu-deroulant">
+        <a routerLink="/reservations" class="item-menu-deroulant">
           <lucide-icon [img]="icones.history" class="w-4 h-4"></lucide-icon>
           Mes réservations
         </a>
@@ -71,7 +71,7 @@
 
     <!-- Historique -->
     <a
-      href="/historique"
+      routerLink="/historique"
       class="lien-header-simple lien-historique hidden md:flex"
       [class.actif]="estHistoriqueActif()"
     >
@@ -99,11 +99,11 @@
       >
         <p class="profil-titre">Mon Compte</p>
 
-        <a href="/connexion" class="item-menu-deroulant">
+        <a routerLink="/connexion" class="item-menu-deroulant">
           <lucide-icon [img]="icones.logIn" class="w-4 h-4"></lucide-icon>
           Connexion
         </a>
-        <a href="/inscription" class="item-menu-deroulant">
+        <a routerLink="/inscription" class="item-menu-deroulant">
           <lucide-icon [img]="icones.userPlus" class="w-4 h-4"></lucide-icon>
           Créer un compte
         </a>

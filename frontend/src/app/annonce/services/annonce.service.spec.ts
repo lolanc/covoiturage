@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnonceService } from './annonce.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 describe('AnnonceService', () => {
   let service: AnnonceService;
@@ -12,6 +13,7 @@ describe('AnnonceService', () => {
         AnnonceService,
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([])
       ],
     });
     service = TestBed.inject(AnnonceService);
