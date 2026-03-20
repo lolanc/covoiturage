@@ -13,8 +13,8 @@ describe('AnnonceComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AnnonceComponent],
       providers: [provideHttpClient(),
-         provideHttpClientTesting(),
-         provideRouter([]), {
+        provideHttpClientTesting(),
+        provideRouter([]), {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
