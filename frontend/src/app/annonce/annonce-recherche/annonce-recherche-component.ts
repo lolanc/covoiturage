@@ -4,13 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { AnnonceService } from '../annonce.service';
 import { HeaderComponent } from '../../header-component/header-component';
 import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-component/annonce-carte-component';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ReservationService } from '../../reservation/service/reservation-service';
+import { AuthentificationService } from '../../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-annonce-recherche',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, AnnonceCarteComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    HeaderComponent,
+    AnnonceCarteComponent,
+    RouterLink,
+  ],
   templateUrl: './annonce-recherche-component.html',
   styleUrls: ['./annonce-recherche-component.css'],
 })
@@ -25,14 +32,21 @@ export class AnnonceRechercheComponent implements OnInit {
   annonces: any[] = [];
   rechercheEffectuee = false;
 
+  afficherLoginPopup: boolean = false;
+
   constructor(
     private readonly annonceService: AnnonceService,
     private readonly router: Router,
     private readonly reservationService: ReservationService,
+    private readonly authentificationService: AuthentificationService,
   ) {}
 
   reserver(idAnnonce: number) {
-    this.router.navigate(['/reservation-confirmation', idAnnonce]);
+    if (this.authentificationService.estConnecte()) {
+      this.router.navigate(['/reservation-confirmation', idAnnonce]);
+    } else {
+      this.afficherLoginPopup = true;
+    }
   }
   ngOnInit(): void {
     this.chargerAnnonces();
@@ -59,5 +73,10 @@ export class AnnonceRechercheComponent implements OnInit {
     this.depart = '';
     this.arrivee = '';
     this.date = '';
+  }
+
+  goToLogin() {
+    this.afficherLoginPopup = false;
+    this.router.navigate(['/connexion']);
   }
 }
