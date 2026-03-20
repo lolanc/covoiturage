@@ -10,11 +10,12 @@ import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
 import org.springframework.stereotype.Service;
+import java.util.logging.Logger;
 
 @Service
 public class AuthentificationService {
    
-
+    Logger logger = Logger.getLogger(getClass().getName());
     private final UtilisateurRepository utilisateurRepository;
     private final SecuriteConfiguration securiteConfiguration;
     private final JwtService jwtService;
@@ -60,7 +61,7 @@ public class AuthentificationService {
         if (utilisateur == null) {
             throw new RuntimeException("Courriel ou mot de passe invalide");
         }
-        System.out.println("Utilisateur trouvé : " + utilisateur.getEmail());
+        logger.info("Utilisateur trouvé : " + utilisateur.getEmail());
         boolean motDePasseValide = securiteConfiguration.encoderMotDePasse()
                 .matches(requete.getMotDePasse(), utilisateur.getMotDePasse());
 
@@ -68,7 +69,7 @@ public class AuthentificationService {
             throw new RuntimeException("Courriel ou mot de passe invalide");
         }
 
-        System.out.println("Mot de passe valide : " + motDePasseValide);
+        logger.info( "Mot de passe valide pour l'utilisateur : " + utilisateur.getEmail() );
         String token = jwtService.genererToken(courriel);
         return new ReponseConnexion("Connexion réussie", token);
     }
