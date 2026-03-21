@@ -3,6 +3,14 @@ import { Injectable } from '@angular/core';
 import { Inscription } from '../models/authentification.model';
 import { environnement } from '../../../environnements/environnements';
 import { tap } from 'rxjs/internal/operators/tap';
+import { Observable } from 'rxjs';
+
+export interface Utilisateur {
+  id: number;
+  prenom: string;
+  nom: string;
+  courriel: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -65,6 +73,12 @@ export class AuthentificationService {
     return this.http.post<HttpStatusCode>(
       `${environnement.backendUrl}/api/auth/deconnexion`,
       {},
+      { withCredentials: true },
+    );
+  }
+    getUserDetails(): Observable<Utilisateur> {
+    return this.http.get<Utilisateur>(
+      `${environnement.backendUrl}/api/auth/me`,
       { withCredentials: true },
     );
   }

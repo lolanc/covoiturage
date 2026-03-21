@@ -35,6 +35,6 @@ export class PageConfirmation {
   }
 
   goToHome() {
-    this.router.navigate(['/annonces']);
+    this.router.navigate(['/']);
   }
 }
