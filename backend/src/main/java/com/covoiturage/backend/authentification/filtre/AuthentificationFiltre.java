@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @org.springframework.context.annotation.Profile("!test")
-//@Component
+// @Component
 public class AuthentificationFiltre extends OncePerRequestFilter {
 
     public static final String SESSION_COOKIE_NAME = "auth_token";
@@ -47,10 +47,10 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest requete) {
         String path = requete.getRequestURI();
+
         return path.startsWith("/api/auth/connexion")
             || path.startsWith("/api/auth/inscrire")
-            || path.startsWith("/api/rechercher")
-            || path.startsWith("/api/annonces");
+            || path.startsWith("/api/annonces/recherche");
 
     }
 

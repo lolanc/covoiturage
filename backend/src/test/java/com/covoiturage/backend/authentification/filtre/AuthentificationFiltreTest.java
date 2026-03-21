@@ -68,16 +68,30 @@ class AuthentificationFiltreTest {
     }
 
     @Test
-    void testNeDoitPasFiltrerAnnonces() {
+    void testDoitFiltrerAnnoncesGet() {
         MockHttpServletRequest requete = new MockHttpServletRequest("GET",
             "/api/annonces");
-        assertTrue(authentificationFiltre.shouldNotFilter(requete));
+        assertTrue(!authentificationFiltre.shouldNotFilter(requete));
     }
 
     @Test
-    void testNeDoitPasFiltrerRechercher() {
+    void testDoitFiltrerAnnoncesConducteurGet() {
         MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/rechercher");
+            "/api/annonces/conducteurs/1");
+        assertTrue(!authentificationFiltre.shouldNotFilter(requete));
+    }
+
+    @Test
+    void testDoitFiltrerAnnoncePost() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("POST",
+            "/api/annonces/annoncer");
+        assertTrue(!authentificationFiltre.shouldNotFilter(requete));
+    }
+
+    @Test
+    void testNeDoitPasFiltrerRechercheAnnonces() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
+            "/api/annonces/recherche");
         assertTrue(authentificationFiltre.shouldNotFilter(requete));
     }
 
@@ -95,7 +109,7 @@ class AuthentificationFiltreTest {
     @Test
     void testEnvoyerErrAuthOriginNullEtPasDeconnexion() throws IOException {
         MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces");
+            "/api/annonces/rechercher");
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);

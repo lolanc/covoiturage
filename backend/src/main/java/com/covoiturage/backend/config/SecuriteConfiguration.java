@@ -46,7 +46,8 @@ public class SecuriteConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/annonces/**").permitAll()
+                    .requestMatchers(HttpMethod.GET,
+                        "/api/annonces/recherche").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(
                         authentificationFiltre,
