@@ -28,23 +28,36 @@ export class AuthentificationService {
   }
 
   inscrireUtilisateur(inscription: Inscription): any {
-    return this.http.post<HttpStatusCode>(
-      `${environnement.backendUrl}/api/auth/inscrire`,
-      inscription,
-    );
+    return this.http
+      .post<{
+        message: string;
+        token: string;
+      }>(`${environnement.backendUrl}/api/auth/inscrire`, inscription)
+      .pipe(
+        tap((response) => {
+          if (this.isBrowser()) {
+            localStorage.setItem(this.TOKEN_KEY, response.token);
+          }
+        }),
+      );
   }
   connecterUtilisateur(courriel: string, motDePasse: string): any {
-    return this.http.post<{ message: string; token: string }>(
-      `${environnement.backendUrl}/api/auth/connexion`,
-      { courriel, motDePasse },
-      { withCredentials: true }).pipe(
-      tap(response => {
-        if (this.isBrowser()){
-          localStorage
-            .setItem(this.TOKEN_KEY, response.token);
-        }
-      })
-    );
+    return this.http
+      .post<{
+        message: string;
+        token: string;
+      }>(
+        `${environnement.backendUrl}/api/auth/connexion`,
+        { courriel, motDePasse },
+        { withCredentials: true },
+      )
+      .pipe(
+        tap((response) => {
+          if (this.isBrowser()) {
+            localStorage.setItem(this.TOKEN_KEY, response.token);
+          }
+        }),
+      );
   }
   deconnecterUtilisateur(): any {
     this.nettoyerTokenLocal();
