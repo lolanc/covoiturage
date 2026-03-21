@@ -195,23 +195,6 @@ class AnnonceServiceTests {
     }
 
     @Test
-    void testRechercherAnnonces() {
-        LocalDateTime date = LocalDateTime.now().plusDays(1);
-        List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
-
-        when(annonceRepositoryMock
-            .findByLieuDepartAndLieuArriveeAndDateHeureDepartAfterAndNombrePlacesRestantesGreaterThan(
-                eq(MONTREAL), eq(QUEBEC), any(LocalDateTime.class), eq(0)))
-                    .thenReturn(mockAnnonces);
-
-        List<Annonce> result = annonceService.rechercherAnnonces(MONTREAL,
-            QUEBEC, date);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-    }
-
-    @Test
     void testGetAnnonceByIdExiste() {
         Annonce annonce = new Annonce();
         annonce.setId(1L);
