@@ -20,8 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.service.AnnonceService;
+import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
 
 import jakarta.validation.Valid;
+import java.security.Principal;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
@@ -58,12 +60,14 @@ public class AnnonceController {
      */
     @GetMapping("/{annonceId}/est-passee")
     public ResponseEntity<Boolean> annonceEstPassee(
-            @PathVariable Long annonceId) {
+        @PathVariable
+        Long annonceId) {
         try {
             Annonce annonce = annonceService.getAnnonceById(annonceId);
             boolean estPassee = annonce
-                    .getDateHeureDepart()
-                    .isBefore(LocalDateTime.now());
+                .getDateHeureDepart()
+                .isBefore(LocalDateTime.now());
+
             return ResponseEntity.ok(estPassee);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
@@ -71,20 +75,19 @@ public class AnnonceController {
     }
 
     /**
-     * Publie une nouvelle annonce pour un conducteur identifié par son
-     * prénom et son nom.
+     * Publie une nouvelle annonce pour un conducteur
      *
      * @param annonce annonce à créer
-     * @param prenom  prénom du conducteur
-     * @param nom     nom du conducteur
      * @return réponse HTTP 201 si la création est réussie
      */
     @PostMapping("/annoncer")
     public ResponseEntity<Void> posterUneAnnonce(
-            @Valid @RequestBody Annonce annonce,
-            @RequestParam String prenom,
-            @RequestParam String nom) {
-        this.annonceService.creerAnnonce(annonce, prenom, nom);
+        @Valid @RequestBody
+        Annonce annonce,
+        Principal principal) {
+        String courrielConducteur = UtilitaireAuthentification
+            .extraireCourrielAuthentifie(principal);
+        this.annonceService.creerAnnonce(annonce, courrielConducteur);
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
@@ -96,9 +99,10 @@ public class AnnonceController {
      */
     @GetMapping("/conducteurs/{conducteurId}")
     public ResponseEntity<List<Annonce>> getAnnoncesDuConducteur(
-            @PathVariable Long conducteurId) {
+        @PathVariable
+        Long conducteurId) {
         List<Annonce> annonces = annonceService
-                .getAnnoncesDuConducteur(conducteurId);
+            .getAnnoncesDuConducteur(conducteurId);
         return ResponseEntity.ok(annonces);
     }
 
@@ -106,26 +110,22 @@ public class AnnonceController {
      * Recherche des annonces selon un lieu de départ, un lieu d'arrivée
      * et une date de départ.
      *
-     * @param depart  lieu de départ recherché
-     * @param arrivee lieu d'arrivée recherché
-     * @param date    date de départ recherchée
-     * @return liste des annonces correspondantes
+     * @param lieuDepart  lieu de départ recherché
+     * @param lieuArrivee lieu d'arrivée recherché
+     * @param date        date et heure de départ recherchées
+     * @return réponse HTTP 200 contenant les annonces correspondantes
      */
     @GetMapping("/recherche")
-    public List<Annonce> rechercherAnnonces(
-        @RequestParam(value = "depart", required = false) String depart,
-        @RequestParam(value = "lieuDepart", required = false) String lieuDepart,
-        @RequestParam(value = "arrivee", required = false) String arrivee,
-        @RequestParam(value ="lieuArrivee", required = false)String lieuArrivee,
-        @RequestParam String date) {
-
-        String dep = depart != null ? depart : lieuDepart;
-        String arr = arrivee != null ? arrivee : lieuArrivee;
-
-        String datePropre = date.contains("T") ? date.split("T")[0] : date;
-        LocalDate localDate = LocalDate.parse(datePropre);
-
-        return annonceService.rechercherAnnonces(dep, arr, localDate);
+    public ResponseEntity<List<Annonce>> rechercherAnnonces(
+        @RequestParam
+        String lieuDepart,
+        @RequestParam
+        String lieuArrivee,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+        LocalDateTime date) {
+        List<Annonce> annonces = annonceService.rechercherAnnonces(
+            lieuDepart, lieuArrivee, date);
+        return ResponseEntity.ok(annonces);
     }
 
     /**
@@ -136,7 +136,8 @@ public class AnnonceController {
      */
     @GetMapping("/{idAnnonce}")
     public ResponseEntity<Annonce> rechercherDetailAnnonce(
-            @PathVariable Long idAnnonce) {
+        @PathVariable
+        Long idAnnonce) {
         Annonce annonce = annonceService.getAnnonceById(idAnnonce);
         return ResponseEntity.ok(annonce);
     }
@@ -149,9 +150,10 @@ public class AnnonceController {
      */
     @GetMapping("/conducteurs/{conducteurId}/actives")
     public ResponseEntity<List<Annonce>> getAnnoncesActivesDuConducteur(
-            @PathVariable Long conducteurId) {
+        @PathVariable
+        Long conducteurId) {
         List<Annonce> annonces = annonceService
-                .getAnnoncesActivesDuConducteur(conducteurId);
+            .getAnnoncesActivesDuConducteur(conducteurId);
         return ResponseEntity.ok(annonces);
     }
 
@@ -164,8 +166,10 @@ public class AnnonceController {
      */
     @PutMapping("/{idAnnonce}")
     public ResponseEntity<?> modifierAnnonce(
-            @PathVariable Long idAnnonce,
-            @Valid @RequestBody Annonce annonceModifiee) {
+        @PathVariable
+        Long idAnnonce,
+        @Valid @RequestBody
+        Annonce annonceModifiee) {
         annonceService.modifierAnnonce(idAnnonce, annonceModifiee);
         return ResponseEntity.ok().build();
     }
@@ -178,7 +182,8 @@ public class AnnonceController {
      */
     @DeleteMapping("/{idAnnonce}")
     public ResponseEntity<Void> supprimerAnnonce(
-            @PathVariable Long idAnnonce) {
+        @PathVariable
+        Long idAnnonce) {
         annonceService.supprimerAnnonce(idAnnonce);
         return ResponseEntity.noContent().build();
     }

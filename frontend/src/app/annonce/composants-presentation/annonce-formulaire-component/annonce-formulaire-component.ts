@@ -2,7 +2,7 @@ import { Component, Input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { Annonce, PublicationAnnonce } from '../../models/annonce.model';
+import { Annonce } from '../../models/annonce.model';
 
 @Component({
   selector: 'app-annonce-formulaire-component',
@@ -12,15 +12,13 @@ import { Annonce, PublicationAnnonce } from '../../models/annonce.model';
   styleUrls: ['./annonce-formulaire-component.css'],
 })
 export class AnnonceFormulaireComponent {
-  publier = output<PublicationAnnonce>();
+  publier = output<Annonce>();
   dateMinimale: string = new Date().toISOString().split('T')[0];
   @Input() suggestionsLieux: any = { type: '', donnees: [] };
   chercherLieu = output<{ type: string; requete: string }>();
   private formulaireCourant?: NgForm;
 
   donneesFormulaire = {
-    prenom: '',
-    nom: '',
     depart: '',
     arrivee: '',
     date: '',
@@ -69,19 +67,11 @@ export class AnnonceFormulaireComponent {
       description: this.donneesFormulaire.description ?? null,
     };
 
-    const publication: PublicationAnnonce = {
-      annonce,
-      prenomConducteur: this.donneesFormulaire.prenom.trim(),
-      nomConducteur: this.donneesFormulaire.nom.trim(),
-    };
-
-    this.publier.emit(publication);
+    this.publier.emit(annonce);
   }
 
   reinitialiserFormulaire(form?: NgForm): void {
     this.donneesFormulaire = {
-      prenom: '',
-      nom: '',
       depart: '',
       arrivee: '',
       date: '',

@@ -2,15 +2,20 @@ import { Component, output } from '@angular/core';
 import { Inscription } from '../../models/authentification.model';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Car, LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-creer-compte-formulaire-component',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, LucideAngularModule],
   templateUrl: './creer-compte-formulaire-component.html',
   styleUrl: './creer-compte-formulaire-component.css',
 })
 export class CreerCompteFormulaireComponent {
+  readonly icones = {
+    car: Car,
+  };
+
   donneesFormulaire = {
     prenom: '',
     nom: '',

@@ -37,39 +37,6 @@ class UtilisateurServiceTest {
     private static final String EMAIL_JEAN = "jean.tremblay@gmail.com";
     private static final Long ID_TEST = 42L;
 
-    // ========== TESTS SERVICE ==========
-
-    @Test
-    void testRechercherOuCreerUtilisateurUtilisateurExistant() {
-        when(utilisateurRepositoryMock.findByPrenomAndNom(PRENOM_OLIVIER,
-            NOM_DESJARDINS)).thenReturn(
-                new Utilisateur(PRENOM_OLIVIER, NOM_DESJARDINS, EMAIL_OLIVIER));
-
-        Utilisateur utilisateur = utilisateurService
-            .rechercherOuCreerUtilisateur(PRENOM_OLIVIER, NOM_DESJARDINS);
-
-        assertEquals(PRENOM_OLIVIER, utilisateur.getPrenom());
-        assertEquals(NOM_DESJARDINS, utilisateur.getNom());
-        assertEquals(EMAIL_OLIVIER, utilisateur.getEmail());
-        verify(utilisateurRepositoryMock, never()).save(any());
-    }
-
-    @Test
-    void testRechercherOuCreerUtilisateurUtilisateurInexistant() {
-        when(utilisateurRepositoryMock.findByPrenomAndNom(PRENOM_MARIE,
-            NOM_DUBOIS)).thenReturn(null);
-
-        Utilisateur utilisateur = utilisateurService
-            .rechercherOuCreerUtilisateur(PRENOM_MARIE, NOM_DUBOIS);
-
-        assertEquals(PRENOM_MARIE, utilisateur.getPrenom());
-        verify(utilisateurRepositoryMock)
-            .save(argThat(utilisateurSauvegarde -> utilisateurSauvegarde
-                .getPrenom().equals(PRENOM_MARIE)
-                && utilisateurSauvegarde.getNom().equals(NOM_DUBOIS)
-                && utilisateurSauvegarde.getEmail().equals(EMAIL_MARIE)));
-    }
-
     // ========== TESTS GETTERS/SETTERS ==========
 
     @Test

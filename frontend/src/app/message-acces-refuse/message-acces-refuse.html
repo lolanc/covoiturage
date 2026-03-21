@@ -1,0 +1,31 @@
+<div class="modale-acces max-w-md">
+  <div class="header-blanc">
+    <button class="bouton-fermer" (click)="fermer()">
+      <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
+    </button>
+
+    <div class="icone-conteneur">
+      <lucide-icon name="car" class="icone-voiture"></lucide-icon>
+    </div>
+
+    <h2 class="titre-modale">Accès Membre GoRide</h2>
+  </div>
+
+  <div class="corps-modale">
+    <p class="description">
+      Pour garantir la qualité et la sécurité de notre plateforme, l'accès à
+      cette section est réservé aux membres authentifiés.
+    </p>
+
+    <div class="actions">
+      <button class="bouton-noir" (click)="allerInscription()">
+        Rejoindre GoRide
+      </button>
+      <button class="bouton-contour" (click)="allerConnexion()">
+        Se Connecter
+      </button>
+    </div>
+
+    <p class="signature">GoRide — Plateforme de Covoiturage</p>
+  </div>
+</div>

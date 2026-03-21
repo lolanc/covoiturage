@@ -7,7 +7,9 @@
 .conteneur-page-inscription {
   display: flex;
   min-height: 100dvh;
-  background-color: white;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--color-bg);
 }
 
 @media (min-width: 1024px) {
@@ -29,35 +31,48 @@
 
 .inscription-formulaire-section {
   width: 100%;
-  padding: 1rem;
+  max-width: 36rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin: auto;
+  margin: auto 0;
 }
 
 @media (min-width: 1024px) {
   .inscription-formulaire-section {
-    width: 50%;
-    padding: 1.25rem 2rem;
+    width: 100%;
+    max-width: 40rem;
+  }
+}
+
+.conteneur-formulaire-inscription {
+  width: 100%;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-card);
+  padding: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .conteneur-formulaire-inscription {
+    padding: 1.5rem;
   }
 }
 
 .formulaire-header {
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .lien-retour {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.875rem;
   color: #6b7280;
   text-decoration: none;
   transition: color 0.2s;
-  font-size: 1.5rem;
+  font-size: 1.1rem;
   cursor: pointer;
-  padding: 1rem 0rem 2rem 1rem;
+  padding: 0.25rem 0.25rem 1rem;
 }
 
 .lien-retour:hover {
@@ -65,12 +80,29 @@
 }
 
 .formulaire-corps {
-  max-width: 28rem;
+  max-width: 32rem;
   width: 100%;
+  margin: 0 auto;
 }
 
 .titre-bloc {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.logo-boite-inscription {
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 1rem;
+  border-radius: 9999px;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icone-logo-inscription {
+  color: #ffffff;
 }
 
 .formulaire-champs {
@@ -93,9 +125,11 @@
 .icone-champ {
   position: absolute;
   left: 1rem;
-  top: 50%;
+  top: 1.5rem;
   transform: translateY(-50%);
   color: #9ca3af;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .champ-saisie-icone {

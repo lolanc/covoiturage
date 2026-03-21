@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReservationComponent } from './reservation-component';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 /**
  * Suite de tests pour ReservationComponent.
@@ -14,7 +15,8 @@ describe('ReservationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReservationComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting()
+        ,provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReservationComponent);

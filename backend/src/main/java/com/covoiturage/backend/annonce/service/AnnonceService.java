@@ -1,6 +1,6 @@
 package com.covoiturage.backend.annonce.service;
 
-import java.time.LocalDate;
+import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -21,7 +21,6 @@ import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.trajet.model.Trajet;
 import com.covoiturage.backend.trajet.repository.TrajetRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
-import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
 /**
  * Service métier responsable de la gestion des annonces de covoiturage.
@@ -32,10 +31,7 @@ import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 @Service
 public class AnnonceService {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(AnnonceService.class);
-
-    private final UtilisateurService utilisateurService;
+    private final UtilisateurRepository utilisateurRepository;
     private final AnnonceRepository annonceRepository;
     private final TrajetRepository trajetRepository;
     private final ReservationRepository reservationRepository;
@@ -44,40 +40,36 @@ public class AnnonceService {
      * Constructeur du service Annonce.
      *
      * @param annonceRepository     repository des annonces
-     * @param utilisateurService    service de gestion des utilisateurs
+     * @param utilisateurRepository repository de gestion des utilisateurs
      * @param trajetRepository      repository des trajets
      * @param reservationRepository repository des réservations
      */
     public AnnonceService(
-            AnnonceRepository annonceRepository,
-            UtilisateurService utilisateurService,
-            TrajetRepository trajetRepository,
-            ReservationRepository reservationRepository) {
+        AnnonceRepository annonceRepository,
+        TrajetRepository trajetRepository,
+        UtilisateurRepository utilisateurRepository,
+        ReservationRepository reservationRepository) {
         this.annonceRepository = annonceRepository;
-        this.utilisateurService = utilisateurService;
+        this.utilisateurRepository = utilisateurRepository;
         this.trajetRepository = trajetRepository;
         this.reservationRepository = reservationRepository;
     }
 
     /**
-     * Crée une annonce après validation des données métier :
-     * <ul>
-     *     <li>Les lieux de départ et d'arrivée doivent être différents</li>
-     *     <li>La date ne doit pas être passée</li>
-     *     <li>Le conducteur ne doit pas avoir de trajet en conflit</li>
-     * </ul>
+     * Crée une annonce après validation des données métier : les lieux de
+     * départ et d'arrivée doivent être différents, la date ne doit pas être
+     * passée, le conducteur ne doit pas avoir de trajet en conflit horaire
      *
-     * @param annonce annonce à créer
-     * @param prenom  prénom du conducteur
-     * @param nom     nom du conducteur
+     * @param annonce            annonce à créer
+     * @param courrielConducteur courriel du conducteur publiant l'annonce
      * @throws LieuxIdentiquesException      si les lieux sont identiques
      * @throws DatePasseeException           si la date est passée
      * @throws ChevauchementTrajetsException si un conflit de trajet existe
      */
-    public void creerAnnonce(Annonce annonce, String prenom, String nom) {
+    public void creerAnnonce(Annonce annonce, String courrielConducteur) {
 
         if (annonce.getLieuDepart()
-                .equalsIgnoreCase(annonce.getLieuArrivee())) {
+            .equalsIgnoreCase(annonce.getLieuArrivee())) {
             throw new LieuxIdentiquesException();
         }
 
@@ -86,13 +78,13 @@ public class AnnonceService {
         }
 
         if (!validerLieuxTrajet(
-                annonce.getLieuDepart(),
-                annonce.getLieuArrivee())) {
+            annonce.getLieuDepart(),
+            annonce.getLieuArrivee())) {
             throw new LieuxIdentiquesException();
         }
 
-        Utilisateur conducteur = this.utilisateurService
-                .rechercherOuCreerUtilisateur(prenom, nom);
+        Utilisateur conducteur = this.utilisateurRepository
+            .findByEmail(courrielConducteur);
 
         if (!verifierChevauchementTrajets(annonce, conducteur)) {
             throw new ChevauchementTrajetsException();
@@ -112,54 +104,43 @@ public class AnnonceService {
      * @param lieuArrivee lieu d'arrivée
      * @return true si les lieux sont différents, sinon false
      */
-    private boolean validerLieuxTrajet(
-            String lieuDepart, String lieuArrivee) {
+    private boolean validerLieuxTrajet(String lieuDepart,
+        String lieuArrivee) {
         return !lieuDepart.equalsIgnoreCase(lieuArrivee);
     }
 
     /**
      * Vérifie l'absence de chevauchement de trajets pour un conducteur.
      * <p>
-     * La vérification est faite dans une fenêtre de ±2 heures autour
-     * de la date de départ de l'annonce.
+     * La vérification est faite dans une fenêtre de ±2 heures autour de la date
+     * de départ de l'annonce.
      *
      * @param annonce    annonce à vérifier
      * @param conducteur conducteur concerné
      * @return true si aucun chevauchement n'est détecté, sinon false
      */
-    private boolean verifierChevauchementTrajets(
-            Annonce annonce, Utilisateur conducteur) {
+    private boolean verifierChevauchementTrajets(Annonce annonce,
+        Utilisateur conducteur) {
         return this.annonceRepository
-                .findByConducteurIdAndDateHeureDepartBetween(
-                        conducteur.getId(),
-                        annonce.getDateHeureDepart().minusHours(2),
-                        annonce.getDateHeureDepart().plusHours(2))
-                .isEmpty();
+            .findByConducteurIdAndDateHeureDepartBetween(
+                conducteur.getId(),
+                annonce.getDateHeureDepart().minusHours(2),
+                annonce.getDateHeureDepart().plusHours(2))
+            .isEmpty();
     }
 
-/**
-* Recherche des annonces selon les critères de trajet et de date,
-* en excluant les annonces sans places disponibles.
-*
-* Le lieu saisi peut provenir de l'autocomplete Photon et contenir
-* un label complet comme "Montréal, Québec, Canada". On extrait
-* uniquement le premier segment (le nom de la ville) pour faire
-* correspondre les valeurs stockées en base.
-*
-* @param depart  lieu de départ (potentiellement un label Photon)
-* @param arrivee lieu d'arrivée (potentiellement un label Photon)
-* @param date    date de départ souhaitée
-* @return liste des annonces correspondantes triées par heure de départ
-*/
-    public List<Annonce> rechercherAnnonces(
-                String lieuDepart, String lieuArrivee, LocalDate date) {
-
-        String villeDepart = extraireVille(lieuDepart);
-        String villeArrivee = extraireVille(lieuArrivee);
-
-        LocalDateTime debut = date.atStartOfDay();
-        LocalDateTime fin = date.atTime(23, 59, 59);
-
+    /**
+     * Recherche des annonces selon les critères de trajet et de date, en
+     * excluant les annonces sans places disponibles.
+     *
+     * @param lieuDepart  lieu de départ
+     * @param lieuArrivee lieu d'arrivée
+     * @param date        date minimale de départ
+     * @return liste des annonces correspondantes avec des places disponibles
+     */
+    public List<Annonce> rechercherAnnonces(String lieuDepart,
+        String lieuArrivee,
+        LocalDateTime date) {
         return annonceRepository
         .rechercherFlexible(villeDepart, villeArrivee, debut, fin);
     }
@@ -210,13 +191,12 @@ public class AnnonceService {
      */
     public Annonce getAnnonceById(Long idAnnonce) {
         return annonceRepository.findById(idAnnonce)
-                .orElseThrow(() ->
-                        new RuntimeException("Annonce non trouvée"));
+            .orElseThrow(() -> new RuntimeException("Annonce non trouvée"));
     }
 
     /**
-     * Récupère les annonces actives d'un conducteur.
-     * Une annonce est active si elle n'a pas de trajets terminés.
+     * Récupère les annonces actives d'un conducteur. Une annonce est active si
+     * elle n'a pas de trajets terminés.
      *
      * @param conducteurId identifiant du conducteur
      * @return liste des annonces actives
@@ -225,23 +205,23 @@ public class AnnonceService {
             Long conducteurId) {
 
         List<Annonce> annonces = annonceRepository
-                .findByConducteurId(conducteurId);
+            .findByConducteurId(conducteurId);
 
         List<Trajet> trajetsTermines = trajetRepository
-                .findTrajetsTerminesParAnnonceConducteur(conducteurId);
+            .findTrajetsTerminesParAnnonceConducteur(conducteurId);
 
         Set<Long> idsAnnoncesTerminees = trajetsTermines.stream()
-                .map(t -> t.getReservationAcceptee().getAnnonce().getId())
-                .collect(Collectors.toSet());
+            .map(t -> t.getReservationAcceptee().getAnnonce().getId())
+            .collect(Collectors.toSet());
 
         return annonces.stream()
-                .filter(a -> !idsAnnoncesTerminees.contains(a.getId()))
-                .toList();
+            .filter(a -> !idsAnnoncesTerminees.contains(a.getId()))
+            .toList();
     }
 
     /**
-     * Modifie une annonce existante si la modification est faite
-     * au moins 72 heures avant la date de départ.
+     * Modifie une annonce existante si la modification est faite au moins 72
+     * heures avant la date de départ.
      *
      * @param idAnnonce       identifiant de l'annonce à modifier
      * @param annonceModifiee nouvelles informations de l'annonce
@@ -275,10 +255,8 @@ public class AnnonceService {
 
         int nouveauNombrePlaces = annonceModifiee.getNombrePlacesTotal();
 
-        List<Reservation> reservationsAcceptees =
-                reservationRepository
-                        .findReservationsAccepteesParAnnoncePourReduction(
-                                idAnnonce);
+        List<Reservation> reservationsAcceptees = reservationRepository
+            .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
 
         int placesAcceptees = 0;
         for (Reservation reservation : reservationsAcceptees) {
@@ -313,10 +291,8 @@ public class AnnonceService {
 
         int nouvellesPlacesAcceptees = 0;
 
-        List<Reservation> reservationsApres =
-                reservationRepository
-                        .findReservationsAccepteesParAnnoncePourReduction(
-                                idAnnonce);
+        List<Reservation> reservationsApres = reservationRepository
+            .findReservationsAccepteesParAnnoncePourReduction(idAnnonce);
 
         for (Reservation reservation : reservationsApres) {
             nouvellesPlacesAcceptees += reservation.getNombrePlaces();
@@ -349,8 +325,8 @@ public class AnnonceService {
                 .orElseThrow(
                         () -> new RuntimeException("Annonce introuvable"));
 
-        List<Reservation> reservations =
-                reservationRepository.findByAnnonceId(idAnnonce);
+        List<Reservation> reservations = reservationRepository
+            .findByAnnonceId(idAnnonce);
 
         for (Reservation reservation : reservations) {
             reservation.setStatut("REFUSEE");

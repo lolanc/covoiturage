@@ -6,7 +6,12 @@ import {
   provideZoneChangeDetection,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import {
+  HTTP_INTERCEPTORS,
+  provideHttpClient,
+  withFetch,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeFrCa from '@angular/common/locales/fr-CA';
 import {
@@ -33,20 +38,27 @@ import {
   provideClientHydration,
   withEventReplay,
 } from '@angular/platform-browser';
+import { MatDialogModule } from '@angular/material/dialog';
 import { routes } from './app.routes';
+import { IntercepteurRequete } from './authentification/intercepteur/intercepteur-requete';
 
 registerLocaleData(localeFrCa);
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptorsFromDi()),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: IntercepteurRequete,
+      multi: true,
+    },
     provideClientHydration(withEventReplay()),
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     { provide: LOCALE_ID, useValue: 'fr-CA' },
     importProvidersFrom(
+      MatDialogModule,
       LucideAngularModule.pick({
         MapPin,
         Calendar,

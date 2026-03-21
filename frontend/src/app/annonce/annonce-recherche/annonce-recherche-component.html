@@ -121,4 +121,44 @@
       </app-annonce-carte-component>
     </div>
   </ng-template>
+  <!-- Pop up-->
+  <div class="modale-overlay" *ngIf="afficherLoginPopup">
+  <div class="modale-carte">
+    <button class="modale-fermer" (click)="afficherLoginPopup = false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6L6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+    <--login pop-up-->
+  <div class="modale-overlay" *ngIf="afficherLoginPopup">
+    <div class="modale-carte">
+      <button class="modale-fermer" (click)="afficherLoginPopup = false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="modale-contenu">
+        <div class="modale-icone">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round-key-icon lucide-user-round-key"><path d="M19 11v6"/><path d="M19 13h2"/><path d="M2 21a8 8 0 0 1 12.868-6.349"/><circle cx="10" cy="8" r="5"/><circle cx="19" cy="19" r="2"/></svg>
+        </div>
+
+        <h3 class="modale-titre">Identification</h3>
+        <p class="modale-texte">
+          Veuillez vous connecter à votre compte pour effectuer une réservation.
+        </p>
+
+        <div class="modale-actions">
+          <button type="button" class="modale-bouton modale-bouton-secondaire" (click)="afficherLoginPopup = false">
+            Plus tard
+          </button>
+          <button type="button" class="modale-bouton modale-bouton-primaire" (click)="goToLogin()">
+            Se connecter
+          </button>
+        </div>
+        <a routerLink="/inscription">Pas de compte? Inscrivez-vous </a>
+      </div>
+    </div>
+  </div>
 </div>

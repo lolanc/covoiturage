@@ -1,0 +1,67 @@
+
+h2  {
+  font-size: var(--text-page);
+  line-height: 2.25rem;
+  font-weight: var(--title-weight);
+  color: #111827;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+.page-connexion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 100px;
+  padding-bottom: 60px;
+  min-height: calc(100vh - 60px);
+  background: var(--color-bg);
+  box-sizing: border-box;
+}
+
+.page-connexion h2 {
+  font-family: var(--font-family);
+  font-size: var(--text-page);
+  font-weight: var(--title-weight);
+  letter-spacing: var(--title-letter-spacing);
+  color: var(--color-text-primary);
+  margin: 0 0 32px 0;
+}
+
+.erreur-container p {
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+  margin: 12px 0 0;
+  min-height: 1.4em;
+  text-align: center;
+}
+
+
+@media (max-width: 1200px) {
+  .page-connexion {
+    padding-top: 48px;
+  }
+
+  .page-connexion h2 {
+    font-size: 32px;
+    margin-bottom: 24px;
+  }
+}
+
+.lien-retour {
+  display: block;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-decoration: none;
+  transition: color 0.2s;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 1rem 0rem 2rem 1rem;
+  
+}
+
+.lien-retour:hover {
+  color: black;
+}

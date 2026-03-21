@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
 import { AuthentificationPageComponent } from './authentification-page-component';
 
@@ -8,7 +10,8 @@ describe('AuthentificationPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AuthentificationPageComponent]
+      imports: [AuthentificationPageComponent],
+      providers: [provideHttpClient(), provideRouter([])]
     })
       .compileComponents();
 

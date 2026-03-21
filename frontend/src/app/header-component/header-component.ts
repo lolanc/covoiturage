@@ -1,17 +1,45 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { LucideAngularModule } from 'lucide-angular';
+import {
+  Car,
+  ChevronDown,
+  CirclePlus,
+  History,
+  LayoutGrid,
+  LogIn,
+  LogOut,
+  LucideAngularModule,
+  Search,
+  User,
+  UserPlus,
+  X,
+} from 'lucide-angular';
 import { CommonModule } from '@angular/common';
+import { AuthentificationService } from '../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-header-component',
   standalone: true,
   templateUrl: './header-component.html',
   styleUrls: ['./header-component.css'],
-  imports: [LucideAngularModule, CommonModule],
+  imports: [LucideAngularModule, CommonModule, RouterLink],
 })
 export class HeaderComponent implements OnInit {
+  readonly icones = {
+    car: Car,
+    chevronDown: ChevronDown,
+    circlePlus: CirclePlus,
+    history: History,
+    layoutGrid: LayoutGrid,
+    logIn: LogIn,
+    logOut: LogOut,
+    search: Search,
+    user: User,
+    userPlus: UserPlus,
+    x: X,
+  };
+
   menusDeroulants = {
     conducteur: false,
     passager: false,
@@ -22,7 +50,10 @@ export class HeaderComponent implements OnInit {
   urlActuelle = '';
   @Output() deconnexionConfirmee = new EventEmitter<void>();
 
-  constructor(private readonly routeur: Router) {
+  constructor(
+    private readonly routeur: Router,
+    private readonly authentificationService: AuthentificationService,
+  ) {
     this.routeur.events
       .pipe(filter((evenement) => evenement instanceof NavigationEnd))
       .subscribe((evenement: any) => {
@@ -69,6 +100,10 @@ export class HeaderComponent implements OnInit {
     return this.routeNormalisee() === '/historique';
   }
 
+  utilisateurConnecte(): boolean {
+    return this.authentificationService.estConnecte();
+  }
+
   confirmerDeconnexion(): void {
     this.afficherModaleDeconnexion = true;
     this.menusDeroulants.utilisateur = false;
@@ -77,5 +112,9 @@ export class HeaderComponent implements OnInit {
   validerDeconnexion(): void {
     this.afficherModaleDeconnexion = false;
     this.deconnexionConfirmee.emit();
+    this.authentificationService.deconnecterUtilisateur().subscribe({
+      next: () => this.routeur.navigate(['/connexion']),
+      error: () => this.routeur.navigate(['/connexion']),
+    });
   }
 }

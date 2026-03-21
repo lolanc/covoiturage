@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environnement } from '../../../environnements/environnements';
-import { PublicationAnnonce, Annonce } from '../models/annonce.model';
+import { Annonce } from '../models/annonce.model';
 
 export interface Utilisateur {
   id: number;
@@ -26,6 +26,7 @@ export class AnnonceService {
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
     return this.http.get<Annonce[]>(
       `${this.apiUrl}/conducteurs/${conducteurId}`,
+      
     );
   }
 
@@ -39,21 +40,10 @@ export class AnnonceService {
     return this.http.get<Annonce>(`${this.apiUrl}/${idAnnonce}`);
   }
 
-  publierAnnonce(
-    annonceFormee: PublicationAnnonce,
-  ): Observable<HttpResponse<void>> {
-    const params = new HttpParams()
-      .set('prenom', annonceFormee.prenomConducteur)
-      .set('nom', annonceFormee.nomConducteur);
-
-    return this.http.post<void>(
-      `${this.apiUrl}/annoncer`,
-      annonceFormee.annonce,
-      {
-        params,
-        observe: 'response',
-      },
-    );
+  publierAnnonce(annonceFormee: Annonce): Observable<HttpResponse<void>> {
+    return this.http.post<void>(`${this.apiUrl}/annoncer`, annonceFormee, {
+      observe: 'response',
+    });
   }
 
   rechercher(
