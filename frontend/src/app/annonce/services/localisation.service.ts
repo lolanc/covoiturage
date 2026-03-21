@@ -33,9 +33,6 @@ export class LocalisationService {
               console.log('Photon props:', JSON.stringify(p)); 
               const parties = [p.name, p.state, p.country].filter(Boolean);
 
-            // Pour une adresse : p.city = "Montréal"
-            // Pour une ville  : p.name = "Montréal"
-            // p.city est null pour les résultats de type ville
               const ville = p.city ?? p.name ?? '';
 
               return {
