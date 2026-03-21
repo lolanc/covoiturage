@@ -42,6 +42,25 @@ export class AnnonceComponent implements OnInit {
 
   constructor(private readonly annonceService: AnnonceService) {}
 
+  extraireVille(lieuComplet: string): string {
+    if (!lieuComplet) return '';
+
+    const partieVille = lieuComplet.split('—')[0]?.trim() || '';
+    return partieVille.toUpperCase();
+  }
+
+  extrairePointRencontre(lieuComplet: string): string {
+    if (!lieuComplet) return '';
+
+    const parties = lieuComplet.split('—');
+
+    if (parties.length > 1) {
+      return parties[1].trim();
+    }
+
+    return lieuComplet;
+  }
+
   ngOnInit(): void {
     this.chargerAnnonces();
   }
