@@ -1,4 +1,5 @@
 <app-header-component></app-header-component>
+
 <div class="page">
   <div class="header">
     <h1 class="title">Mes Annonces</h1>
@@ -17,6 +18,7 @@
       </div>
 
       <div class="routeBlock">
+        <!-- DÉPART -->
         <div class="row">
           <div class="icon depart">
             <svg viewBox="0 0 24 24">
@@ -25,12 +27,15 @@
               />
             </svg>
           </div>
+
           <div>
             <div class="smallLabel">DÉPART</div>
+
             <div class="place">{{ a.lieuDepart }}</div>
           </div>
         </div>
 
+        <!-- ARRIVÉE -->
         <div class="row">
           <div class="icon arrivee">
             <svg viewBox="0 0 24 24">
@@ -39,12 +44,15 @@
               />
             </svg>
           </div>
+
           <div>
             <div class="smallLabel">ARRIVÉE</div>
             <div class="place">{{ a.lieuArrivee }}</div>
           </div>
         </div>
       </div>
+
+      <!-- FIN routeBlock -->
 
       <div class="divider"></div>
 
@@ -65,12 +73,15 @@
           {{ a.nombrePlacesRestantes }}/{{ a.nombrePlacesTotal }} places
           restantes
         </div>
+
         <div class="actionsAnnonce">
           <button class="btnGerer" [routerLink]="['/gerer-annonce', a.id]">
             Gérer l'annonce
           </button>
         </div>
       </div>
+
+      <!-- Description -->
 
       <div *ngIf="a.description" class="descSection">
         <button type="button" class="descToggle" (click)="toggleDesc(i)">
@@ -81,6 +92,9 @@
           {{ a.description }}
         </div>
       </div>
+
+
+      <!-- Réservations -->
 
       <div class="reservationsToggleContainer">
         <button
@@ -93,6 +107,7 @@
               ? '▲ Masquer les réservations'
               : '▼ Voir les réservations'
           }}
+
           <span
             class="reservationsBadge"
             *ngIf="!isReservationsOpen(i) && getTotalReservations(a.id) > 0"
@@ -108,7 +123,7 @@
         </div>
 
         <div *ngIf="!isLoadingReservations(a.id)">
-          <!-- Réservations EN ATTENTE -->
+          <!-- EN ATTENTE -->
           <div
             *ngIf="getReservations(a.id).enAttente.length > 0"
             class="reservationsGroup"
@@ -126,15 +141,15 @@
                   <div class="reservationAvatar">
                     {{ res.passager.prenom[0] }}{{ res.passager.nom[0] }}
                   </div>
+
                   <div>
                     <div class="reservationName">
                       {{ res.passager.prenom }} {{ res.passager.nom }}
                     </div>
+
                     <div class="reservationPlaces">
-                      {{ res.nombrePlaces }} place<span
-                        *ngIf="res.nombrePlaces > 1"
-                        >s</span
-                      >
+                      {{ res.nombrePlaces }} place
+                      <span *ngIf="res.nombrePlaces > 1">s</span>
                     </div>
                   </div>
                 </div>
@@ -147,6 +162,7 @@
                 >
                   Accepter
                 </button>
+
                 <button
                   class="btnRefuse"
                   (click)="refuserReservation(res.idReservation, a.id)"
@@ -157,7 +173,7 @@
             </div>
           </div>
 
-          <!-- Réservations ACCEPTÉES -->
+          <!-- ACCEPTÉES -->
           <div
             *ngIf="getReservations(a.id).acceptees.length > 0"
             class="reservationsGroup"
@@ -175,28 +191,33 @@
                   <div class="reservationAvatar">
                     {{ res.passager.prenom[0] }}{{ res.passager.nom[0] }}
                   </div>
+
                   <div>
                     <div class="reservationName">
                       {{ res.passager.prenom }} {{ res.passager.nom }}
                     </div>
+
                     <div class="reservationPlaces">
-                      {{ res.nombrePlaces }} place<span
-                        *ngIf="res.nombrePlaces > 1"
-                        >s</span
-                      >
+                      {{ res.nombrePlaces }} place
+                      <span *ngIf="res.nombrePlaces > 1">s</span>
                     </div>
                   </div>
                 </div>
+
                 <div class="reservationStatusBadge">Acceptée</div>
               </div>
             </div>
           </div>
+
+
+          <!-- VIDE -->
 
           <div *ngIf="peutTerminerTrajet(a)" class="terminerTrajetSection">
             <button class="btnTerminerTrajet" (click)="ouvrirModalPresence(a)">
               ✓ Terminer le trajet
             </button>
           </div>
+
 
           <div
             *ngIf="

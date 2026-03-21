@@ -30,12 +30,7 @@
         </div>
 
         <p class="policy-text">
-          Le conducteur peut supprimer son annonce jusqu'à 2 heures avant le
-          départ.
-        </p>
-
-        <p class="policy-error" *ngIf="!peutSupprimer">
-          Suppression impossible : moins de 2 heures avant le départ.
+          Le conducteur peut supprimer son annonce à tout moment.
         </p>
       </div>
 
@@ -79,7 +74,6 @@
         <button
           type="button"
           class="btn btn-delete"
-          [disabled]="!peutSupprimer"
           (click)="supprimerAnnonce()"
         >
           Supprimer l'annonce

@@ -54,7 +54,7 @@ export class GererAnnonceComponent implements OnInit {
     const differenceHeures = differenceMillisecondes / (1000 * 60 * 60);
 
     this.peutModifier = differenceHeures >= 72;
-    this.peutSupprimer = differenceHeures >= 2;
+    this.peutSupprimer = true;
   }
 
   allerModifierAnnonce(): void {
@@ -66,10 +66,6 @@ export class GererAnnonceComponent implements OnInit {
   }
 
   supprimerAnnonce(): void {
-    if (!this.peutSupprimer) {
-      return;
-    }
-
     const confirmation = confirm(
       'Voulez-vous vraiment supprimer cette annonce ?',
     );
