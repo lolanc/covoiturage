@@ -17,7 +17,11 @@ export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
 
-  { path: 'inscription', component: CreerCompteComponent },
+  {
+    path: 'inscription',
+    component: CreerCompteComponent,
+    canActivate: [inviteGuard],
+  },
   {
     path: 'connexion',
     component: AuthentificationPageComponent,
