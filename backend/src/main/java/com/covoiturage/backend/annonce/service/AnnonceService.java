@@ -137,22 +137,22 @@ public class AnnonceService {
                 .isEmpty();
     }
 
-    /**
-     * Recherche des annonces selon les critères de trajet et de date,
-     * en excluant les annonces sans places disponibles.
-     *
-     * Le lieu saisi peut provenir de l'autocomplete Photon et contenir
-     * un label complet comme "Montréal, Québec, Canada". On extrait
-     * uniquement le premier segment (le nom de la ville) pour faire
-     * correspondre les valeurs stockées en base.
-     *
-     * @param depart  lieu de départ (potentiellement un label Photon)
-     * @param arrivee lieu d'arrivée (potentiellement un label Photon)
-     * @param date    date de départ souhaitée
-     * @return liste des annonces correspondantes triées par heure de départ
-     */
-        public List<Annonce> rechercherAnnonces(
-        String lieuDepart, String lieuArrivee, LocalDate date) {
+/**
+* Recherche des annonces selon les critères de trajet et de date,
+* en excluant les annonces sans places disponibles.
+*
+* Le lieu saisi peut provenir de l'autocomplete Photon et contenir
+* un label complet comme "Montréal, Québec, Canada". On extrait
+* uniquement le premier segment (le nom de la ville) pour faire
+* correspondre les valeurs stockées en base.
+*
+* @param depart  lieu de départ (potentiellement un label Photon)
+* @param arrivee lieu d'arrivée (potentiellement un label Photon)
+* @param date    date de départ souhaitée
+* @return liste des annonces correspondantes triées par heure de départ
+*/
+    public List<Annonce> rechercherAnnonces(
+                String lieuDepart, String lieuArrivee, LocalDate date) {
 
         String villeDepart = extraireVille(lieuDepart);
         String villeArrivee = extraireVille(lieuArrivee);
@@ -162,7 +162,7 @@ public class AnnonceService {
 
         return annonceRepository
         .rechercherFlexible(villeDepart, villeArrivee, debut, fin);
-}
+    }
     /**
      * Extrait le nom de la ville à partir d'un label Photon ou d'une
      * saisie libre. Si la valeur contient une virgule, seul le segment

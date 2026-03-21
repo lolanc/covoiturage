@@ -116,7 +116,7 @@ public class AnnonceController {
         @RequestParam(value = "depart", required = false) String depart,
         @RequestParam(value = "lieuDepart", required = false) String lieuDepart,
         @RequestParam(value = "arrivee", required = false) String arrivee,
-        @RequestParam(value = "lieuArrivee", required = false) String lieuArrivee,
+        @RequestParam(value ="lieuArrivee", required = false)String lieuArrivee,
         @RequestParam String date) {
 
         String dep = depart != null ? depart : lieuDepart;
