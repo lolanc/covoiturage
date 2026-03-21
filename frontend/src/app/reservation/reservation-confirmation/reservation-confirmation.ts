@@ -102,8 +102,4 @@ export class ReservationConfirmation implements OnInit {
         },
       });
   }
-
-  get totalCAD(): number {
-    return this.nombreDePassager * (this.annonce?.prixParPlace || 0);
-  }
 }
