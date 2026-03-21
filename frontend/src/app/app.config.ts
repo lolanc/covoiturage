@@ -38,6 +38,7 @@ import {
   provideClientHydration,
   withEventReplay,
 } from '@angular/platform-browser';
+import { MatDialogModule } from '@angular/material/dialog';
 import { routes } from './app.routes';
 import { IntercepteurRequete } from './authentification/intercepteur/intercepteur-requete';
 
@@ -57,6 +58,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     { provide: LOCALE_ID, useValue: 'fr-CA' },
     importProvidersFrom(
+      MatDialogModule,
       LucideAngularModule.pick({
         MapPin,
         Calendar,

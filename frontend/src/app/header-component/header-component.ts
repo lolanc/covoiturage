@@ -100,6 +100,10 @@ export class HeaderComponent implements OnInit {
     return this.routeNormalisee() === '/historique';
   }
 
+  utilisateurConnecte(): boolean {
+    return this.authentificationService.estConnecte();
+  }
+
   confirmerDeconnexion(): void {
     this.afficherModaleDeconnexion = true;
     this.menusDeroulants.utilisateur = false;

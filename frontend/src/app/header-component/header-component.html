@@ -99,18 +99,30 @@
       >
         <p class="profil-titre">Mon Compte</p>
 
-        <a routerLink="/connexion" class="item-menu-deroulant">
+        <a
+          *ngIf="!utilisateurConnecte()"
+          routerLink="/connexion"
+          class="item-menu-deroulant"
+        >
           <lucide-icon [img]="icones.logIn" class="w-4 h-4"></lucide-icon>
           Connexion
         </a>
-        <a routerLink="/inscription" class="item-menu-deroulant">
+        <a
+          *ngIf="!utilisateurConnecte()"
+          routerLink="/inscription"
+          class="item-menu-deroulant"
+        >
           <lucide-icon [img]="icones.userPlus" class="w-4 h-4"></lucide-icon>
           Créer un compte
         </a>
 
-        <div class="separateur-menu-deroulant"></div>
+        <div
+          *ngIf="utilisateurConnecte()"
+          class="separateur-menu-deroulant"
+        ></div>
 
         <button
+          *ngIf="utilisateurConnecte()"
           type="button"
           class="item-menu-deroulant item-menu-deroulant-danger"
           (click)="confirmerDeconnexion()"
