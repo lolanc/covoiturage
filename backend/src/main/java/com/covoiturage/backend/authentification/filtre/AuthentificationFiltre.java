@@ -47,10 +47,14 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest requete) {
         String path = requete.getRequestURI();
+        String methode = requete.getMethod();
+        boolean estListePubliqueAnnonces = HttpMethod.GET.matches(methode)
+            && ("/api/annonces".equals(path) || "/api/annonces/".equals(path));
 
         return path.startsWith("/api/auth/connexion")
             || path.startsWith("/api/auth/inscrire")
-            || path.startsWith("/api/annonces/recherche");
+            || path.startsWith("/api/annonces/recherche")
+            || estListePubliqueAnnonces;
 
     }
 

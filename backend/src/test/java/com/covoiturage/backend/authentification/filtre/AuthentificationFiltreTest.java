@@ -68,10 +68,10 @@ class AuthentificationFiltreTest {
     }
 
     @Test
-    void testDoitFiltrerAnnoncesGet() {
+    void testNeDoitPasFiltrerAnnoncesGet() {
         MockHttpServletRequest requete = new MockHttpServletRequest("GET",
             "/api/annonces");
-        assertTrue(!authentificationFiltre.shouldNotFilter(requete));
+        assertTrue(authentificationFiltre.shouldNotFilter(requete));
     }
 
     @Test
