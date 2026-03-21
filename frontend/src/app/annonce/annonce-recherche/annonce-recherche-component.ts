@@ -12,25 +12,18 @@ import {
 import { AnnonceService } from '../annonce.service';
 import { HeaderComponent } from '../../header-component/header-component';
 import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-component/annonce-carte-component';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ReservationService } from '../../reservation/service/reservation-service';
-import { AuthentificationService } from '../../authentification/services/authentification.service';
+import { LocalisationService } from '../../services/localisation';
 
 @Component({
   selector: 'app-annonce-recherche',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    HeaderComponent,
-    AnnonceCarteComponent,
-    RouterLink,
-  ],
+  imports: [CommonModule, FormsModule, HeaderComponent, AnnonceCarteComponent],
   templateUrl: './annonce-recherche-component.html',
   styleUrls: ['./annonce-recherche-component.css'],
 })
 export class AnnonceRechercheComponent implements OnInit {
-
   depart: string = '';
   arrivee: string = '';
   date: string = '';
@@ -54,22 +47,13 @@ export class AnnonceRechercheComponent implements OnInit {
 
   suggestions: any = { type: '', donnees: [] };
 
-  afficherLoginPopup: boolean = false;
-
   constructor(
     private readonly annonceService: AnnonceService,
     private readonly router: Router,
     private readonly reservationService: ReservationService,
-    private readonly authentificationService: AuthentificationService,
+    private readonly localisationService: LocalisationService,
   ) {}
 
-  reserver(idAnnonce: number) {
-    if (this.authentificationService.estConnecte()) {
-      this.router.navigate(['/reservation-confirmation', idAnnonce]);
-    } else {
-      this.afficherLoginPopup = true;
-    }
-  }
   ngOnInit(): void {
     this.chargerAnnonces();
 
@@ -77,7 +61,7 @@ export class AnnonceRechercheComponent implements OnInit {
       .pipe(
         debounceTime(300),
         distinctUntilChanged(
-          (a, b) => a.requete === b.requete && a.type === b.type
+          (a, b) => a.requete === b.requete && a.type === b.type,
         ),
         switchMap((req) => {
           if (!req.requete || req.requete.length < 3) {
@@ -86,7 +70,7 @@ export class AnnonceRechercheComponent implements OnInit {
           return this.localisationService
             .chercherLieux(req.requete)
             .pipe(map((res) => ({ type: req.type, donnees: res })));
-        })
+        }),
       )
       .subscribe((res) => {
         this.suggestions = res;
@@ -135,7 +119,7 @@ export class AnnonceRechercheComponent implements OnInit {
     }
 
     if (!this.arriveeSelectionnee) {
-      alert('Séléctionner une bonne adresse d\'arrivée');
+      alert("Séléctionner une bonne adresse d'arrivée");
       return;
     }
 
@@ -172,8 +156,23 @@ export class AnnonceRechercheComponent implements OnInit {
     this.trajets = [];
   }
 
-  goToLogin() {
-    this.afficherLoginPopup = false;
-    this.router.navigate(['/connexion']);
+  dropdownVisible: string = '';
+
+  showDropdown(type: string): void {
+    this.dropdownVisible = type;
+    const valeur = type === 'depart' ? this.depart : this.arrivee;
+    if (valeur.length >= 3) {
+      this.onSaisieVille(type, valeur);
+    }
+  }
+
+  hideDropdown(): void {
+    setTimeout(() => {
+      this.dropdownVisible = '';
+    }, 200);
+  }
+
+  reserver(idAnnonce: number): void {
+    this.router.navigate(['/reservation-confirmation', idAnnonce]);
   }
 }

@@ -107,8 +107,8 @@ public class AnnonceController {
     }
 
     /**
-     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée
-     * et une date de départ.
+     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée et une
+     * date de départ.
      *
      * @param lieuDepart  lieu de départ recherché
      * @param lieuArrivee lieu d'arrivée recherché
@@ -116,16 +116,25 @@ public class AnnonceController {
      * @return réponse HTTP 200 contenant les annonces correspondantes
      */
     @GetMapping("/recherche")
-    public ResponseEntity<List<Annonce>> rechercherAnnonces(
-        @RequestParam
+    public List<Annonce> rechercherAnnonces(
+        @RequestParam(value = "depart", required = false)
+        String depart,
+        @RequestParam(value = "lieuDepart", required = false)
         String lieuDepart,
-        @RequestParam
+        @RequestParam(value = "arrivee", required = false)
+        String arrivee,
+        @RequestParam(value = "lieuArrivee", required = false)
         String lieuArrivee,
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-        LocalDateTime date) {
-        List<Annonce> annonces = annonceService.rechercherAnnonces(
-            lieuDepart, lieuArrivee, date);
-        return ResponseEntity.ok(annonces);
+        @RequestParam
+        String date) {
+
+        String dep = depart != null ? depart : lieuDepart;
+        String arr = arrivee != null ? arrivee : lieuArrivee;
+
+        String datePropre = date.contains("T") ? date.split("T")[0] : date;
+        LocalDate localDate = LocalDate.parse(datePropre);
+
+        return annonceService.rechercherAnnonces(dep, arr, localDate);
     }
 
     /**
