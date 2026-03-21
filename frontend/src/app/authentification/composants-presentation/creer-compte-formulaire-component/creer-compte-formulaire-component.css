@@ -87,6 +87,22 @@
 
 .titre-bloc {
   margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.logo-boite-inscription {
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 1rem;
+  border-radius: 9999px;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icone-logo-inscription {
+  color: #ffffff;
 }
 
 .formulaire-champs {
