@@ -38,7 +38,31 @@
   padding: 48px 48px 40px;
   box-sizing: border-box;
 }
-p{
+
+.formulaire-header {
+  margin-top: -10px;
+  margin-bottom: 8px;
+}
+
+.lien-retour {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6b7280;
+  text-decoration: none;
+  transition: color 0.2s;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 0.25rem 1rem 0;
+  margin-left: -12px;
+  width: fit-content;
+}
+
+.lien-retour:hover {
+  color: black;
+}
+
+p {
   font-family: var(--font-family);
   font-size: var(--text-base);
   color: var(--color-text-muted);
@@ -64,20 +88,38 @@ form {
   flex-direction: column;
   gap: 8px;
 }
-a {
+.lien-inscription {
   font-family: var(--font-family);
   font-size: var(--text-base);
   color: var(--color-text-secondary);
   text-decoration: none;
   margin-top: 20px;
   transition: var(--transition);
+  display: flex;
   justify-content: center;
-  text-align: center;
+  align-items: baseline;
+  gap: 0.35rem;
 }
 
-a:hover {
-  color: var(--color-link);
+.lien-inscription:visited,
+.lien-inscription:active {
+  color: var(--color-text-secondary);
+}
+
+.lien-inscription:hover {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.texte-action-inscription {
+  font-weight: 700;
+  color: #111827;
+  text-decoration: none;
+}
+
+.lien-inscription:hover .texte-action-inscription {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 label {
