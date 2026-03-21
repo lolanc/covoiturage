@@ -1,5 +1,6 @@
 package com.covoiturage.backend.annonce.controller;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -29,6 +30,11 @@ public class AnnonceController {
 
     private final AnnonceService annonceService;
 
+    /**
+     * Constructeur du contrôleur Annonce.
+     *
+     * @param annonceService service de gestion des annonces
+     */
     public AnnonceController(AnnonceService annonceService) {
         this.annonceService = annonceService;
     }
@@ -51,15 +57,13 @@ public class AnnonceController {
      * @return true si la date est passée
      */
     @GetMapping("/{annonceId}/est-passee")
-    public ResponseEntity<Boolean>
-            annonceEstPassee(@PathVariable Long annonceId) {
+    public ResponseEntity<Boolean> annonceEstPassee(
+            @PathVariable Long annonceId) {
         try {
             Annonce annonce = annonceService.getAnnonceById(annonceId);
-
             boolean estPassee = annonce
                     .getDateHeureDepart()
                     .isBefore(LocalDateTime.now());
-
             return ResponseEntity.ok(estPassee);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
@@ -67,12 +71,12 @@ public class AnnonceController {
     }
 
     /**
-     * Publie une nouvelle annonce pour un conducteur identifié par son prénom
-     * et son nom.
+     * Publie une nouvelle annonce pour un conducteur identifié par son
+     * prénom et son nom.
      *
      * @param annonce annonce à créer
-     * @param prenom prénom du conducteur
-     * @param nom nom du conducteur
+     * @param prenom  prénom du conducteur
+     * @param nom     nom du conducteur
      * @return réponse HTTP 201 si la création est réussie
      */
     @PostMapping("/annoncer")
@@ -99,25 +103,37 @@ public class AnnonceController {
     }
 
     /**
-     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée et une
-     * date de départ.
+     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée
+     * et une date de départ.
      *
-     * @param lieuDepart lieu de départ recherché
-     * @param lieuArrivee lieu d'arrivée recherché
-     * @param date date et heure de départ recherchées
-     * @return réponse HTTP 200 contenant les annonces correspondantes
+     * @param depart  lieu de départ recherché
+     * @param arrivee lieu d'arrivée recherché
+     * @param date    date de départ recherchée
+     * @return liste des annonces correspondantes
      */
     @GetMapping("/recherche")
-    public ResponseEntity<List<Annonce>> rechercherAnnonces(
-            @RequestParam String lieuDepart,
-            @RequestParam String lieuArrivee,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-            LocalDateTime date) {
-        List<Annonce> annonces = annonceService.rechercherAnnonces(
-                lieuDepart, lieuArrivee, date);
-        return ResponseEntity.ok(annonces);
+    public List<Annonce> rechercherAnnonces(
+        @RequestParam(value = "depart", required = false) String depart,
+        @RequestParam(value = "lieuDepart", required = false) String lieuDepart,
+        @RequestParam(value = "arrivee", required = false) String arrivee,
+        @RequestParam(value = "lieuArrivee", required = false) String lieuArrivee,
+        @RequestParam String date) {
+
+        String dep = depart != null ? depart : lieuDepart;
+        String arr = arrivee != null ? arrivee : lieuArrivee;
+
+        String datePropre = date.contains("T") ? date.split("T")[0] : date;
+        LocalDate localDate = LocalDate.parse(datePropre);
+
+        return annonceService.rechercherAnnonces(dep, arr, localDate);
     }
 
+    /**
+     * Récupère le détail d'une annonce par son identifiant.
+     *
+     * @param idAnnonce identifiant de l'annonce
+     * @return réponse HTTP 200 contenant l'annonce
+     */
     @GetMapping("/{idAnnonce}")
     public ResponseEntity<Annonce> rechercherDetailAnnonce(
             @PathVariable Long idAnnonce) {
@@ -125,6 +141,12 @@ public class AnnonceController {
         return ResponseEntity.ok(annonce);
     }
 
+    /**
+     * Récupère les annonces actives d'un conducteur.
+     *
+     * @param conducteurId identifiant du conducteur
+     * @return réponse HTTP 200 contenant les annonces actives
+     */
     @GetMapping("/conducteurs/{conducteurId}/actives")
     public ResponseEntity<List<Annonce>> getAnnoncesActivesDuConducteur(
             @PathVariable Long conducteurId) {
@@ -133,6 +155,13 @@ public class AnnonceController {
         return ResponseEntity.ok(annonces);
     }
 
+    /**
+     * Modifie une annonce existante.
+     *
+     * @param idAnnonce       identifiant de l'annonce à modifier
+     * @param annonceModifiee nouvelles données de l'annonce
+     * @return réponse HTTP 200 si la modification est réussie
+     */
     @PutMapping("/{idAnnonce}")
     public ResponseEntity<?> modifierAnnonce(
             @PathVariable Long idAnnonce,
@@ -141,6 +170,12 @@ public class AnnonceController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Supprime une annonce existante.
+     *
+     * @param idAnnonce identifiant de l'annonce à supprimer
+     * @return réponse HTTP 204 si la suppression est réussie
+     */
     @DeleteMapping("/{idAnnonce}")
     public ResponseEntity<Void> supprimerAnnonce(
             @PathVariable Long idAnnonce) {

@@ -142,8 +142,8 @@ public class TrajetService {
 
     // ========== ÉVALUATIONS ==========
 
-    public Trajet evaluerConducteur(Long trajetId, 
-                                        Integer note, 
+    public Trajet evaluerConducteur(Long trajetId,
+                                        Integer note,
                                         String commentaire) {
         Trajet trajet = findTrajetOrThrow(trajetId);
         validerNote(note);
@@ -154,8 +154,8 @@ public class TrajetService {
         return trajetRepository.save(trajet);
     }
 
-    public Trajet evaluerPassager(Long trajetId, 
-            Integer note, 
+    public Trajet evaluerPassager(Long trajetId,
+            Integer note,
             String commentaire) {
         Trajet trajet = findTrajetOrThrow(trajetId);
         validerNote(note);
