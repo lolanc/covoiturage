@@ -76,7 +76,7 @@ export class AuthentificationService {
       { withCredentials: true },
     );
   }
-    getUserDetails(): Observable<Utilisateur> {
+  getUserDetails(): Observable<Utilisateur> {
     return this.http.get<Utilisateur>(
       `${environnement.backendUrl}/api/auth/me`,
       { withCredentials: true },

@@ -62,7 +62,7 @@ export class AnnonceRechercheComponent implements OnInit {
   ngOnInit(): void {
     this.chargerAnnonces();
     //Chargement de l'utilisateur
-      this.authentificationService.getUserDetails().subscribe({
+    this.authentificationService.getUserDetails().subscribe({
       next: (user) => this.utilisateurConnecte = user,
       error: () => this.utilisateurConnecte = null
     });
@@ -189,7 +189,7 @@ export class AnnonceRechercheComponent implements OnInit {
     }
     this.router.navigate(['/reservation-confirmation', annonce.id]);
   }
-   fermerPopup(): void {
+  fermerPopup(): void {
     this.afficherPopupProprietaire = false;                
   }
 }
