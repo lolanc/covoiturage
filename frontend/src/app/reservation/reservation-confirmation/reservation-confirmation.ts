@@ -26,7 +26,7 @@ export class ReservationConfirmation implements OnInit {
   prixParPlace: any;
   annonce: any;
   utilisateur:  Utilisateur | null = null;
-
+  estProprietaire: boolean = false;
   private reservationService = inject(ReservationService);
 
   constructor(
@@ -56,8 +56,19 @@ export class ReservationConfirmation implements OnInit {
       });
     }
 }
+private verifierProprietaire(): void {
+  if (this.utilisateur && this.annonce) {
+    if (this.utilisateur.id === this.annonce.conducteur?.id) {
+      this.estProprietaire = true;
+    }
+  }
+}
 
   confirmer() {
+    if (this.estProprietaire) {
+    alert("Erreur: vous ne pouvez réserver votre propre trajet")
+    return;
+  }
     if (!this.nombreDePassager || this.nombreDePassager < 1) {
       alert('Veuillez sélectionner au moins un passager.');
       return;

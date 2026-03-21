@@ -15,6 +15,7 @@ import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-
 import { Router } from '@angular/router';
 import { ReservationService } from '../../reservation/service/reservation-service';
 import { LocalisationService } from '../../services/localisation';
+import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-annonce-recherche',
@@ -40,6 +41,9 @@ export class AnnonceRechercheComponent implements OnInit {
   rechercheEffectuee = false;
   loading = false;
 
+  utilisateurConnecte: Utilisateur | null = null;          
+  afficherPopupProprietaire: boolean = false;
+
   private readonly recherche$ = new Subject<{
     type: string;
     requete: string;
@@ -52,10 +56,16 @@ export class AnnonceRechercheComponent implements OnInit {
     private readonly router: Router,
     private readonly reservationService: ReservationService,
     private readonly localisationService: LocalisationService,
+    private readonly authentificationService: AuthentificationService
   ) {}
 
   ngOnInit(): void {
     this.chargerAnnonces();
+    //Chargement de l'utilisateur
+      this.authentificationService.getUserDetails().subscribe({
+      next: (user) => this.utilisateurConnecte = user,
+      error: () => this.utilisateurConnecte = null
+    });
 
     this.recherche$
       .pipe(
@@ -172,7 +182,14 @@ export class AnnonceRechercheComponent implements OnInit {
     }, 200);
   }
 
-  reserver(idAnnonce: number): void {
-    this.router.navigate(['/reservation-confirmation', idAnnonce]);
+  reserver(annonce: any): void {
+    if (this.utilisateurConnecte?.id === annonce.conducteur?.id) {
+      this.afficherPopupProprietaire = true;              
+      return;
+    }
+    this.router.navigate(['/reservation-confirmation', annonce.id]);
+  }
+   fermerPopup(): void {
+    this.afficherPopupProprietaire = false;                
   }
 }
