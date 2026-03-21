@@ -73,7 +73,9 @@
                 (click)="selectionnerSuggestion('depart', s)"
               >
                 <span class="nom-lieu">{{ s.properties.name }}</span>
-                <span class="detail-ville">{{ s.properties.city }}</span>
+                <span class="detail-ville">
+                  {{ s.properties.city ? ', ' + s.properties.city : '' }}
+                </span>
               </button>
             </li>
           </ul>
@@ -119,7 +121,9 @@
                 (click)="selectionnerSuggestion('arrivee', s)"
               >
                 <span class="nom-lieu">{{ s.properties.name }}</span>
-                <span class="detail-ville">{{ s.properties.city }}</span>
+                <span class="detail-ville">
+                  {{ s.properties.city ? ', ' + s.properties.city : '' }}
+                </span>
               </button>
             </li>
           </ul>

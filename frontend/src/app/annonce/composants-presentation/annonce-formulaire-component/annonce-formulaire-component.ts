@@ -90,28 +90,18 @@ export class AnnonceFormulaireComponent {
 
   selectionnerSuggestion(type: 'depart' | 'arrivee', suggestion: any): void {
     const proprietesLieu = suggestion.properties;
-    const estPrecis =
-      proprietesLieu.street ||
-      proprietesLieu.type === 'street' ||
-      proprietesLieu.type === 'house';
-    let adresseConstruite = '';
-
-    if (proprietesLieu.housenumber) {
-      adresseConstruite += proprietesLieu.housenumber + ' ';
-    }
-
-    if (proprietesLieu.street) {
-      adresseConstruite += proprietesLieu.street;
-    } else if (proprietesLieu.name) {
-      adresseConstruite += proprietesLieu.name;
-    }
-
-    if (!estPrecis) {
-      alert('Veuillez choisir une adresse plus précise.');
-      return;
-    }
-
-    const resultatFinal = `${adresseConstruite}, ${proprietesLieu.city}`;
+    const nomLieu = (proprietesLieu.name ?? '').trim();
+    const numero = (proprietesLieu.housenumber ?? '').toString().trim();
+    const rue = (proprietesLieu.street ?? '').trim();
+    const adresseRue = [numero, rue].filter(Boolean).join(' ').trim();
+    const adresseConstruite = (nomLieu || adresseRue).trim();
+    const ville = (
+      proprietesLieu.city ??
+      proprietesLieu.town ??
+      proprietesLieu.village ??
+      ''
+    ).trim();
+    const resultatFinal = [adresseConstruite, ville].filter(Boolean).join(', ');
 
     if (type === 'depart') {
       this.donneesFormulaire.depart = resultatFinal;

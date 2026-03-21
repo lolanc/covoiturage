@@ -20,32 +20,88 @@ export class LocalisationService {
    *          géographiques.
    */
   chercherLieux(requete: string): Observable<any[]> {
-    const parametres = `?q=${requete}&lang=fr&limit=10&bbox=-141,41,-52,83`;
+    const q = encodeURIComponent(requete.trim());
+    const parametres = `?q=${q}&lang=fr&limit=10&bbox=-141,41,-52,83`;
+    const typesVilleSeulement = new Set([
+      'city',
+      'town',
+      'village',
+      'municipality',
+      'county',
+      'state',
+      'province',
+      'region',
+      'district',
+      'country',
+      'locality',
+    ]);
 
-    return this.http
-      .get<any>(`${this.URL_API_LOCALISATION}${parametres}`)
-      .pipe(
-        map((reponse) => {
-          const vus = new Set<string>();
-          return reponse.features
-            .map((feature: any) => {
-              const p = feature.properties;
-              console.log('Photon props:', JSON.stringify(p)); 
-              const parties = [p.name, p.state, p.country].filter(Boolean);
+    return this.http.get<any>(`${this.URL_API_LOCALISATION}${parametres}`).pipe(
+      map((reponse) =>
+        (reponse?.features ?? [])
+          .filter((feature: any) => {
+            const p = feature?.properties ?? {};
+            const codePays = (
+              p.countrycode ??
+              p.country_code ??
+              ''
+            ).toLowerCase();
+            const pays = (p.country ?? '').toLowerCase();
+            return codePays === 'ca' || pays.includes('canada');
+          })
+          .filter((feature: any) => {
+            const p = feature?.properties ?? {};
+            const type = (p.type ?? '').toLowerCase();
+            const nom = (p.name ?? '').trim();
+            const rue = (p.street ?? '').trim();
+            const numero = (p.housenumber ?? '').toString().trim();
+            const ville = (
+              p.city ??
+              p.town ??
+              p.village ??
+              p.state ??
+              ''
+            ).trim();
 
-              const ville = p.city ?? p.name ?? '';
+            if (typesVilleSeulement.has(type)) {
+              return false;
+            }
 
-              return {
-                label: parties.join(', '),
-                ville: ville
-              };
-            })
-            .filter((item: any) => {
-              if (vus.has(item.label)) return false;
-              vus.add(item.label);
+            if (rue || numero) {
               return true;
-            });
-        })
-      );
+            }
+
+            return !!nom && nom.toLowerCase() !== ville.toLowerCase();
+          })
+          .map((feature: any) => {
+            const p = feature?.properties ?? {};
+            const nomLieu = (p.name ?? '').trim();
+            const numero = (p.housenumber ?? '').toString().trim();
+            const voie = (p.street ?? '').trim();
+            const adresseRue = [numero, voie]
+              .filter(Boolean)
+              .join(' ')
+              .replaceAll(/\s+/g, ' ')
+              .trim();
+            const name = (nomLieu || adresseRue).trim();
+            const city = (
+              p.city ??
+              p.town ??
+              p.village ??
+              p.state ??
+              ''
+            ).trim();
+
+            return {
+              ...feature,
+              properties: {
+                ...p,
+                name: name || (p.name ?? ''),
+                city,
+              },
+            };
+          }),
+      ),
+    );
   }
 }
