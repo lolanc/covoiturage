@@ -115,12 +115,12 @@ export class AnnonceRechercheComponent implements OnInit {
     }
 
     if (!this.departSelectionne) {
-      alert('Veuillez sélectionner une adresse de départ dans la liste avec un format valide.');
+      alert('Séléctionner une bonne adresse de départ');
       return;
     }
 
     if (!this.arriveeSelectionnee) {
-      alert('Veuillez sélectionner une adresse d\'arrivée dans la liste avec un format valide.');
+      alert('Séléctionner une bonne adresse d\'arrivée');
       return;
     }
 

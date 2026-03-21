@@ -19,36 +19,36 @@ export class LocalisationService {
    * @returns Un Observable contenant un tableau de résultats
    *          géographiques.
    */
-chercherLieux(requete: string): Observable<any[]> {
-  const parametres = `?q=${requete}&lang=fr&limit=10&bbox=-141,41,-52,83`;
+  chercherLieux(requete: string): Observable<any[]> {
+    const parametres = `?q=${requete}&lang=fr&limit=10&bbox=-141,41,-52,83`;
 
-  return this.http
-    .get<any>(`${this.URL_API_LOCALISATION}${parametres}`)
-    .pipe(
-      map((reponse) => {
-        const vus = new Set<string>();
-        return reponse.features
-          .map((feature: any) => {
-            const p = feature.properties;
-             console.log('Photon props:', JSON.stringify(p)); 
-            const parties = [p.name, p.state, p.country].filter(Boolean);
+    return this.http
+      .get<any>(`${this.URL_API_LOCALISATION}${parametres}`)
+      .pipe(
+        map((reponse) => {
+          const vus = new Set<string>();
+          return reponse.features
+            .map((feature: any) => {
+              const p = feature.properties;
+              console.log('Photon props:', JSON.stringify(p)); 
+              const parties = [p.name, p.state, p.country].filter(Boolean);
 
             // Pour une adresse : p.city = "Montréal"
             // Pour une ville  : p.name = "Montréal"
             // p.city est null pour les résultats de type ville
-            const ville = p.city ?? p.name ?? '';
+              const ville = p.city ?? p.name ?? '';
 
-            return {
-              label: parties.join(', '),
-              ville: ville
-            };
-          })
-          .filter((item: any) => {
-            if (vus.has(item.label)) return false;
-            vus.add(item.label);
-            return true;
-          });
-      })
-    );
-}
+              return {
+                label: parties.join(', '),
+                ville: ville
+              };
+            })
+            .filter((item: any) => {
+              if (vus.has(item.label)) return false;
+              vus.add(item.label);
+              return true;
+            });
+        })
+      );
+  }
 }
