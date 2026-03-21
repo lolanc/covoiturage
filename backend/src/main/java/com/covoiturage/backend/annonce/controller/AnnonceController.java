@@ -1,5 +1,6 @@
 package com.covoiturage.backend.annonce.controller;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -31,6 +32,11 @@ public class AnnonceController {
 
     private final AnnonceService annonceService;
 
+    /**
+     * Constructeur du contrôleur Annonce.
+     *
+     * @param annonceService service de gestion des annonces
+     */
     public AnnonceController(AnnonceService annonceService) {
         this.annonceService = annonceService;
     }
@@ -58,7 +64,6 @@ public class AnnonceController {
         Long annonceId) {
         try {
             Annonce annonce = annonceService.getAnnonceById(annonceId);
-
             boolean estPassee = annonce
                 .getDateHeureDepart()
                 .isBefore(LocalDateTime.now());
@@ -102,8 +107,8 @@ public class AnnonceController {
     }
 
     /**
-     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée et une
-     * date de départ.
+     * Recherche des annonces selon un lieu de départ, un lieu d'arrivée
+     * et une date de départ.
      *
      * @param lieuDepart  lieu de départ recherché
      * @param lieuArrivee lieu d'arrivée recherché
@@ -123,6 +128,12 @@ public class AnnonceController {
         return ResponseEntity.ok(annonces);
     }
 
+    /**
+     * Récupère le détail d'une annonce par son identifiant.
+     *
+     * @param idAnnonce identifiant de l'annonce
+     * @return réponse HTTP 200 contenant l'annonce
+     */
     @GetMapping("/{idAnnonce}")
     public ResponseEntity<Annonce> rechercherDetailAnnonce(
         @PathVariable
@@ -131,6 +142,12 @@ public class AnnonceController {
         return ResponseEntity.ok(annonce);
     }
 
+    /**
+     * Récupère les annonces actives d'un conducteur.
+     *
+     * @param conducteurId identifiant du conducteur
+     * @return réponse HTTP 200 contenant les annonces actives
+     */
     @GetMapping("/conducteurs/{conducteurId}/actives")
     public ResponseEntity<List<Annonce>> getAnnoncesActivesDuConducteur(
         @PathVariable
@@ -140,6 +157,13 @@ public class AnnonceController {
         return ResponseEntity.ok(annonces);
     }
 
+    /**
+     * Modifie une annonce existante.
+     *
+     * @param idAnnonce       identifiant de l'annonce à modifier
+     * @param annonceModifiee nouvelles données de l'annonce
+     * @return réponse HTTP 200 si la modification est réussie
+     */
     @PutMapping("/{idAnnonce}")
     public ResponseEntity<?> modifierAnnonce(
         @PathVariable
@@ -150,6 +174,12 @@ public class AnnonceController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Supprime une annonce existante.
+     *
+     * @param idAnnonce identifiant de l'annonce à supprimer
+     * @return réponse HTTP 204 si la suppression est réussie
+     */
     @DeleteMapping("/{idAnnonce}")
     public ResponseEntity<Void> supprimerAnnonce(
         @PathVariable

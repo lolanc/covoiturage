@@ -24,6 +24,28 @@ export class LocalisationService {
 
     return this.http
       .get<any>(`${this.URL_API_LOCALISATION}${parametres}`)
-      .pipe(map((reponse) => reponse.features));
+      .pipe(
+        map((reponse) => {
+          const vus = new Set<string>();
+          return reponse.features
+            .map((feature: any) => {
+              const p = feature.properties;
+              console.log('Photon props:', JSON.stringify(p)); 
+              const parties = [p.name, p.state, p.country].filter(Boolean);
+
+              const ville = p.city ?? p.name ?? '';
+
+              return {
+                label: parties.join(', '),
+                ville: ville
+              };
+            })
+            .filter((item: any) => {
+              if (vus.has(item.label)) return false;
+              vus.add(item.label);
+              return true;
+            });
+        })
+      );
   }
 }

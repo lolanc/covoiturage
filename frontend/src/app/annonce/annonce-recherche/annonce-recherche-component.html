@@ -2,27 +2,82 @@
 
 <div class="recherche-trajet">
   <h2 class="title">Rechercher un trajet</h2>
+
   <form (ngSubmit)="rechercher()">
-    <label>
-      Départ:
-      <select [(ngModel)]="depart" name="depart" required>
-        <option value="" disabled selected>Choisissez une ville</option>
-        <option *ngFor="let ville of villes" [value]="ville">
-          {{ ville }}
-        </option>
-      </select>
+
+    <!-- DEPART -->
+    <label for="depart">Départ:
+      <div class="autocomplete-container">
+        <input
+          type="text"
+          [(ngModel)]="depart"
+          name="depart"
+          (input)="onSaisieVille('depart', depart)"
+          (focus)="showDropdown('depart')"
+          (blur)="hideDropdown()"
+          autocomplete="off"
+          [class.input-erreur]="depart && !departSelectionne"
+          required
+        />
+        <span
+          *ngIf="depart && !departSelectionne"
+          class="message-erreur"
+        >
+          Sélectionnez une adresse dans la liste
+        </span>
+        <ul
+          *ngIf="suggestions.type === 'depart'
+                && dropdownVisible === 'depart'
+                && suggestions.donnees.length > 0"
+          class="autocomplete-list"
+        >
+          <li
+            *ngFor="let s of suggestions.donnees"
+            (mousedown)="selectionner('depart', s.label, s.ville)"
+          >
+            {{ s.label }}
+          </li>
+        </ul>
+      </div>
     </label>
 
-    <label>
-      Arrivée:
-      <select [(ngModel)]="arrivee" name="arrivee" required>
-        <option value="" disabled selected>Choisissez une ville</option>
-        <option *ngFor="let ville of villes" [value]="ville">
-          {{ ville }}
-        </option>
-      </select>
+    <!-- ARRIVEE -->
+    <label>Arrivée:
+      <div class="autocomplete-container">
+        <input
+          type="text"
+          [(ngModel)]="arrivee"
+          name="arrivee"
+          (input)="onSaisieVille('arrivee', arrivee)"
+          (focus)="showDropdown('arrivee')"
+          (blur)="hideDropdown()"
+          autocomplete="off"
+          [class.input-erreur]="arrivee && !arriveeSelectionnee"
+          required
+        />
+        <span
+          *ngIf="arrivee && !arriveeSelectionnee"
+          class="message-erreur"
+        >
+          Sélectionnez une adresse dans la liste
+        </span>
+        <ul
+          *ngIf="suggestions.type === 'arrivee'
+                && dropdownVisible === 'arrivee'
+                && suggestions.donnees.length > 0"
+          class="autocomplete-list"
+        >
+          <li
+            *ngFor="let s of suggestions.donnees"
+            (mousedown)="selectionner('arrivee', s.label, s.ville)"
+          >
+            {{ s.label }}
+          </li>
+        </ul>
+      </div>
     </label>
 
+    <!-- DATE -->
     <label>
       Date:
       <input type="date" [(ngModel)]="date" name="date" required />
@@ -36,23 +91,33 @@
   <ng-container *ngIf="rechercheEffectuee; else toutesAnnonces">
     <h2>Résultats de recherche</h2>
 
-    <div *ngIf="trajets.length === 0" class="no-result">
-      Aucun trajet ne correspond à votre recherche.
+    <div *ngIf="loading" class="no-result">
+      Recherche en cours...
+    </div>
+
+    <div *ngIf="!loading && trajets.length === 0" class="no-result">
+      Aucun trajet trouvé.
+      <br />
       <button (click)="reinitialiser()">Voir toutes les annonces</button>
     </div>
 
-    <div class="grid" *ngIf="trajets.length > 0">
-      <app-annonce-carte-component *ngFor="let t of trajets" [annonce]="t"
-        ><button id="reservation" (click)="reserver(t.id)">Réserver</button>
+    <div *ngIf="!loading && trajets.length > 0" class="grid">
+      <app-annonce-carte-component
+        *ngFor="let t of trajets"
+        [annonce]="t">
+        <button id="reservation" (click)="reserver(t.id)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-container>
 
   <ng-template #toutesAnnonces>
     <h2>Toutes les annonces disponibles</h2>
+
     <div class="grid">
-      <app-annonce-carte-component *ngFor="let a of annonces" [annonce]="a"
-        ><button id="reservation" (click)="reserver(a.id)">Réserver</button>
+      <app-annonce-carte-component
+        *ngFor="let a of annonces"
+        [annonce]="a">
+        <button id="reservation" (click)="reserver(a.id)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-template>

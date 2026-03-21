@@ -19,10 +19,20 @@ export class AnnonceService {
 
   constructor(private readonly http: HttpClient) {}
 
+  getAll(): Observable<Annonce[]> {
+    return this.http.get<Annonce[]>(this.apiUrl);
+  }
+
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
     return this.http.get<Annonce[]>(
       `${this.apiUrl}/conducteurs/${conducteurId}`,
       
+    );
+  }
+
+  getAnnoncesActives(conducteurId: number): Observable<Annonce[]> {
+    return this.http.get<Annonce[]>(
+      `${this.apiUrl}/conducteurs/${conducteurId}/actives`,
     );
   }
 
@@ -33,6 +43,16 @@ export class AnnonceService {
   publierAnnonce(annonceFormee: Annonce): Observable<HttpResponse<void>> {
     return this.http.post<void>(`${this.apiUrl}/annoncer`, annonceFormee, {
       observe: 'response',
+    });
+  }
+
+  rechercher(
+    depart: string,
+    arrivee: string,
+    date: string,
+  ): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/recherche`, {
+      params: { depart, arrivee, date },
     });
   }
 

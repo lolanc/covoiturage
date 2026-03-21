@@ -57,7 +57,7 @@
     <p>{{ errorMessage }}</p>
   </div>
 
-  <!-- ========== MODE CONDUCTEUR : Liste des annonces ========== -->
+  <!-- ========== MODE CONDUCTEUR ========== -->
   <div
     *ngIf="!loading && !errorMessage && ongletActif === 'conducteur'"
     class="annoncesListe"
@@ -68,15 +68,12 @@
     </div>
 
     <article *ngFor="let annonce of annonces" class="annonceCard">
-      <!-- En-tête de l'annonce -->
       <div class="annonceHeader">
         <div class="routeBlock">
           <div class="row">
             <div class="icon depart">
               <svg viewBox="0 0 24 24">
-                <path
-                  d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
-                />
+                <path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
               </svg>
             </div>
             <div>
@@ -84,13 +81,10 @@
               <div class="place">{{ annonce.lieuDepart }}</div>
             </div>
           </div>
-
           <div class="row">
             <div class="icon arrivee">
               <svg viewBox="0 0 24 24">
-                <path
-                  d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
-                />
+                <path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
               </svg>
             </div>
             <div>
@@ -99,7 +93,6 @@
             </div>
           </div>
         </div>
-
         <div class="price">
           <div class="priceValue">{{ annonce.prixParPlace }} $</div>
           <div class="priceLabel">par place</div>
@@ -108,7 +101,6 @@
 
       <div class="divider"></div>
 
-      <!-- Métadonnées de l'annonce -->
       <div class="meta">
         <div class="metaItem">
           <div class="metaIcon">📅</div>
@@ -126,7 +118,6 @@
 
       <div class="divider"></div>
 
-      <!-- Liste des passagers -->
       <div class="passagersSection">
         <h3 class="passagersTitre">
           <span class="passagersTitreIcon">👥</span>
@@ -135,45 +126,28 @@
 
         <div class="passagersListe">
           <div *ngFor="let passager of annonce.passagers" class="passagerItem">
-            <!-- Avatar et info passager -->
             <div class="passagerInfo">
-              <div class="avatar">
-                {{ passager.prenom[0] }}{{ passager.nom[0] }}
-              </div>
+              <div class="avatar">{{ passager.prenom[0] }}{{ passager.nom[0] }}</div>
               <div class="passagerDetails">
-                <div class="passagerNom">
-                  {{ passager.prenom }} {{ passager.nom }}
-                </div>
+                <div class="passagerNom">{{ passager.prenom }} {{ passager.nom }}</div>
                 <div class="passagerEmail">{{ passager.email }}</div>
               </div>
             </div>
 
-            <!-- Statut -->
-            <span
-              [class]="getStatutBadgeClass(passager.statutTrajet)"
-              class="statutBadge"
-            >
+            <span [class]="getStatutBadgeClass(passager.statutTrajet)" class="statutBadge">
               {{ getStatutLabel(passager.statutTrajet) }}
             </span>
 
-            <!-- Évaluation existante ou bouton évaluer -->
             <div class="passagerEvaluation">
               <div *ngIf="passager.evaluationNote" class="evaluationExistante">
-                <div class="evaluationNote">
-                  {{ genererEtoiles(passager.evaluationNote) }}
-                </div>
-                <div
-                  *ngIf="passager.evaluationCommentaire"
-                  class="evaluationCommentaire"
-                >
+                <div class="evaluationNote">{{ genererEtoiles(passager.evaluationNote) }}</div>
+                <div *ngIf="passager.evaluationCommentaire" class="evaluationCommentaire">
                   "{{ passager.evaluationCommentaire }}"
                 </div>
               </div>
 
               <button
-                *ngIf="
-                  passager.peutEvaluer && passager.statutTrajet === 'TERMINE'
-                "
+                *ngIf="passager.peutEvaluer && passager.statutTrajet === 'TERMINE'"
                 class="btnEvaluerPassager"
                 (click)="ouvrirModalEvaluation(passager)"
               >
@@ -185,14 +159,13 @@
         </div>
       </div>
 
-      <!-- Description si présente -->
       <div *ngIf="annonce.description" class="description">
         <strong>Note du conducteur :</strong> {{ annonce.description }}
       </div>
     </article>
   </div>
 
-  <!-- ========== MODE PASSAGER : Liste des trajets ========== -->
+  <!-- ========== MODE PASSAGER ========== -->
   <div
     *ngIf="!loading && !errorMessage && ongletActif === 'passager'"
     class="trajetsListe"
@@ -212,7 +185,6 @@
               <div class="routeLieu">{{ trajet.lieuDepart }}</div>
             </div>
           </div>
-
           <div class="routeItem">
             <span class="routeIcon arrivee">📍</span>
             <div>
@@ -222,10 +194,7 @@
           </div>
         </div>
 
-        <span
-          [class]="getStatutBadgeClass(trajet.statutTrajet)"
-          class="statutBadge"
-        >
+        <span [class]="getStatutBadgeClass(trajet.statutTrajet)" class="statutBadge">
           {{ getStatutLabel(trajet.statutTrajet) }}
         </span>
       </div>
@@ -233,42 +202,29 @@
       <div class="trajetDetails">
         <div class="detail">
           <span class="detailIcon">📅</span>
-          <span>{{
-            trajet.dateHeureDepart | date: 'dd MMMM yyyy à HH:mm'
-          }}</span>
+          <span>{{ trajet.dateHeureDepart | date: 'dd MMMM yyyy à HH:mm' }}</span>
         </div>
-
         <div class="detail">
           <span class="detailIcon">👤</span>
-          <span
-            >{{ getRoleLabel() }}: {{ trajet.autrePersonne.prenom }}
-            {{ trajet.autrePersonne.nom }}</span
-          >
+          <span>{{ getRoleLabel() }}: {{ trajet.autrePersonne.prenom }} {{ trajet.autrePersonne.nom }}</span>
         </div>
       </div>
 
-      <!-- Évaluation existante -->
       <div *ngIf="trajet.evaluationNote" class="evaluationExistante">
         <div class="evaluationHeader">
           <span class="evaluationTitre">Votre évaluation</span>
-          <span class="evaluationNote">{{
-            genererEtoiles(trajet.evaluationNote)
-          }}</span>
+          <span class="evaluationNote">{{ genererEtoiles(trajet.evaluationNote) }}</span>
         </div>
         <div *ngIf="trajet.evaluationCommentaire" class="evaluationCommentaire">
           "{{ trajet.evaluationCommentaire }}"
         </div>
       </div>
 
-      <!-- Bouton Évaluer -->
       <div
         *ngIf="trajet.peutEvaluer && trajet.statutTrajet === 'TERMINE'"
         class="trajetActions"
       >
-        <button
-          class="btnEvaluer"
-          (click)="ouvrirModalEvaluationTrajet(trajet)"
-        >
+        <button class="btnEvaluer" (click)="ouvrirModalEvaluationTrajet(trajet)">
           <span class="btnIcon">⭐</span>
           Évaluer le conducteur
         </button>
@@ -277,7 +233,7 @@
   </div>
 </div>
 
-<!-- Modal d'évaluation (commun aux deux modes) -->
+<!-- Modal d'évaluation -->
 <div
   *ngIf="modalEvaluationOuverte"
   class="modalOverlay"
@@ -293,29 +249,18 @@
     (keydown)="$event.stopPropagation()"
     tabindex="-1"
   >
-    <button
-      class="modalClose"
-      (click)="fermerModalEvaluation()"
-      aria-label="Fermer"
-    >
-      ✕
-    </button>
+    <button class="modalClose" (click)="fermerModalEvaluation()" aria-label="Fermer">✕</button>
 
     <h2 id="modalTitreEvaluation" class="modalTitle">
       <span class="modalTitleIcon">⭐</span>
-      Évaluer
-      {{ ongletActif === 'conducteur' ? 'le passager' : 'le conducteur' }}
+      Évaluer {{ ongletActif === 'conducteur' ? 'le passager' : 'le conducteur' }}
     </h2>
 
     <!-- Info passager (mode conducteur) -->
     <div *ngIf="passagerAEvaluer" class="passagerInfoModal">
-      <div class="avatar">
-        {{ passagerAEvaluer.prenom[0] }}{{ passagerAEvaluer.nom[0] }}
-      </div>
+      <div class="avatar">{{ passagerAEvaluer.prenom[0] }}{{ passagerAEvaluer.nom[0] }}</div>
       <div>
-        <div class="passagerNomModal">
-          {{ passagerAEvaluer.prenom }} {{ passagerAEvaluer.nom }}
-        </div>
+        <div class="passagerNomModal">{{ passagerAEvaluer.prenom }} {{ passagerAEvaluer.nom }}</div>
         <div class="passagerEmailModal">{{ passagerAEvaluer.email }}</div>
       </div>
     </div>
@@ -324,45 +269,40 @@
     <div *ngIf="trajetAEvaluer" class="trajetInfo">
       <div class="trajetInfoItem">
         <span class="trajetInfoLabel">Trajet :</span>
-        <span class="trajetInfoValue"
-          >{{ trajetAEvaluer.lieuDepart }} →
-          {{ trajetAEvaluer.lieuArrivee }}</span
-        >
+        <span class="trajetInfoValue">{{ trajetAEvaluer.lieuDepart }} → {{ trajetAEvaluer.lieuArrivee }}</span>
       </div>
       <div class="trajetInfoItem">
         <span class="trajetInfoLabel">Date :</span>
-        <span class="trajetInfoValue">{{
-          trajetAEvaluer.dateHeureDepart | date: 'dd/MM/yyyy'
-        }}</span>
+        <span class="trajetInfoValue">{{ trajetAEvaluer.dateHeureDepart | date: 'dd/MM/yyyy' }}</span>
       </div>
       <div class="trajetInfoItem">
         <span class="trajetInfoLabel">Conducteur :</span>
-        <span class="trajetInfoValue"
-          >{{ trajetAEvaluer.autrePersonne.prenom }}
-          {{ trajetAEvaluer.autrePersonne.nom }}</span
-        >
+        <span class="trajetInfoValue">{{ trajetAEvaluer.autrePersonne.prenom }} {{ trajetAEvaluer.autrePersonne.nom }}</span>
       </div>
     </div>
 
     <div class="evaluationForm">
       <div class="formGroupe">
-        <label for="note" class="formLabel">
+        <label class="formLabel">
           <span class="labelIcon">⭐</span>
           Note (1 à 5 étoiles)
         </label>
-        <div class="noteSelector">
-          <button
-            *ngFor="let n of [1, 2, 3, 4, 5]"
-            type="button"
-            class="etoileBtn"
-            [class.etoileActive]="n <= noteEvaluation"
-            (click)="noteEvaluation = n"
-            [attr.aria-label]="n + ' étoile' + (n > 1 ? 's' : '')"
-          >
-            <span class="etoileIcon">⭐</span>
-            <span class="etoileNumber">{{ n }}</span>
-          </button>
-        </div>
+      <div class="noteSelector">
+  <button
+    *ngFor="let n of [1, 2, 3, 4, 5]"
+    type="button"
+    class="etoileBtn"
+    [class.etoileActive]="n <= noteEvaluation"
+    (click)="noteEvaluation = n"
+    [attr.aria-label]="n + ' étoile' + (n > 1 ? 's' : '')"
+  >
+    <span class="etoileIcon">⭐</span>
+    <span class="etoileNumber">{{ n }}</span>
+  </button>
+</div>
+<div *ngIf="noteEvaluation === 0" class="noteRequise">
+  Veuillez sélectionner une note
+</div>
       </div>
 
       <div class="formGroupe">
@@ -383,13 +323,15 @@
     </div>
 
     <div class="modalActions">
-      <button class="btnAnnuler" (click)="fermerModalEvaluation()">
-        Annuler
-      </button>
-      <button class="btnConfirmer" (click)="confirmerEvaluation()">
-        <span class="btnIcon">✓</span>
-        Confirmer
-      </button>
+      <button class="btnAnnuler" (click)="fermerModalEvaluation()">Annuler</button>
+      <button
+  class="btnConfirmer"
+  (click)="confirmerEvaluation()"
+  [disabled]="noteEvaluation === 0"
+>
+  <span class="btnIcon">✓</span>
+  Confirmer
+</button>
     </div>
   </div>
 </div>

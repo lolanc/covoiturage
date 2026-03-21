@@ -1,7 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Trajet } from '../models/trajet.model';
+import { map } from 'rxjs/operators';
+import {
+  Trajet,
+  TrajetUI,
+  AnnonceHistoriqueUI,
+  PassagerTrajetUI,
+} from '../models/trajet.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,22 +17,30 @@ export class TrajetService {
 
   constructor(private readonly http: HttpClient) {}
 
-  /**
-   * Récupère les trajets terminés d'un conducteur.
-   */
   getTrajetsTerminesConducteur(conducteurId: number): Observable<Trajet[]> {
     return this.http.get<Trajet[]>(
       `${this.apiUrl}/conducteur/${conducteurId}/termines`,
     );
   }
 
-  /**
-   * Récupère les trajets terminés d'un passager.
-   */
   getTrajetsTerminesPassager(passagerId: number): Observable<Trajet[]> {
     return this.http.get<Trajet[]>(
       `${this.apiUrl}/passager/${passagerId}/termines`,
     );
+  }
+
+  getTrajetsTerminesPassagerUI(passagerId: number): Observable<TrajetUI[]> {
+    return this.getTrajetsTerminesPassager(passagerId).pipe(
+      map((trajets) => trajets.map((t) => this.toTrajetUI(t, passagerId))),
+    );
+  }
+
+  getAnnoncesTerminees(conducteurId: number):
+    Observable<AnnonceHistoriqueUI[]> {
+    return this.http
+      .get<Trajet[]>(`${this.apiUrl}/conducteur/${conducteurId}
+        /annonces-terminees`)
+      .pipe(map((trajets) => this.regrouperParAnnonce(trajets)));
   }
 
   evaluerConducteur(
@@ -59,5 +73,66 @@ export class TrajetService {
       null,
       { params },
     );
+  }
+
+  private toTrajetUI(t: Trajet, utilisateurId: number): TrajetUI {
+    const { annonce, passager } = t.reservationAcceptee;
+    const estPassager = passager.id === utilisateurId;
+
+    return {
+      id: t.id,
+      lieuDepart: annonce.lieuDepart,
+      lieuArrivee: annonce.lieuArrivee,
+      dateHeureDepart: new Date(annonce.dateHeureDepart),
+      statutTrajet: t.statutTrajet,
+      role: estPassager ? 'passager' : 'conducteur',
+      autrePersonne: estPassager ? annonce.conducteur : passager,
+      evaluationNote: estPassager
+        ? t.evaluationNoteConducteur
+        : t.evaluationNotePassager,
+      evaluationCommentaire: estPassager
+        ? t.evaluationCommentaireConducteur
+        : t.evaluationCommentairePassager,
+      peutEvaluer: estPassager
+        ? t.evaluationNoteConducteur == null
+        : t.evaluationNotePassager == null,
+    };
+  }
+
+  private regrouperParAnnonce(trajets: Trajet[]): AnnonceHistoriqueUI[] {
+    const groupes = new Map<number, AnnonceHistoriqueUI>();
+
+    for (const t of trajets) {
+      const { annonce, passager } = t.reservationAcceptee;
+
+      if (!groupes.has(annonce.id)) {
+        groupes.set(annonce.id, {
+          annonceId: annonce.id,
+          lieuDepart: annonce.lieuDepart,
+          lieuArrivee: annonce.lieuArrivee,
+          dateHeureDepart: new Date(annonce.dateHeureDepart),
+          nombrePlacesTotal: annonce.nombrePlacesTotal,
+          prixParPlace: annonce.prixParPlace,
+          description: annonce.description,
+          passagers: [],
+        });
+      }
+
+      const passagerUI: PassagerTrajetUI = {
+        trajetId: t.id,
+        passagerId: passager.id,
+        nom: passager.nom,
+        prenom: passager.prenom,
+        email: passager.email,
+        statutTrajet: t.statutTrajet,
+        evaluationNote: t.evaluationNotePassager,
+        evaluationCommentaire: t.evaluationCommentairePassager,
+        peutEvaluer: t.evaluationNotePassager == null,
+      };
+
+      groupes.get(annonce.id)!.passagers.push(passagerUI);
+    }
+
+    return Array.from(groupes.values());
   }
 }
