@@ -82,6 +82,7 @@
       </div>
 
       <!-- Description -->
+
       <div *ngIf="a.description" class="descSection">
         <button type="button" class="descToggle" (click)="toggleDesc(i)">
           {{ isDescOpen(i) ? 'Masquer la description' : 'Voir description' }}
@@ -92,7 +93,9 @@
         </div>
       </div>
 
+
       <!-- Réservations -->
+
       <div class="reservationsToggleContainer">
         <button
           type="button"
@@ -206,7 +209,16 @@
             </div>
           </div>
 
+
           <!-- VIDE -->
+
+          <div *ngIf="peutTerminerTrajet(a)" class="terminerTrajetSection">
+            <button class="btnTerminerTrajet" (click)="ouvrirModalPresence(a)">
+              ✓ Terminer le trajet
+            </button>
+          </div>
+
+
           <div
             *ngIf="
               getReservations(a.id).enAttente.length === 0 &&
@@ -219,5 +231,56 @@
         </div>
       </div>
     </article>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div
+  *ngIf="modalPresenceOuverte"
+  class="modalOverlay"
+  (click)="fermerModal()"
+  (keydown.escape)="fermerModal()"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+>
+  <div class="modalContent" (click)="$event.stopPropagation()" tabindex="-1">
+    <h2 id="modalTitle" class="modalTitle">Confirmer les présences</h2>
+
+    <div *ngIf="annonceSelectionne" class="trajetInfo">
+      <p>
+        <strong>Trajet :</strong> {{ annonceSelectionne.lieuDepart }} →
+        {{ annonceSelectionne.lieuArrivee }}
+      </p>
+      <p>
+        <strong>Date :</strong>
+        {{ annonceSelectionne.dateHeureDepart | date: 'dd/MM/yyyy à HH:mm' }}
+      </p>
+    </div>
+
+    <div class="passagersListe">
+      <h3 class="passagersTitre">Passagers</h3>
+      <p class="passagersInstruction">Cochez les passagers présents :</p>
+
+      <div *ngFor="let passager of passagersPresents" class="passagerItem">
+        <label class="passagerLabel">
+          <input
+            type="checkbox"
+            [(ngModel)]="passager.present"
+            class="passagerCheckbox"
+          />
+          <span class="passagerNom"
+            >{{ passager.prenom }} {{ passager.nom }}</span
+          >
+        </label>
+      </div>
+    </div>
+
+    <div class="modalActions">
+      <button class="btnAnnuler" (click)="fermerModal()">Annuler</button>
+      <button class="btnConfirmer" (click)="confirmerPresences()">
+        Confirmer
+      </button>
+    </div>
   </div>
 </div>

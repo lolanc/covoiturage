@@ -19,8 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
 
 @WebMvcTest(controllers = AnnonceController.class, excludeAutoConfiguration = {
-        SecurityAutoConfiguration.class,
-        SecurityFilterAutoConfiguration.class })
+    SecurityAutoConfiguration.class,
+    SecurityFilterAutoConfiguration.class})
 @AutoConfigureMockMvc(addFilters = false)
 class AnnonceControllerTest {
 

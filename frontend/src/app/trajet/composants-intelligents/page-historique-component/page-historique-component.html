@@ -1,1 +1,13 @@
-<p>page-historique-component works!</p>
+<app-header-component></app-header-component>
+
+<app-affichage-historique
+  [trajets]="trajets"
+  [annonces]="annonces"
+  [loading]="loading"
+  [errorMessage]="errorMessage"
+  [ongletActif]="ongletActif"
+  [utilisateurId]="utilisateurId"
+  (changerOnglet)="onChangerOnglet($event)"
+  (changerUtilisateur)="onChangerUtilisateur($event)"
+  (evaluer)="onEvaluer($event)"
+></app-affichage-historique>
