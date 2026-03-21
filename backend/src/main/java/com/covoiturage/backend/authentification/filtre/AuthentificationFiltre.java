@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 @org.springframework.context.annotation.Profile("!test")
-@Component
+//@Component
 public class AuthentificationFiltre extends OncePerRequestFilter {
 
     public static final String SESSION_COOKIE_NAME = "auth_token";

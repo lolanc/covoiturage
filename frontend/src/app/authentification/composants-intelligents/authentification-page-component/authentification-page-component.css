@@ -47,3 +47,21 @@ h2  {
     margin-bottom: 24px;
   }
 }
+
+.lien-retour {
+  display: block;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-decoration: none;
+  transition: color 0.2s;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 1rem 0rem 2rem 1rem;
+  
+}
+
+.lien-retour:hover {
+  color: black;
+}
