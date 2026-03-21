@@ -89,24 +89,15 @@ export class AnnonceFormulaireComponent {
   }
 
   selectionnerSuggestion(type: 'depart' | 'arrivee', suggestion: any): void {
-    const proprietesLieu = suggestion.properties;
-    const nomLieu = (proprietesLieu.name ?? '').trim();
-    const numero = (proprietesLieu.housenumber ?? '').toString().trim();
-    const rue = (proprietesLieu.street ?? '').trim();
-    const adresseRue = [numero, rue].filter(Boolean).join(' ').trim();
-    const adresseConstruite = (nomLieu || adresseRue).trim();
-    const ville = (
-      proprietesLieu.city ??
-      proprietesLieu.town ??
-      proprietesLieu.village ??
-      ''
-    ).trim();
-    const resultatFinal = [adresseConstruite, ville].filter(Boolean).join(', ');
+    if (!suggestion.adresseConstruite) {
+      console.log('Suggestion invalide :', suggestion);
 
+      return;
+    }
     if (type === 'depart') {
-      this.donneesFormulaire.depart = resultatFinal;
+      this.donneesFormulaire.depart = suggestion.adresseConstruite;
     } else {
-      this.donneesFormulaire.arrivee = resultatFinal;
+      this.donneesFormulaire.arrivee = suggestion.adresseConstruite;
     }
 
     this.suggestionsLieux = { type: '', donnees: [] };

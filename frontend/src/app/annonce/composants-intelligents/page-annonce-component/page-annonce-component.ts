@@ -43,12 +43,60 @@ export class PageAnnonceComponent implements OnInit {
           (precedent, actuel) => precedent.requete === actuel.requete,
         ),
         switchMap((req) => {
-          if (!req.requete || req.requete.length < 3)
+          if (!req.requete || req.requete.length < 3) {
             return of({ type: req.type, donnees: [] });
+          }
+          return this.localisationService.rechercherLieu(req.requete).pipe(
+            map((resultats) => {
+              const features = Array.isArray(resultats?.features)
+                ? resultats.features
+                : [];
+              const typesVilleSeulement = new Set([
+                'city',
+                'town',
+                'village',
+                'municipality',
+                'county',
+                'state',
+                'province',
+                'region',
+                'district',
+                'country',
+                'locality',
+              ]);
+              const suggestions = features
+                .filter((f: any) => {
+                  const p = f.properties || {};
+                  if (typesVilleSeulement.has(p.osm_value)) {
+                    if (!p.street && !p.housenumber) return false;
+                  }
 
-          return this.localisationService
-            .chercherLieux(req.requete)
-            .pipe(map((resultats) => ({ type: req.type, donnees: resultats })));
+                  const nom = (p.name || '').trim();
+                  const ville = (p.city || p.town || p.village || '').trim();
+                  if (nom && ville && nom.toLowerCase() === ville.toLowerCase())
+                    return false;
+                  if (!p.street && !p.housenumber && !ville) return false;
+                  return true;
+                })
+                .map((f: any) => {
+                  const p = f.properties || {};
+
+                  const nom = (p.name || '').trim();
+                  const numero = (p.housenumber || '').toString().trim();
+                  const rue = (p.street || '').trim();
+                  const adresseRue = [numero, rue]
+                    .filter(Boolean)
+                    .join(' ')
+                    .trim();
+                  const ville = (p.city || p.town || p.village || '').trim();
+                  const adresseConstruite = [nom || adresseRue, ville]
+                    .filter(Boolean)
+                    .join(', ');
+                  return { ...f, adresseConstruite };
+                });
+              return { type: req.type, donnees: suggestions };
+            }),
+          );
         }),
       )
       .subscribe((res) => {
