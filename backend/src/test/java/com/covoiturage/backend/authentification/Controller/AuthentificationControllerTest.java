@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
@@ -28,6 +29,7 @@ import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
+import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
 @WebMvcTest(controllers = AuthentificationController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class, excludeFilters = {
     @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AuthentificationFiltre.class) })
@@ -35,6 +37,9 @@ class AuthentificationControllerTest {
 
     @MockitoBean
     private AuthentificationService authentificationService;
+    
+    @MockBean
+    private UtilisateurService utilisateurService;
 
     @MockitoBean
     private JwtService jwtService;
