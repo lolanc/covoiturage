@@ -19,7 +19,6 @@ import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.trajet.model.Trajet;
 import com.covoiturage.backend.trajet.repository.TrajetRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
-import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
 /**
  * Service métier responsable de la gestion des annonces de covoiturage.

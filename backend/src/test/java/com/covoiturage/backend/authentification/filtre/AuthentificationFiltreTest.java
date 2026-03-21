@@ -22,7 +22,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletResponse;
 
 @ExtendWith(MockitoExtension.class)
-public class AuthentificationFiltreTest {
+class AuthentificationFiltreTest {
 
     @Mock
     FilterChain filterChainMock;
@@ -89,7 +89,7 @@ public class AuthentificationFiltreTest {
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);
 
-        assertTrue(reponse.getStatus() == HttpServletResponse.SC_OK);
+        assertEquals(HttpServletResponse.SC_OK, reponse.getStatus());
     }
 
     @Test
@@ -100,7 +100,7 @@ public class AuthentificationFiltreTest {
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);
 
-        assertTrue(reponse.getStatus() == HttpServletResponse.SC_FORBIDDEN);
+        assertEquals(HttpServletResponse.SC_FORBIDDEN, reponse.getStatus());
     }
 
     @Test

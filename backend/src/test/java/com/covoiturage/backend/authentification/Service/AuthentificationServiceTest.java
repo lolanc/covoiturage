@@ -6,8 +6,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +38,7 @@ class AuthentificationServiceTest {
     private RequeteInscription inscriptionAlbert;
     @Mock
     private JwtService jwtServiceMock;
-    
+
     @InjectMocks
     private AuthentificationService authentificationService;
 
@@ -106,6 +104,7 @@ class AuthentificationServiceTest {
         });
         verify(utilisateurRepositoryMock).findByEmail(anyString());
     }
+
     @Test
     void connecter_motDePasseIncorrect() {
         Utilisateur utilisateur = new Utilisateur();
@@ -126,6 +125,7 @@ class AuthentificationServiceTest {
         verify(utilisateurRepositoryMock).findByEmail(anyString());
         verify(passwordEncoderMock).matches(anyString(), anyString());
     }
+
     @Test
     void connecter_succes() {
         Utilisateur utilisateur = new Utilisateur();
@@ -139,15 +139,17 @@ class AuthentificationServiceTest {
         when(jwtServiceMock.genererToken(anyString()))
             .thenReturn("tokenJWT");
 
-        com.covoiturage.backend.authentification.model.ReponseConnexion reponse = authentificationService.connecter(
-            new com.covoiturage.backend.authentification.model.RequeteConnexion(
-                inscriptionAlbert.getCourriel(),
-                inscriptionAlbert.getMotDePasse()));
+        com.covoiturage.backend.authentification.model.ReponseConnexion reponse = authentificationService
+            .connecter(
+                new com.covoiturage.backend.authentification.model.RequeteConnexion(
+                    inscriptionAlbert.getCourriel(),
+                    inscriptionAlbert.getMotDePasse()));
 
         verify(utilisateurRepositoryMock).findByEmail(anyString());
         verify(passwordEncoderMock).matches(anyString(), anyString());
         verify(jwtServiceMock).genererToken(inscriptionAlbert.getCourriel());
     }
+
     @Test
     void connecter_tokenJWT() {
         Utilisateur utilisateur = new Utilisateur();
@@ -161,17 +163,19 @@ class AuthentificationServiceTest {
         when(jwtServiceMock.genererToken(anyString()))
             .thenReturn("tokenJWT");
 
-        com.covoiturage.backend.authentification.model.ReponseConnexion reponse = authentificationService.connecter(
-            new com.covoiturage.backend.authentification.model.RequeteConnexion(
-                inscriptionAlbert.getCourriel(),
-                inscriptionAlbert.getMotDePasse()));
+        com.covoiturage.backend.authentification.model.ReponseConnexion reponse = authentificationService
+            .connecter(
+                new com.covoiturage.backend.authentification.model.RequeteConnexion(
+                    inscriptionAlbert.getCourriel(),
+                    inscriptionAlbert.getMotDePasse()));
 
         verify(utilisateurRepositoryMock).findByEmail(anyString());
         verify(passwordEncoderMock).matches(anyString(), anyString());
         verify(jwtServiceMock).genererToken(inscriptionAlbert.getCourriel());
     }
+
     @Test
-    void connecter_messageSucces() {    
+    void connecter_messageSucces() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setMotDePasse("hashDuMotDePasse");
         when(utilisateurRepositoryMock.findByEmail(anyString()))
@@ -183,15 +187,17 @@ class AuthentificationServiceTest {
         when(jwtServiceMock.genererToken(anyString()))
             .thenReturn("tokenJWT");
 
-        com.covoiturage.backend.authentification.model.ReponseConnexion reponse = authentificationService.connecter(
-            new com.covoiturage.backend.authentification.model.RequeteConnexion(
-                inscriptionAlbert.getCourriel(),
-                inscriptionAlbert.getMotDePasse()));
+        com.covoiturage.backend.authentification.model.ReponseConnexion reponse = authentificationService
+            .connecter(
+                new com.covoiturage.backend.authentification.model.RequeteConnexion(
+                    inscriptionAlbert.getCourriel(),
+                    inscriptionAlbert.getMotDePasse()));
 
         verify(utilisateurRepositoryMock).findByEmail(anyString());
         verify(passwordEncoderMock).matches(anyString(), anyString());
         verify(jwtServiceMock).genererToken(inscriptionAlbert.getCourriel());
     }
+
     @Test
     void connecter_messageEchec() {
         when(utilisateurRepositoryMock.findByEmail(anyString()))
@@ -205,8 +211,9 @@ class AuthentificationServiceTest {
         });
         verify(utilisateurRepositoryMock).findByEmail(anyString());
     }
+
     @Test
-    void connecter_messageEchecMotDePasse() {   
+    void connecter_messageEchecMotDePasse() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setMotDePasse("hashDuMotDePasse");
         when(utilisateurRepositoryMock.findByEmail(anyString()))
@@ -225,8 +232,9 @@ class AuthentificationServiceTest {
         verify(utilisateurRepositoryMock).findByEmail(anyString());
         verify(passwordEncoderMock).matches(anyString(), anyString());
     }
+
     @Test
-    void connecter_messageEchecUtilisateurInexistant() { 
+    void connecter_messageEchecUtilisateurInexistant() {
         when(utilisateurRepositoryMock.findByEmail(anyString()))
             .thenReturn(null);
 
@@ -238,8 +246,9 @@ class AuthentificationServiceTest {
         });
         verify(utilisateurRepositoryMock).findByEmail(anyString());
     }
+
     @Test
-    void connecter_messageEchecMotDePasseIncorrect() { 
+    void connecter_messageEchecMotDePasseIncorrect() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setMotDePasse("hashDuMotDePasse");
         when(utilisateurRepositoryMock.findByEmail(anyString()))
@@ -258,6 +267,7 @@ class AuthentificationServiceTest {
         verify(utilisateurRepositoryMock).findByEmail(anyString());
         verify(passwordEncoderMock).matches(anyString(), anyString());
     }
+
     @Test
     void connecter_messageEchecUtilisateurInexistantMotDePasseIncorrect() {
         when(utilisateurRepositoryMock.findByEmail(anyString()))
@@ -271,5 +281,5 @@ class AuthentificationServiceTest {
         });
         verify(utilisateurRepositoryMock).findByEmail(anyString());
     }
-    
+
 }
