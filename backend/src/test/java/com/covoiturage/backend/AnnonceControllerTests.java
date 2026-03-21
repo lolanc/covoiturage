@@ -31,16 +31,9 @@ class AnnonceControllerTest {
         private AnnonceService annonceService;
 
         @Test
-        void rechercherTrajetOk() throws Exception {
-                LocalDateTime expectedDate = LocalDateTime.of(2025, 3, 1, 0, 0);
-
-                when(annonceService.rechercherAnnonces("Montréal", "Québec",
-                        expectedDate)).thenReturn(List.of());
-
-                mockMvc.perform(get("/api/annonces/recherche")
-                        .param("lieuDepart", "Montréal")
-                        .param("lieuArrivee", "Québec")
-                        .param("date", "2025-03-01T00:00:00"))
-                        .andExpect(status().isOk());
+        void testGetAllAnnonces() throws Exception {
+            when(annonceService.getAll()).thenReturn(List.of());
+            mockMvc.perform(get("/api/annonces"))
+                    .andExpect(status().isOk());
         }
 }

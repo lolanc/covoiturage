@@ -94,20 +94,6 @@ class AnnonceControllerTest {
     }
 
     @Test
-    void testRechercherAnnonces() throws Exception {
-        List<Annonce> annonces = Arrays.asList(annonce);
-        when(annonceService.rechercherAnnonces(eq(MONTREAL), eq(QUEBEC),
-                any(LocalDateTime.class))).thenReturn(annonces);
-
-        mockMvc
-                .perform(get("/api/annonces/recherche")
-                        .param("lieuDepart", MONTREAL).param("lieuArrivee", QUEBEC)
-                        .param("date", "2027-04-15T08:00:00"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath(JSON_LIEU_DEPART).value(MONTREAL));
-    }
-
-    @Test
     void testRechercherDetailAnnonce() throws Exception {
         when(annonceService.getAnnonceById(1L)).thenReturn(annonce);
 

@@ -1,4 +1,3 @@
--- Nettoie d'abord tout
 DELETE FROM trajet;
 DELETE FROM reservation;
 DELETE FROM annonce;
@@ -14,88 +13,65 @@ INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_uti
 INSERT OR IGNORE INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (5, 'Gagnon', 'Pierre', 'pierre.gagnon@yahoo.com', '$2a$10$azCVNAtFneGtU9B59mQDo.ZRZPADfzjnbtDiksdKFcrac2wSMC/7O', 'pierre');
 
 -- ========== ANNONCES ==========
-
--- Annonces d'Olivier (Conducteur ID=1)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (1, 1, 'Montréal', 'Québec', '2026-03-01 08:00:00', 4, 2, 25.0, '2026-02-18 22:00:00', 'Trajet direct par l''autoroute 20. Départ ponctuel.');
+VALUES (1, 1, 'Montréal', 'Québec', '2026-01-10 08:00:00', 4, 0, 25.0, '2026-01-01 10:00:00', 'Trajet direct par l autoroute 20.');
 
-INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description) 
-VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-04-02 10:00:00', 3, 2, 28.0, '2026-02-18 23:00:00', 'Arrêt possible à Berthierville. Bagages légers seulement.');
+INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
+VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-01-15 10:00:00', 3, 0, 28.0, '2026-01-05 10:00:00', 'Arrêt possible à Berthierville.');
 
--- Annonce de Marie (Conducteur ID=4)
-INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description) 
-VALUES (3, 4, 'Québec', 'Montréal', '2026-04-03 09:00:00', 3, 2, 30.0, '2026-02-19 10:00:00', 'Véhicule climatisé. Musique au choix des passagers.');
+INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
+VALUES (3, 4, 'Québec', 'Montréal', '2026-01-20 09:00:00', 3, 0, 30.0, '2026-01-10 10:00:00', 'Véhicule climatisé.');
 
--- ========== RÉSERVATIONS POUR OLIVIER (Conducteur ID=1) ==========
+-- ========== RÉSERVATIONS ACCEPTÉES ==========
+-- Annonce 1 (Olivier conducteur)
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (1, 1, 2, 'ACCEPTEE', 1, '2026-01-02 10:00:00', '2026-01-02 11:00:00');
 
--- ANNONCE 1 : Montréal → Québec (4 places, 1 restante)
--- EN ATTENTE (1)
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation) 
-VALUES (1, 1, 2, 'EN ATTENTE', 1, '2026-04-18 23:00:00');
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (2, 1, 3, 'ACCEPTEE', 1, '2026-01-02 12:00:00', '2026-01-02 13:00:00');
 
--- ACCEPTÉES (2)
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision) 
-VALUES (3, 1, 5, 'ACCEPTEE', 2, '2026-02-19 08:00:00', '2026-02-19 09:00:00');
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (3, 1, 5, 'ACCEPTEE', 1, '2026-01-02 14:00:00', '2026-01-02 15:00:00');
 
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision) 
-VALUES (6, 1, 3, 'ACCEPTEE', 1, '2026-02-20 14:00:00', '2026-02-20 15:00:00');
+-- Annonce 2 (Olivier conducteur)
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (4, 2, 3, 'ACCEPTEE', 1, '2026-01-06 10:00:00', '2026-01-06 11:00:00');
 
--- ANNONCE 2 : Laval → Trois-Rivières (3 places, 0 restante = COMPLET)
--- EN ATTENTE (2) - Ces réservations NE PEUVENT PAS être acceptées car COMPLET
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation) 
-VALUES (2, 2, 2, 'EN ATTENTE', 1, '2026-02-18 23:30:00');
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (5, 2, 5, 'ACCEPTEE', 1, '2026-01-06 12:00:00', '2026-01-06 13:00:00');
 
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation) 
-VALUES (13, 2, 4, 'EN ATTENTE', 1, '2026-02-19 09:00:00');
+-- Annonce 3 (Marie conducteur)
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (6, 3, 1, 'ACCEPTEE', 1, '2026-01-11 10:00:00', '2026-01-11 11:00:00');
 
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation) 
-VALUES (14, 2, 4, 'EN ATTENTE', 1, '2026-02-19 09:00:00');
-
--- ACCEPTÉES (1)
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision) 
-VALUES (4, 2, 3, 'ACCEPTEE', 3, '2026-02-19 10:00:00', '2026-02-19 11:00:00');
-
--- ========== RÉSERVATIONS POUR MARIE (Conducteur ID=4) ==========
-
--- ANNONCE 3 : Québec → Montréal (3 places, 2 restantes)
--- EN ATTENTE (1)
-INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation) 
-VALUES (5, 3, 2, 'EN ATTENTE', 1, '2026-02-20 12:00:00');
-
--- ACCEPTÉES (0)
-
--- ========== RÉCAPITULATIF ==========
-
--- Ramatoulaye (ID=2) comme passager :
--- - EN ATTENTE : Annonce 1 (Olivier), Annonce 2 (Olivier - ne peut pas être acceptée, COMPLET), Annonce 3 (Marie)
--- - ACCEPTÉE : Annonce 1 (Olivier)
-
--- Annie (ID=3) comme passager :
--- - EN ATTENTE : (aucune)
--- - ACCEPTÉE : Annonce 1 (Olivier), Annonce 2 (Olivier)
-
--- Pierre (ID=5) comme passager :
--- - EN ATTENTE : (aucune)
--- - ACCEPTÉE : Annonce 1 (Olivier)
-
--- Olivier (ID=1) :
--- - Conducteur de 2 annonces
--- - Passager : (aucune réservation)
-
--- Marie (ID=4) :
--- - Conducteur de 1 annonce
--- - Passager : EN ATTENTE sur Annonce 2 (Olivier - ne peut pas être acceptée, COMPLET)
-INSERT OR IGNORE INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation)
-VALUES (1, 1, 2, 'EN ATTENTE', 1, '2026-02-18 23:00:00');
-INSERT OR IGNORE INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation)
-VALUES (2, 2, 3, 'EN ATTENTE', 1, '2026-02-18 23:30:00');
+INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
+VALUES (7, 3, 2, 'ACCEPTEE', 1, '2026-01-11 12:00:00', '2026-01-11 13:00:00');
 
 -- ========== TRAJETS ==========
+-- Annonce 1 - Ramatoulaye : évaluation des deux côtés déjà faite
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (1, 1, 'TERMINE', 5, 'Excellent conducteur, très ponctuel.', 5, 'Passagère très agréable.');
 
-INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (1, 3, 'EN_COURS', 5, 'Olivier était un excellent conducteur, très ponctuel et courtois.', 5, null);
+-- Annonce 1 - Annie : conducteur évalué, passager PAS encore évalué → Olivier peut évaluer Annie
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (2, 2, 'TERMINE', 4, 'Bon conducteur.', null, null);
 
-INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (2, 4, 'EN_COURS', null, null, null, null);
+-- Annonce 1 - Pierre : aucune évaluation → les deux peuvent évaluer
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (3, 3, 'TERMINE', null, null, null, null);
 
-INSERT OR IGNORE INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager) VALUES (3, 6, 'EN_COURS', 5, null, 3, null);
+-- Annonce 2 - Annie : passager évalué, conducteur PAS encore évalué → Annie peut évaluer Olivier
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (4, 4, 'TERMINE', null, null, 4, 'Trajet confortable.');
 
+-- Annonce 2 - Pierre : aucune évaluation → les deux peuvent évaluer
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (5, 5, 'TERMINE', null, null, null, null);
 
+-- Annonce 3 - Olivier passager chez Marie : aucune évaluation → les deux peuvent évaluer
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (6, 6, 'TERMINE', null, null, null, null);
+
+-- Annonce 3 - Ramatoulaye passager chez Marie : conducteur évalué, passager PAS encore évalué
+INSERT INTO trajet (id, id_reservation_acceptee, statut_trajet, evaluation_note_conducteur, evaluation_commentaire_conducteur, evaluation_note_passager, evaluation_commentaire_passager)
+VALUES (7, 7, 'TERMINE', 3, 'Conductrice correcte.', null, null);

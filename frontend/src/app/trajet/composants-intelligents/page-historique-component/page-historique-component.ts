@@ -17,12 +17,8 @@ import { HeaderComponent } from '../../../header-component/header-component';
   styleUrls: ['./page-historique-component.css'],
 })
 export class PageHistoriqueComponent implements OnInit {
-  // Pour mode PASSAGER
   trajets: TrajetUI[] = [];
-
-  // Pour mode CONDUCTEUR
   annonces: AnnonceHistoriqueUI[] = [];
-
   loading = false;
   errorMessage: string | null = null;
   ongletActif: 'conducteur' | 'passager' = 'conducteur';
@@ -44,6 +40,8 @@ export class PageHistoriqueComponent implements OnInit {
     this.chargerHistorique();
   }
 
+
+
   chargerHistorique(): void {
     this.loading = true;
     this.errorMessage = null;
@@ -56,12 +54,10 @@ export class PageHistoriqueComponent implements OnInit {
   }
 
   private chargerHistoriqueConducteur(): void {
-    // UTILISER l'endpoint /termines au lieu de l'historique complet
     this.trajetService
       .getTrajetsTerminesConducteur(this.utilisateurId)
       .subscribe({
         next: (data: Trajet[]) => {
-          // Grouper les trajets par annonce côté frontend
           const annoncesMap = new Map<number, AnnonceHistoriqueUI>();
 
           data.forEach((trajet) => {
@@ -69,7 +65,7 @@ export class PageHistoriqueComponent implements OnInit {
 
             if (!annoncesMap.has(annonceId)) {
               annoncesMap.set(annonceId, {
-                annonceId: annonceId,
+                annonceId,
                 lieuDepart: trajet.reservationAcceptee.annonce.lieuDepart,
                 lieuArrivee: trajet.reservationAcceptee.annonce.lieuArrivee,
                 dateHeureDepart: new Date(
@@ -83,8 +79,7 @@ export class PageHistoriqueComponent implements OnInit {
               });
             }
 
-            const annonce = annoncesMap.get(annonceId)!;
-            annonce.passagers.push({
+            annoncesMap.get(annonceId)!.passagers.push({
               trajetId: trajet.id,
               passagerId: trajet.reservationAcceptee.passager.id,
               nom: trajet.reservationAcceptee.passager.nom,
@@ -93,7 +88,7 @@ export class PageHistoriqueComponent implements OnInit {
               statutTrajet: trajet.statutTrajet,
               evaluationNote: trajet.evaluationNotePassager,
               evaluationCommentaire: trajet.evaluationCommentairePassager,
-              peutEvaluer: !trajet.evaluationNotePassager,
+              peutEvaluer: trajet.evaluationNotePassager == null,
             });
           });
 
@@ -101,8 +96,7 @@ export class PageHistoriqueComponent implements OnInit {
           this.trajets = [];
           this.loading = false;
         },
-        error: (err) => {
-          console.error('❌ Erreur chargement historique conducteur', err);
+        error: () => {
           this.errorMessage = "Impossible de charger l'historique.";
           this.loading = false;
         },
@@ -110,17 +104,31 @@ export class PageHistoriqueComponent implements OnInit {
   }
 
   private chargerHistoriquePassager(): void {
-    // UTILISER l'endpoint /termines au lieu de l'historique complet
     this.trajetService
       .getTrajetsTerminesPassager(this.utilisateurId)
       .subscribe({
         next: (data: Trajet[]) => {
-          this.trajets = this.transformerTrajets(data);
+          this.trajets = data.map((t) => ({
+            id: t.id,
+            lieuDepart: t.reservationAcceptee.annonce.lieuDepart,
+            lieuArrivee: t.reservationAcceptee.annonce.lieuArrivee,
+            dateHeureDepart: new Date(
+              t.reservationAcceptee.annonce.dateHeureDepart,
+            ),
+            statutTrajet: t.statutTrajet,
+            role: 'passager' as const,
+            autrePersonne: {
+              nom: t.reservationAcceptee.annonce.conducteur.nom,
+              prenom: t.reservationAcceptee.annonce.conducteur.prenom,
+            },
+            evaluationNote: t.evaluationNoteConducteur,
+            evaluationCommentaire: t.evaluationCommentaireConducteur,
+            peutEvaluer: t.evaluationNoteConducteur == null,
+          }));
           this.annonces = [];
           this.loading = false;
         },
-        error: (err) => {
-          console.error('❌ Erreur chargement historique passager', err);
+        error: () => {
           this.errorMessage = "Impossible de charger l'historique.";
           this.loading = false;
         },
