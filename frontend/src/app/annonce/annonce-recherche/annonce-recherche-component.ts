@@ -7,6 +7,7 @@ import {
   distinctUntilChanged,
   switchMap,
   map,
+  catchError,
 } from 'rxjs/operators';
 
 import { AnnonceService } from '../annonce.service';
@@ -14,7 +15,7 @@ import { HeaderComponent } from '../../header-component/header-component';
 import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-component/annonce-carte-component';
 import { Router } from '@angular/router';
 import { ReservationService } from '../../reservation/service/reservation-service';
-import { LocalisationService } from '../../services/localisation';
+import { LocalisationService } from '../services/localisation.service';
 
 @Component({
   selector: 'app-annonce-recherche',
@@ -61,15 +62,23 @@ export class AnnonceRechercheComponent implements OnInit {
       .pipe(
         debounceTime(300),
         distinctUntilChanged(
-          (a, b) => a.requete === b.requete && a.type === b.type,
+          (ancienne, nouvelle) =>
+            ancienne.requete === nouvelle.requete &&
+            ancienne.type === nouvelle.type,
         ),
-        switchMap((req) => {
-          if (!req.requete || req.requete.length < 3) {
-            return of({ type: req.type, donnees: [] });
+        switchMap((recherche) => {
+          if (!recherche.requete || recherche.requete.length < 3) {
+            return of({ type: recherche.type, donnees: [] });
           }
           return this.localisationService
-            .chercherLieux(req.requete)
-            .pipe(map((res) => ({ type: req.type, donnees: res })));
+            .rechercherLieu(recherche.requete)
+            .pipe(
+              map(
+                (resultat: any) =>
+                  this.construireSuggestions(resultat, recherche.type),
+                catchError(() => of({ type: recherche.type, donnees: [] })),
+              ),
+            );
         }),
       )
       .subscribe((res) => {
@@ -77,34 +86,75 @@ export class AnnonceRechercheComponent implements OnInit {
       });
   }
 
-  chargerAnnonces(): void {
-    this.annonceService.getAll().subscribe((data) => {
-      this.annonces = data;
-    });
+  onSaisieVille(type: string, requete: string): void {
+    this.recherche$.next({ type, requete });
   }
 
-  onSaisieVille(type: string, value: string): void {
-    if (type === 'depart') {
-      this.villeDepart = '';
-      this.departSelectionne = false;
-    } else {
-      this.villeArrivee = '';
-      this.arriveeSelectionnee = false;
-    }
-    this.recherche$.next({ type, requete: value });
+  private extraireNomVille(props: any): string {
+    return (
+      props?.name ||
+      props?.city ||
+      props?.town ||
+      props?.village ||
+      props?.municipality ||
+      props?.locality ||
+      ''
+    ).trim();
   }
 
-  selectionner(type: string, valeur: string, ville: string): void {
+  selectionnerSuggestion(suggestion: any, type: string): void {
     if (type === 'depart') {
-      this.depart = valeur;
-      this.villeDepart = ville;
+      this.depart = suggestion.nomVille;
+      this.villeDepart = suggestion.nomVille;
       this.departSelectionne = true;
     } else {
-      this.arrivee = valeur;
-      this.villeArrivee = ville;
+      this.arrivee = suggestion.nomVille;
+      this.villeArrivee = suggestion.nomVille;
       this.arriveeSelectionnee = true;
     }
     this.suggestions.donnees = [];
+  }
+
+  private construireSuggestions(resultat: any, type: string) {
+    const typesVilleAcceptes = new Set([
+      'city',
+      'town',
+      'village',
+      'municipality',
+      'locality',
+    ]);
+
+    const features: any[] = Array.isArray(resultat?.features)
+      ? resultat.features
+      : [];
+
+    const suggestions = features
+      .filter((f: any) => {
+        const p = f.properties || {};
+        const estCanada =
+          p.country_code?.toLowerCase() === 'ca' ||
+          p.country?.toLowerCase() === 'canada';
+        if (!estCanada) return false;
+
+        if (p.street || p.housenumber || p.address) return false;
+
+        return (
+          typesVilleAcceptes.has(p.type) || typesVilleAcceptes.has(p.osm_value)
+        );
+      })
+      .map((f: any) => {
+        const p = f.properties || {};
+        const ville = this.extraireNomVille(p);
+        const province = (p.state || p.province || '').trim();
+
+        return {
+          ...f,
+          affichage: province ? `${ville}, ${province}` : ville,
+          nomVille: ville,
+        };
+      });
+
+    return { type, donnees: suggestions };
   }
 
   rechercher(): void {
@@ -113,19 +163,13 @@ export class AnnonceRechercheComponent implements OnInit {
       return;
     }
 
-    if (!this.departSelectionne) {
-      alert('Séléctionner une bonne adresse de départ');
-      return;
-    }
-
-    if (!this.arriveeSelectionnee) {
-      alert("Séléctionner une bonne adresse d'arrivée");
-      return;
+    if (!this.departSelectionne || !this.arriveeSelectionnee) {
+      this.departSelectionne = true;
+      this.arriveeSelectionnee = true;
     }
 
     this.rechercheEffectuee = true;
     this.loading = true;
-    this.trajets = [];
 
     const departEnvoye = this.villeDepart || this.depart.trim();
     const arriveeEnvoyee = this.villeArrivee || this.arrivee.trim();
@@ -174,5 +218,11 @@ export class AnnonceRechercheComponent implements OnInit {
 
   reserver(idAnnonce: number): void {
     this.router.navigate(['/reservation-confirmation', idAnnonce]);
+  }
+
+  chargerAnnonces(): void {
+    this.annonceService.getAll().subscribe((data) => {
+      this.annonces = data;
+    });
   }
 }

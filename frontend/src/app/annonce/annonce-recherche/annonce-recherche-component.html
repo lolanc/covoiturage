@@ -19,7 +19,15 @@
           [class.input-erreur]="depart && !departSelectionne"
           required
         />
-        <span *ngIf="depart && !departSelectionne" class="message-erreur">
+        <span
+          *ngIf="
+            depart &&
+            !departSelectionne &&
+            suggestions.type === 'depart' &&
+            suggestions.donnees.length > 0
+          "
+          class="message-erreur"
+        >
           Sélectionnez une adresse dans la liste
         </span>
         <ul
@@ -32,9 +40,9 @@
         >
           <li
             *ngFor="let s of suggestions.donnees"
-            (mousedown)="selectionner('depart', s.label, s.ville)"
+            (mousedown)="selectionnerSuggestion(s, 'depart')"
           >
-            {{ s.label }}
+            {{ s.affichage }}
           </li>
         </ul>
       </div>
@@ -55,7 +63,15 @@
           [class.input-erreur]="arrivee && !arriveeSelectionnee"
           required
         />
-        <span *ngIf="arrivee && !arriveeSelectionnee" class="message-erreur">
+        <span
+          *ngIf="
+            arrivee &&
+            !arriveeSelectionnee &&
+            suggestions.type === 'arrivee' &&
+            suggestions.donnees.length > 0
+          "
+          class="message-erreur"
+        >
           Sélectionnez une adresse dans la liste
         </span>
         <ul
@@ -68,9 +84,9 @@
         >
           <li
             *ngFor="let s of suggestions.donnees"
-            (mousedown)="selectionner('arrivee', s.label, s.ville)"
+            (mousedown)="selectionnerSuggestion(s, 'arrivee')"
           >
-            {{ s.label }}
+            {{ s.affichage }}
           </li>
         </ul>
       </div>
