@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReservationService, Reservation } from '../reservation-module';
 import { HeaderComponent } from '../../header-component/header-component';
+import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
 
 /**
  * Composant responsable de l'affichage et de la gestion
@@ -43,14 +44,27 @@ export class ReservationComponent implements OnInit {
   /** Ensemble des IDs dont les détails sont actuellement ouverts */
   openedDetails = new Set<number>();
 
-  constructor(private readonly reservationService: ReservationService) {}
+  constructor(private readonly reservationService: ReservationService,
+     private readonly authentificationService: AuthentificationService 
+  ) {}
+  //chargement de l'utilisateur: 
 
+  utilisateur: Utilisateur | null = null;
   /**
    * Méthode appelée à l'initialisation du composant.
    * Charge les réservations du passager.
    */
   ngOnInit() {
-    this.chargerReservations();
+    this.authentificationService.getUserDetails().subscribe({
+      next: (user) => {
+        this.utilisateur = user;
+        this.chargerReservations();
+      },
+      error: () => {
+        console.error('Utilisateur non authentifié');
+      }
+    });
+   
   }
 
   /**
@@ -58,11 +72,13 @@ export class ReservationComponent implements OnInit {
    * depuis le service backend.
    */
   chargerReservations() {
+    if (!this.utilisateur) return;
+
     this.loading.set(true);
     const maintenant = new Date();
 
     this.reservationService
-      .getReservationsEnAttentePassager(this.passagerId)
+      .getReservationsEnAttentePassager(this.utilisateur.id)
       .subscribe({
         next: (data) => {
           const reservationsFiltrees = data.filter((reservation) => {
@@ -82,7 +98,7 @@ export class ReservationComponent implements OnInit {
       });
 
     this.reservationService
-      .getReservationsAccepteesPassager(this.passagerId)
+      .getReservationsAccepteesPassager(this.utilisateur.id)
       .subscribe({
         next: (data) => {
           const reservationsFiltrees = data.filter((reservation) => {
