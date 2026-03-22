@@ -21,11 +21,11 @@
 
       <ul *ngIf="suggestionsDepart.length > 0" class="suggestions-list">
         <li
-          *ngFor="let lieu of suggestionsDepart"
+          *ngFor="let point of suggestionsDepart"
           class="suggestion-item"
-          (click)="choisirLieuDepart(lieu)"
+          (click)="choisirLieuDepart(point)"
         >
-          {{ extraireNomLieu(lieu) }}
+          {{ formaterPointRencontre(point) }}
         </li>
       </ul>
 
@@ -64,11 +64,11 @@
 
       <ul *ngIf="suggestionsArrivee.length > 0" class="suggestions-list">
         <li
-          *ngFor="let lieu of suggestionsArrivee"
+          *ngFor="let point of suggestionsArrivee"
           class="suggestion-item"
-          (click)="choisirLieuArrivee(lieu)"
+          (click)="choisirLieuArrivee(point)"
         >
-          {{ extraireNomLieu(lieu) }}
+          {{ formaterPointRencontre(point) }}
         </li>
       </ul>
 
@@ -214,10 +214,6 @@
   </section>
 
   <div class="actions">
-    <button type="button" class="btn-delete" (click)="supprimerAnnonce()">
-      🗑 Supprimer l’annonce
-    </button>
-
     <button type="button" class="btn-cancel" (click)="annuler()">
       Annuler
     </button>

@@ -1,29 +1,19 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LocalisationService {
-  private readonly URL_API_LOCALISATION = 'https://photon.komoot.io/api/';
+  private readonly apiUrl = 'https://photon.komoot.io/api/';
 
   constructor(private readonly http: HttpClient) {}
 
-  /**
-   * Cette méthode effectue une recherche de lieux (adresses, villes)
-   * via l'API Photon. Elle limite les résultats au territoire canadien
-   * en utilisant ses les longitudes et latitudes maximales et
-   * minimales, tout en traduisant les noms en français.
-   * @param requete - La chaîne de caractères saisie par l'utilisateur.
-   * @returns Un Observable contenant un tableau de résultats
-   *          géographiques.
-   */
-  chercherLieux(requete: string): Observable<any[]> {
-    const parametres = `?q=${requete}&lang=fr&limit=10&bbox=-141,41,-52,83`;
-
-    return this.http
-      .get<any>(`${this.URL_API_LOCALISATION}${parametres}`)
-      .pipe(map((reponse) => reponse.features));
+  rechercherLieu(query: string): Observable<any> {
+    const url =
+      `${this.apiUrl}?q=${encodeURIComponent(query)}` +
+      `&lang=fr&limit=10&bbox=-141.0,41.7,-52.6,83.1`;
+    return this.http.get<any>(url);
   }
 }

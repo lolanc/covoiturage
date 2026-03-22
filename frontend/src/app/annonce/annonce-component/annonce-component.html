@@ -1,4 +1,5 @@
 <app-header-component></app-header-component>
+
 <div class="page">
   <div class="header">
     <h1 class="title">Mes Annonces</h1>
@@ -17,6 +18,7 @@
       </div>
 
       <div class="routeBlock">
+        <!-- DÉPART -->
         <div class="row">
           <div class="icon depart">
             <svg viewBox="0 0 24 24">
@@ -25,12 +27,15 @@
               />
             </svg>
           </div>
+
           <div>
             <div class="smallLabel">DÉPART</div>
+
             <div class="place">{{ a.lieuDepart }}</div>
           </div>
         </div>
 
+        <!-- ARRIVÉE -->
         <div class="row">
           <div class="icon arrivee">
             <svg viewBox="0 0 24 24">
@@ -39,12 +44,15 @@
               />
             </svg>
           </div>
+
           <div>
             <div class="smallLabel">ARRIVÉE</div>
             <div class="place">{{ a.lieuArrivee }}</div>
           </div>
         </div>
       </div>
+
+      <!-- FIN routeBlock -->
 
       <div class="divider"></div>
 
@@ -65,17 +73,16 @@
           {{ a.nombrePlacesRestantes }}/{{ a.nombrePlacesTotal }} places
           restantes
         </div>
+
         <div class="actionsAnnonce">
-          <button
-            class="btnModifier"
-            [routerLink]="['/modifier-annonce', a.id]"
-          >
-            Modifier
+          <button class="btnGerer" [routerLink]="['/gerer-annonce', a.id]">
+            Gérer l'annonce
           </button>
         </div>
       </div>
 
-      <!-- Description toggle -->
+      <!-- Description -->
+
       <div *ngIf="a.description" class="descSection">
         <button type="button" class="descToggle" (click)="toggleDesc(i)">
           {{ isDescOpen(i) ? 'Masquer la description' : 'Voir description' }}
@@ -86,7 +93,9 @@
         </div>
       </div>
 
-      <!-- Bouton Voir les réservations -->
+
+      <!-- Réservations -->
+
       <div class="reservationsToggleContainer">
         <button
           type="button"
@@ -98,6 +107,7 @@
               ? '▲ Masquer les réservations'
               : '▼ Voir les réservations'
           }}
+
           <span
             class="reservationsBadge"
             *ngIf="!isReservationsOpen(i) && getTotalReservations(a.id) > 0"
@@ -107,14 +117,13 @@
         </button>
       </div>
 
-      <!-- Section réservations (collapse) -->
       <div class="reservationsSection" *ngIf="isReservationsOpen(i)">
         <div *ngIf="isLoadingReservations(a.id)" class="reservationsLoading">
           Chargement des réservations...
         </div>
 
         <div *ngIf="!isLoadingReservations(a.id)">
-          <!-- Réservations EN ATTENTE -->
+          <!-- EN ATTENTE -->
           <div
             *ngIf="getReservations(a.id).enAttente.length > 0"
             class="reservationsGroup"
@@ -132,15 +141,15 @@
                   <div class="reservationAvatar">
                     {{ res.passager.prenom[0] }}{{ res.passager.nom[0] }}
                   </div>
+
                   <div>
                     <div class="reservationName">
                       {{ res.passager.prenom }} {{ res.passager.nom }}
                     </div>
+
                     <div class="reservationPlaces">
-                      {{ res.nombrePlaces }} place<span
-                        *ngIf="res.nombrePlaces > 1"
-                        >s</span
-                      >
+                      {{ res.nombrePlaces }} place
+                      <span *ngIf="res.nombrePlaces > 1">s</span>
                     </div>
                   </div>
                 </div>
@@ -153,6 +162,7 @@
                 >
                   Accepter
                 </button>
+
                 <button
                   class="btnRefuse"
                   (click)="refuserReservation(res.idReservation, a.id)"
@@ -163,7 +173,7 @@
             </div>
           </div>
 
-          <!-- Réservations ACCEPTÉES -->
+          <!-- ACCEPTÉES -->
           <div
             *ngIf="getReservations(a.id).acceptees.length > 0"
             class="reservationsGroup"
@@ -181,24 +191,34 @@
                   <div class="reservationAvatar">
                     {{ res.passager.prenom[0] }}{{ res.passager.nom[0] }}
                   </div>
+
                   <div>
                     <div class="reservationName">
                       {{ res.passager.prenom }} {{ res.passager.nom }}
                     </div>
+
                     <div class="reservationPlaces">
-                      {{ res.nombrePlaces }} place<span
-                        *ngIf="res.nombrePlaces > 1"
-                        >s</span
-                      >
+                      {{ res.nombrePlaces }} place
+                      <span *ngIf="res.nombrePlaces > 1">s</span>
                     </div>
                   </div>
                 </div>
+
                 <div class="reservationStatusBadge">Acceptée</div>
               </div>
             </div>
           </div>
 
-          <!-- Aucune réservation -->
+
+          <!-- VIDE -->
+
+          <div *ngIf="peutTerminerTrajet(a)" class="terminerTrajetSection">
+            <button class="btnTerminerTrajet" (click)="ouvrirModalPresence(a)">
+              ✓ Terminer le trajet
+            </button>
+          </div>
+
+
           <div
             *ngIf="
               getReservations(a.id).enAttente.length === 0 &&
@@ -211,5 +231,56 @@
         </div>
       </div>
     </article>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div
+  *ngIf="modalPresenceOuverte"
+  class="modalOverlay"
+  (click)="fermerModal()"
+  (keydown.escape)="fermerModal()"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+>
+  <div class="modalContent" (click)="$event.stopPropagation()" tabindex="-1">
+    <h2 id="modalTitle" class="modalTitle">Confirmer les présences</h2>
+
+    <div *ngIf="annonceSelectionne" class="trajetInfo">
+      <p>
+        <strong>Trajet :</strong> {{ annonceSelectionne.lieuDepart }} →
+        {{ annonceSelectionne.lieuArrivee }}
+      </p>
+      <p>
+        <strong>Date :</strong>
+        {{ annonceSelectionne.dateHeureDepart | date: 'dd/MM/yyyy à HH:mm' }}
+      </p>
+    </div>
+
+    <div class="passagersListe">
+      <h3 class="passagersTitre">Passagers</h3>
+      <p class="passagersInstruction">Cochez les passagers présents :</p>
+
+      <div *ngFor="let passager of passagersPresents" class="passagerItem">
+        <label class="passagerLabel">
+          <input
+            type="checkbox"
+            [(ngModel)]="passager.present"
+            class="passagerCheckbox"
+          />
+          <span class="passagerNom"
+            >{{ passager.prenom }} {{ passager.nom }}</span
+          >
+        </label>
+      </div>
+    </div>
+
+    <div class="modalActions">
+      <button class="btnAnnuler" (click)="fermerModal()">Annuler</button>
+      <button class="btnConfirmer" (click)="confirmerPresences()">
+        Confirmer
+      </button>
+    </div>
   </div>
 </div>

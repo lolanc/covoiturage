@@ -7,6 +7,7 @@ export class AnnonceService {
   constructor(private readonly http: HttpClient) {}
 
   private readonly apiUrl = 'http://localhost:8080/api/annonces';
+
   getById(id: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${id}`);
   }
@@ -14,13 +15,12 @@ export class AnnonceService {
   getAll(): Observable<any[]> {
     return this.http.get<any[]>(this.apiUrl);
   }
-  rechercher(depart: string, arrivee: string, date: string): Observable<any[]> {
-    const dateTime = date + 'T00:00:00'; // ← convertit la date en datetime
 
+  rechercher(depart: string, arrivee: string, date: string): Observable<any[]> {
     const params = new HttpParams()
-      .set('lieuDepart', depart) // ← nom corrigé
-      .set('lieuArrivee', arrivee) // ← nom corrigé
-      .set('date', dateTime); // ← format corrigé
+      .set('depart', depart)
+      .set('arrivee', arrivee)
+      .set('date', date);
 
     return this.http.get<any[]>(`${this.apiUrl}/recherche`, { params });
   }

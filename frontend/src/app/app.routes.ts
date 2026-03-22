@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PageHistoriqueComponent } from './trajet/composants-intelligents/page-historique-component/page-historique-component';
 import { AnnonceComponent } from './annonce/annonce-component/annonce-component';
 import { ReservationComponent } from './reservation/reservation-component/reservation-component';
 import { PageAnnonceComponent } from './annonce/composants-intelligents/page-annonce-component/page-annonce-component';
@@ -7,16 +8,66 @@ import { PageConfirmation } from './reservation/page-confirmation/page-confirmat
 import { AnnonceRechercheComponent } from './annonce/annonce-recherche/annonce-recherche-component';
 import { CreerCompteComponent } from './authentification/composants-intelligents/creer-compte-component/creer-compte-component';
 import { AnnonceModificationComponent } from './annonce/composants-presentation/annonce-modification-component/annonce-modification-component';
+import { AuthentificationPageComponent } from './authentification/composants-intelligents/authentification-page-component/authentification-page-component';
+import { GererAnnonceComponent } from './annonce/composants-presentation/gerer-annonce-component/gerer-annonce-component';
+import { authentificationGuard } from './guards/authentification-guard';
+import { inviteGuard } from './guards/invite-guard';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
-  { path: 'annonces', component: AnnonceComponent },
-  { path: 'reservations', component: ReservationComponent },
-  { path: 'annoncer', component: PageAnnonceComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
-  { path: 'modifier-annonce/:id', component: AnnonceModificationComponent },
-  { path: 'reservation-confirmation/:id', component: ReservationConfirmation },
-  { path: 'reservation-confirmation-reussie', component: PageConfirmation },
-  { path: 'inscription', component: CreerCompteComponent },
+
+  {
+    path: 'inscription',
+    component: CreerCompteComponent,
+    canActivate: [inviteGuard],
+  },
+  {
+    path: 'connexion',
+    component: AuthentificationPageComponent,
+    canActivate: [inviteGuard],
+  },
+  {
+    path: 'annonces',
+    component: AnnonceComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'reservations',
+    component: ReservationComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'annoncer',
+    component: PageAnnonceComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'modifier-annonce/:id',
+    component: AnnonceModificationComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'reservation-confirmation/:id',
+    component: ReservationConfirmation,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'reservation-confirmation-reussie',
+    component: PageConfirmation,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'historique',
+    component: PageHistoriqueComponent,
+    canActivate: [authentificationGuard],
+  },
+
+  {
+    path: 'gerer-annonce/:id',
+    component: GererAnnonceComponent,
+    data: { renderMode: 'client' },
+    canActivate: [authentificationGuard],
+  },
   { path: '**', redirectTo: '' },
 ];

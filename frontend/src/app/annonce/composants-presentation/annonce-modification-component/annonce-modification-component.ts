@@ -1,5 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import {
+  POINTS_RENCONTRE_CANADA,
+  PointRencontre,
+} from '../../data/points-rencontre.data';
+import {
   FormBuilder,
   FormGroup,
   Validators,
@@ -23,8 +27,8 @@ export class AnnonceModificationComponent implements OnInit {
   annonceForm!: FormGroup;
   idAnnonce!: number;
 
-  suggestionsDepart: any[] = [];
-  suggestionsArrivee: any[] = [];
+  suggestionsDepart: PointRencontre[] = [];
+  suggestionsArrivee: PointRencontre[] = [];
 
   departSelectionne = false;
   arriveeSelectionnee = false;
@@ -40,6 +44,9 @@ export class AnnonceModificationComponent implements OnInit {
     private readonly router: Router,
   ) {}
 
+  formaterPointRencontre(point: PointRencontre): string {
+    return `${point.lieu},${point.ville}`;
+  }
   ngOnInit(): void {
     this.dateMinimum = this.obtenirDateAujourdhui();
 
@@ -85,77 +92,94 @@ export class AnnonceModificationComponent implements OnInit {
   }
 
   rechercherLieuDepart(): void {
-    const texte = this.annonceForm.get('lieuDepart')?.value ?? '';
+    const texte = (this.annonceForm.get('lieuDepart')?.value || '')
+      .trim()
+      .toLowerCase();
 
     this.departSelectionne = false;
+    this.annonceForm.get('lieuDepart')?.setErrors(null);
 
-    if (texte.trim() !== '') {
-      this.annonceForm.get('lieuDepart')?.setErrors(null);
-    }
-
-    if (texte.trim().length < 2) {
+    if (texte.length < 2) {
       this.suggestionsDepart = [];
       return;
     }
 
-    this.localisationService.chercherLieux(texte).subscribe({
-      next: (resultats) => {
-        this.suggestionsDepart = resultats;
-      },
-      error: (err) => {
-        console.error('Erreur recherche lieu départ', err);
-        this.suggestionsDepart = [];
-      },
-    });
+    this.suggestionsDepart = POINTS_RENCONTRE_CANADA.filter((point) => {
+      const recherche = ` ${point.lieu},${point.ville}`.toLowerCase();
+
+      const estGatineau = texte.includes('gatineau');
+      const estOttawa = texte.includes('ottawa');
+
+      if (estGatineau) {
+        return (
+          point.ville.toLowerCase() === 'gatineau' ||
+          point.ville.toLowerCase() === 'ottawa'
+        );
+      }
+
+      if (estOttawa) {
+        return (
+          point.ville.toLowerCase() === 'ottawa' ||
+          point.ville.toLowerCase() === 'gatineau'
+        );
+      }
+
+      return recherche.includes(texte);
+    }).slice(0, 8);
   }
 
   rechercherLieuArrivee(): void {
-    const texte = this.annonceForm.get('lieuArrivee')?.value ?? '';
+    const texte = (this.annonceForm.get('lieuArrivee')?.value || '')
+      .trim()
+      .toLowerCase();
 
     this.arriveeSelectionnee = false;
+    this.annonceForm.get('lieuArrivee')?.setErrors(null);
 
-    if (texte.trim() !== '') {
-      this.annonceForm.get('lieuArrivee')?.setErrors(null);
-    }
-
-    if (texte.trim().length < 2) {
+    if (texte.length < 2) {
       this.suggestionsArrivee = [];
       return;
     }
 
-    this.localisationService.chercherLieux(texte).subscribe({
-      next: (resultats) => {
-        this.suggestionsArrivee = resultats;
-      },
-      error: (err) => {
-        console.error('Erreur recherche lieu arrivée', err);
-        this.suggestionsArrivee = [];
-      },
-    });
+    this.suggestionsArrivee = POINTS_RENCONTRE_CANADA.filter((point) => {
+      const recherche = `${point.lieu},${point.ville}`.toLowerCase();
+
+      const estGatineau = texte.includes('gatineau');
+      const estOttawa = texte.includes('ottawa');
+
+      if (estGatineau) {
+        return (
+          point.ville.toLowerCase() === 'gatineau' ||
+          point.ville.toLowerCase() === 'ottawa'
+        );
+      }
+
+      if (estOttawa) {
+        return (
+          point.ville.toLowerCase() === 'ottawa' ||
+          point.ville.toLowerCase() === 'gatineau'
+        );
+      }
+
+      return recherche.includes(texte);
+    }).slice(0, 8);
   }
-
-  choisirLieuDepart(lieu: any): void {
-    const nomLieu = this.extraireNomLieu(lieu);
-
+  choisirLieuDepart(point: PointRencontre): void {
     this.annonceForm.patchValue({
-      lieuDepart: nomLieu,
+      lieuDepart: this.formaterPointRencontre(point),
     });
 
     this.departSelectionne = true;
     this.suggestionsDepart = [];
-    this.annonceForm.get('lieuDepart')?.setErrors(null);
   }
 
-  choisirLieuArrivee(lieu: any): void {
-    const nomLieu = this.extraireNomLieu(lieu);
-
+  choisirLieuArrivee(point: PointRencontre): void {
     this.annonceForm.patchValue({
-      lieuArrivee: nomLieu,
+      lieuArrivee: this.formaterPointRencontre(point),
     });
 
     this.arriveeSelectionnee = true;
     this.suggestionsArrivee = [];
-    this.annonceForm.get('lieuArrivee')?.setErrors(null);
   }
 
   modifierAnnonce(): void {
@@ -258,7 +282,7 @@ export class AnnonceModificationComponent implements OnInit {
     this.annonceService.modifierAnnonce(this.idAnnonce, annonce).subscribe({
       next: () => {
         alert('Annonce modifiée avec succès');
-        this.router.navigate(['/']);
+        this.router.navigate(['annonces']);
       },
       error: (err) => {
         console.error('Erreur modification :', err);
@@ -294,28 +318,6 @@ export class AnnonceModificationComponent implements OnInit {
         nombrePlacesTotal: valeurActuelle - 1,
       });
     }
-  }
-
-  supprimerAnnonce(): void {
-    if (!confirm('Voulez-vous vraiment supprimer cette annonce ?')) {
-      return;
-    }
-
-    this.annonceService.supprimerAnnonce(this.idAnnonce).subscribe({
-      next: () => {
-        alert('Annonce supprimée avec succès');
-        this.router.navigate(['/mes-annonces']);
-      },
-      error: (err) => {
-        console.error('Erreur suppression :', err);
-        alert(
-          err?.error?.message ||
-            err?.error ||
-            err?.message ||
-            'Impossible de supprimer l’annonce',
-        );
-      },
-    });
   }
 
   extraireNomLieu(lieu: any): string {

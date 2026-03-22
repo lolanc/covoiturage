@@ -3,6 +3,7 @@ import { AnnonceRechercheComponent } from '../annonce-recherche/annonce-recherch
 import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-component/annonce-carte-component';
 import {provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
 describe('AnnonceRechercheComponent', () => {
   let component: AnnonceRechercheComponent;
@@ -13,7 +14,8 @@ describe('AnnonceRechercheComponent', () => {
       imports: [AnnonceRechercheComponent, AnnonceCarteComponent],
       providers: [
         provideHttpClient(),
-        provideHttpClientTesting()
+        provideHttpClientTesting(),
+        provideRouter([])
       ]
     }).compileComponents();
     

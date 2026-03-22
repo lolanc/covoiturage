@@ -1,7 +1,7 @@
 <header class="en-tete-principal">
-  <a href="/" class="en-tete-logo group">
+  <a routerLink="/" class="en-tete-logo group">
     <div class="logo-boite group-hover:scale-110">
-      <lucide-icon name="car" class="icone-logo"></lucide-icon>
+      <lucide-icon [img]="icones.car" class="icone-logo"></lucide-icon>
     </div>
     <span class="logo-texte">GoRide</span>
   </a>
@@ -17,7 +17,7 @@
       >
         Mode conducteur
         <lucide-icon
-          name="chevron-down"
+          [img]="icones.chevronDown"
           class="w-4 h-4 transition-transform duration-200"
           [class.rotate-180]="menusDeroulants.conducteur"
         ></lucide-icon>
@@ -27,12 +27,12 @@
         *ngIf="menusDeroulants.conducteur"
         class="menu-deroulant-contenu absolute left-0"
       >
-        <a href="/annoncer" class="item-menu-deroulant">
-          <lucide-icon name="circle-plus" class="w-4 h-4"></lucide-icon>
+        <a routerLink="/annoncer" class="item-menu-deroulant">
+          <lucide-icon [img]="icones.circlePlus" class="w-4 h-4"></lucide-icon>
           Annoncer
         </a>
-        <a href="/annonces" class="item-menu-deroulant">
-          <lucide-icon name="layout-grid" class="w-4 h-4"></lucide-icon>
+        <a routerLink="/annonces" class="item-menu-deroulant">
+          <lucide-icon [img]="icones.layoutGrid" class="w-4 h-4"></lucide-icon>
           Mes annonces
         </a>
       </div>
@@ -48,7 +48,7 @@
       >
         Mode passager
         <lucide-icon
-          name="chevron-down"
+          [img]="icones.chevronDown"
           class="w-4 h-4 transition-transform duration-200"
           [class.rotate-180]="menusDeroulants.passager"
         ></lucide-icon>
@@ -58,12 +58,12 @@
         *ngIf="menusDeroulants.passager"
         class="menu-deroulant-contenu absolute left-0"
       >
-        <a href="/rechercher" class="item-menu-deroulant">
-          <lucide-icon name="search" class="w-4 h-4"></lucide-icon>
+        <a routerLink="/rechercher" class="item-menu-deroulant">
+          <lucide-icon [img]="icones.search" class="w-4 h-4"></lucide-icon>
           Rechercher
         </a>
-        <a href="/reservations" class="item-menu-deroulant">
-          <lucide-icon name="history" class="w-4 h-4"></lucide-icon>
+        <a routerLink="/reservations" class="item-menu-deroulant">
+          <lucide-icon [img]="icones.history" class="w-4 h-4"></lucide-icon>
           Mes réservations
         </a>
       </div>
@@ -71,7 +71,7 @@
 
     <!-- Historique -->
     <a
-      href="/"
+      routerLink="/historique"
       class="lien-header-simple lien-historique hidden md:flex"
       [class.actif]="estHistoriqueActif()"
     >
@@ -88,7 +88,7 @@
         (click)="basculerMenu('utilisateur')"
       >
         <lucide-icon
-          name="user"
+          [img]="icones.user"
           class="w-5 h-5 text-gray-600 hover:text-black transition-colors"
         ></lucide-icon>
       </button>
@@ -99,23 +99,35 @@
       >
         <p class="profil-titre">Mon Compte</p>
 
-        <a href="/" class="item-menu-deroulant">
-          <lucide-icon name="log-in" class="w-4 h-4"></lucide-icon>
+        <a
+          *ngIf="!utilisateurConnecte()"
+          routerLink="/connexion"
+          class="item-menu-deroulant"
+        >
+          <lucide-icon [img]="icones.logIn" class="w-4 h-4"></lucide-icon>
           Connexion
         </a>
-        <a href="/inscription" class="item-menu-deroulant">
-          <lucide-icon name="user-plus" class="w-4 h-4"></lucide-icon>
+        <a
+          *ngIf="!utilisateurConnecte()"
+          routerLink="/inscription"
+          class="item-menu-deroulant"
+        >
+          <lucide-icon [img]="icones.userPlus" class="w-4 h-4"></lucide-icon>
           Créer un compte
         </a>
 
-        <div class="separateur-menu-deroulant"></div>
+        <div
+          *ngIf="utilisateurConnecte()"
+          class="separateur-menu-deroulant"
+        ></div>
 
         <button
+          *ngIf="utilisateurConnecte()"
           type="button"
           class="item-menu-deroulant item-menu-deroulant-danger"
           (click)="confirmerDeconnexion()"
         >
-          <lucide-icon name="log-out" class="w-4 h-4"></lucide-icon>
+          <lucide-icon [img]="icones.logOut" class="w-4 h-4"></lucide-icon>
           Se déconnecter
         </button>
       </div>
@@ -131,12 +143,12 @@
       class="modale-fermer"
       aria-label="Fermer"
     >
-      <lucide-icon name="x" class="w-5 h-5"></lucide-icon>
+      <lucide-icon [img]="icones.x" class="w-5 h-5"></lucide-icon>
     </button>
 
     <div class="modale-contenu">
       <div class="modale-icone">
-        <lucide-icon name="log-out" class="w-8 h-8"></lucide-icon>
+        <lucide-icon [img]="icones.logOut" class="w-8 h-8"></lucide-icon>
       </div>
 
       <h2 class="modale-titre">Déconnexion</h2>

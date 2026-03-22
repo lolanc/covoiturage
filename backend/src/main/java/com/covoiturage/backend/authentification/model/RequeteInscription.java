@@ -17,7 +17,7 @@ public class RequeteInscription {
 
     @NotBlank(message = "Erreur : Le mot de passe est obligatoire")
     @Size(min = 8, message = "Erreur : Le mot de passe doit contenir"
-        + "au moins 8 caractères")
+        + " au moins 8 caractères")
     private String motDePasse;
 
     @NotBlank(message = "Erreur : Le nom d'utilisateur est obligatoire")
