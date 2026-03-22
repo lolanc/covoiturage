@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AnnonceService, Reservation } from '../annonce-module';
 import { HeaderComponent } from '../../header-component/header-component';
 import { RouterModule } from '@angular/router';
+import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
 
 type AnnonceUI = {
   id: number;
@@ -51,9 +52,15 @@ export class AnnonceComponent implements OnInit {
   passagersPresents: PassagerPresence[] = [];
   trajetsTermines = new Set<number>();
 
-  conducteurId = 1;
+  utilisateur:  Utilisateur | null = null;
+  
+  get conducteurId(): number {
+    return this.utilisateur?.id ?? 0;
+  }
 
-  constructor(private readonly annonceService: AnnonceService) {}
+  constructor(private readonly annonceService: AnnonceService,
+    private readonly authentificationService: AuthentificationService
+  ) {}
 
   extraireVille(lieuComplet: string): string {
     if (!lieuComplet) return '';
@@ -75,7 +82,17 @@ export class AnnonceComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.chargerAnnonces();
+   
+    
+    this.authentificationService.getUserDetails().subscribe({
+      next: (user) => {
+        this.utilisateur = user; 
+        this.chargerAnnonces();
+      },
+      error: () => {
+        alert('Utilisateur non authentifié');
+      }
+    })
   }
 
   isAnnoncePassee(annonce: AnnonceUI): boolean {
@@ -151,7 +168,12 @@ export class AnnonceComponent implements OnInit {
     this.loading = true;
     this.errorMessage = null;
 
-    this.annonceService.getAnnoncesActives(this.conducteurId).subscribe({
+    if(!this.utilisateur){
+      alert("Aucun utilisateur n'est authentifié");
+      return;
+    }
+
+    this.annonceService.getAnnoncesActives(this.utilisateur.id).subscribe({
       next: (data: any[]) => {
         this.annonces = data.map((a) => ({
           id: a.id,
