@@ -164,9 +164,9 @@ public class AnnonceService {
         if (label == null) {
             return null;
         }
-        int virgule = label.lastIndexOf(',');
+        int virgule = label.indexOf(',');
         return (virgule >= 0
-            ? label.substring(virgule + 1)
+            ? label.substring(0, virgule)
             : label).trim();
     }
 
