@@ -168,7 +168,7 @@ export class AnnonceComponent implements OnInit {
     this.loading = true;
     this.errorMessage = null;
 
-    if(!this.utilisateur){
+    if (!this.utilisateur){
       alert("Aucun utilisateur n'est authentifié");
       return;
     }
