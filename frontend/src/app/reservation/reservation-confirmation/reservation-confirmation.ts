@@ -6,6 +6,7 @@ import { AnnonceService } from '../../annonce/annonce.service';
 import { HeaderComponent } from '../../header-component/header-component';
 import { FooterComponent } from '../../footer-component/footer-component';
 import { ReservationService } from '../service/reservation-service';
+import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-reservation-confirmation',
@@ -21,39 +22,60 @@ import { ReservationService } from '../service/reservation-service';
   styleUrl: './reservation-confirmation.css',
 })
 export class ReservationConfirmation implements OnInit {
-  nombreDePassager: any;
+  nombreDePassager: number = 1;
   prixParPlace: any;
   annonce: any;
-  utilisateur: any;
+  utilisateur:  Utilisateur | null = null;
+  estProprietaire: boolean = false;
   private reservationService = inject(ReservationService);
 
   constructor(
     private readonly router: Router,
     private route: ActivatedRoute,
     private annonceService: AnnonceService,
+    private authentificationService: AuthentificationService
   ) {}
 
   ngOnInit() {
-    //--Code pour tester les données utilisateur --à implémenter au sprint 2 --
-    this.utilisateur = {
-      id: 1,
-      nom: 'Test',
-      prenom: 'Passager',
-      email: 'test@example.com',
-      telephone: '514-000-0000',
-    };
+
+    this.authentificationService.getUserDetails().subscribe({
+      next: (user) => {
+        this.utilisateur = user;
+      },
+      error: () => {
+        alert('Utilisateur non authentifié');
+        this.router.navigate(['/connexion']);
+      }
+    });
+    //Chargement de l'annonce
+
     const id = this.route.snapshot.paramMap.get('id');
-    this.nombreDePassager = 1;
     if (id) {
       this.annonceService.getById(+id).subscribe((data) => {
         this.annonce = data;
       });
     }
   }
+  private verifierProprietaire(): void {
+    if (this.utilisateur && this.annonce) {
+      if (this.utilisateur.id === this.annonce.conducteur?.id) {
+        this.estProprietaire = true;
+      }
+    }
+  }
 
   confirmer() {
+    if (this.estProprietaire) {
+      alert("Erreur: vous ne pouvez réserver votre propre trajet")
+      return;
+    }
     if (!this.nombreDePassager || this.nombreDePassager < 1) {
       alert('Veuillez sélectionner au moins un passager.');
+      return;
+    }
+
+    if (!this.utilisateur) {                       
+      this.router.navigate(['/connexion']);
       return;
     }
     const request = {
@@ -79,9 +101,5 @@ export class ReservationConfirmation implements OnInit {
           alert('Une erreur est survenue. Veuillez réessayer.');
         },
       });
-  }
-
-  get totalCAD(): number {
-    return this.nombreDePassager * (this.annonce?.prixParPlace || 0);
   }
 }

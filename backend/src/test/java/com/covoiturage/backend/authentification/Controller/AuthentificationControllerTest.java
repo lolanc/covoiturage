@@ -2,6 +2,7 @@ package com.covoiturage.backend.authentification.Controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -10,24 +11,42 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.security.Principal;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.covoiturage.backend.authentification.controller.AuthentificationController;
 import com.covoiturage.backend.authentification.filtre.AuthentificationFiltre;
 import com.covoiturage.backend.authentification.model.ReponseConnexion;
+import com.covoiturage.backend.authentification.model.ReponseUtilisateur;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
+import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
+import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.utilisateur.service.UtilisateurService;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 
 @WebMvcTest(controllers = AuthentificationController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class, excludeFilters = {
     @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AuthentificationFiltre.class) })
@@ -35,6 +54,9 @@ class AuthentificationControllerTest {
 
     @MockitoBean
     private AuthentificationService authentificationService;
+
+    @MockBean
+    private UtilisateurService utilisateurService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -44,6 +66,28 @@ class AuthentificationControllerTest {
 
     @Autowired
     private ObjectMapper mappeurObjet;
+  
+    @Mock
+    private Principal principal;
+
+   
+    private AuthentificationController controller;
+
+    private Utilisateur utilisateur;
+
+    @BeforeEach
+    void setUp() {
+        controller = new AuthentificationController(
+            authentificationService,
+            utilisateurService
+        );
+        
+        utilisateur = new Utilisateur();
+        utilisateur.setId(1L);
+        utilisateur.setPrenom("Jean");
+        utilisateur.setNom("Dupont");
+        utilisateur.setEmail("jean.dupont@courriel.com");
+    }
 
     // ── /inscrire ────────────────────────────────────────────────────────────
 
@@ -255,4 +299,87 @@ class AuthentificationControllerTest {
         verify(authentificationService, never()).connecter(any());
         verify(authentificationService, never()).creerCompteUtilisateur(any());
     }
+      @Test
+    void getUtilisateurConnecte_retourneUtilisateur_quandAuthentifie() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire =
+                 mockStatic(UtilitaireAuthentification.class)) {
+
+            utilitaire.when(() -> UtilitaireAuthentification
+                .extraireCourrielAuthentifie(principal))
+                .thenReturn("jean.dupont@courriel.com");
+
+            when(utilisateurService.findByEmail("jean.dupont@courriel.com"))
+                .thenReturn(utilisateur);
+
+            ResponseEntity<ReponseUtilisateur> reponse =
+                controller.getUtilisateurConnecte(principal);
+
+            assertThat(reponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(reponse.getBody()).isNotNull();
+            assertThat(reponse.getBody().getId()).isEqualTo(1L);
+            assertThat(reponse.getBody().getPrenom()).isEqualTo("Jean");
+            assertThat(reponse.getBody().getNom()).isEqualTo("Dupont");
+            assertThat(reponse.getBody().getCourriel())
+                .isEqualTo("jean.dupont@courriel.com");
+        }
+    }
+
+    @Test
+    void getUtilisateurConnecte_lanceForbidden_quandPrincipalNull() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire =
+                 mockStatic(UtilitaireAuthentification.class)) {
+
+            utilitaire.when(() -> UtilitaireAuthentification
+                .extraireCourrielAuthentifie(null))
+                .thenThrow(new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Utilisateur non authentifie"));
+
+            assertThatThrownBy(() -> controller.getUtilisateurConnecte(null))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("Utilisateur non authentifie");
+        }
+    }
+
+    @Test
+    void getUtilisateurConnecte_lanceException_quandUtilisateurIntrouvable() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire =
+                 mockStatic(UtilitaireAuthentification.class)) {
+
+            utilitaire.when(() -> UtilitaireAuthentification
+                .extraireCourrielAuthentifie(principal))
+                .thenReturn("inconnu@courriel.com");
+
+            when(utilisateurService.findByEmail("inconnu@courriel.com"))
+                .thenThrow(new RuntimeException("Utilisateur non trouvé"));
+
+            assertThatThrownBy(() ->
+                controller.getUtilisateurConnecte(principal))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Utilisateur non trouvé");
+        }
+    }
+
+    @Test
+    void getUtilisateurConnecte_retourneCorpsComplet_avecTousLesChamps() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire =
+                 mockStatic(UtilitaireAuthentification.class)) {
+
+            utilitaire.when(() -> UtilitaireAuthentification
+                .extraireCourrielAuthentifie(principal))
+                .thenReturn("jean.dupont@courriel.com");
+
+            when(utilisateurService.findByEmail("jean.dupont@courriel.com"))
+                .thenReturn(utilisateur);
+
+            ReponseUtilisateur corps = controller
+                .getUtilisateurConnecte(principal).getBody();
+
+            assertThat(corps).isNotNull();
+            assertThat(corps.getId()).isEqualTo(utilisateur.getId());
+            assertThat(corps.getPrenom()).isEqualTo(utilisateur.getPrenom());
+            assertThat(corps.getNom()).isEqualTo(utilisateur.getNom());
+            assertThat(corps.getCourriel()).isEqualTo(utilisateur.getEmail());
+        }
+    }
+
 }

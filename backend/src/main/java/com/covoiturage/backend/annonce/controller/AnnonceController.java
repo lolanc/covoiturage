@@ -196,4 +196,4 @@ public class AnnonceController {
         annonceService.supprimerAnnonce(idAnnonce);
         return ResponseEntity.noContent().build();
     }
-}
+}  
