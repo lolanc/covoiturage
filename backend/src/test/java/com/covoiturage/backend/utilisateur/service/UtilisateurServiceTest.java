@@ -1,6 +1,9 @@
 package com.covoiturage.backend.utilisateur.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
@@ -65,5 +68,38 @@ class UtilisateurServiceTest {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setEmail(EMAIL_JEAN);
         assertEquals(EMAIL_JEAN, utilisateur.getEmail());
+    }
+      @Test
+    void findByEmail_utilisateurExiste_retourneUtilisateur() {
+        // Arrange
+        String email = "test@email.com";
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setEmail(email);
+
+        when(utilisateurRepositoryMock.findByEmail(email)).thenReturn(utilisateur);
+
+        
+        Utilisateur result = utilisateurService.findByEmail(email);
+
+       
+        assertNotNull(result);
+        assertEquals(email, result.getEmail());
+        verify(utilisateurRepositoryMock).findByEmail(email);
+    }
+
+    @Test
+    void findByEmail_utilisateurInexistant_lanceException() {
+       
+        String email = "inexistant@email.com";
+
+        when(utilisateurRepositoryMock.findByEmail(email)).thenReturn(null);
+
+       
+        RuntimeException exception = assertThrows(RuntimeException.class, () ->
+                utilisateurService.findByEmail(email)
+        );
+
+        assertTrue(exception.getMessage().contains(email));
+        verify(utilisateurRepositoryMock).findByEmail(email);
     }
 }
