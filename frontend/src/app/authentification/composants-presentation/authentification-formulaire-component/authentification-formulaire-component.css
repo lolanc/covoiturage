@@ -219,3 +219,12 @@ button[type='submit']:disabled {
     border-radius: var(--radius-section);
   }
 }
+.erreur-container{
+  margin:auto;
+  padding: 0;
+}
+
+p.erreur{
+  color : var(--color-danger);
+  margin-bottom: 0px;
+}

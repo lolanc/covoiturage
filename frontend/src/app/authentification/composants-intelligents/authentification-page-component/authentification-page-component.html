@@ -18,10 +18,8 @@
     </a>
     <h2>Connexion</h2>
     <app-authentification-formulaire-component
-      (login)="onLogin($event)">
+      (login)="onLogin($event)"
+      [messageErreur]="messageErreur">
     </app-authentification-formulaire-component>
-    <div class="erreur-container">
-      <p>{{ messageErreur }}</p>
-    </div>
 </div>
 <app-footer-component></app-footer-component>

@@ -1,9 +1,10 @@
-import { Component, output } from '@angular/core';
+import { Component, Input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import {Car,LucideAngularModule} from 'lucide-angular';
+import { CommonModule } from '@angular/common';
 
 export interface UserCredentials {
   courriel: string;
@@ -13,7 +14,7 @@ export interface UserCredentials {
 @Component({
   selector: 'app-authentification-formulaire-component',
   imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule
-    , MatButtonModule, LucideAngularModule],
+    , MatButtonModule, LucideAngularModule, CommonModule,],
   templateUrl: './authentification-formulaire-component.html',
   styleUrl: './authentification-formulaire-component.css',
 })
@@ -23,7 +24,11 @@ export class AuthentificationFormulaireComponent {
     car: Car
   };
   authForm: any;
+  
   login = output<UserCredentials>();
+  
+  @Input() messageErreur: string = '';
+
 
   constructor(private formBuilder: FormBuilder) {}
   ngOnInit() {
