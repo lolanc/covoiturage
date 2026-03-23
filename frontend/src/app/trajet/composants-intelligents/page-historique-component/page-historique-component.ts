@@ -8,6 +8,10 @@ import {
 } from '../../models/trajet.model';
 import { AffichageHistoriqueComponent } from '../../composants-presentation/affichage-historique-component/affichage-historique-component';
 import { HeaderComponent } from '../../../header-component/header-component';
+import {
+  AuthentificationService,
+  Utilisateur,
+} from '../../../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-page-historique',
@@ -17,17 +21,33 @@ import { HeaderComponent } from '../../../header-component/header-component';
   styleUrls: ['./page-historique-component.css'],
 })
 export class PageHistoriqueComponent implements OnInit {
+  utilisateur: Utilisateur | null = null;
+
+  constructor(
+    private readonly trajetService: TrajetService,
+    private readonly authentificationService: AuthentificationService,
+  ) {}
+
   trajets: TrajetUI[] = [];
   annonces: AnnonceHistoriqueUI[] = [];
   loading = false;
   errorMessage: string | null = null;
   ongletActif: 'conducteur' | 'passager' = 'conducteur';
-  utilisateurId = 1;
 
-  constructor(private readonly trajetService: TrajetService) {}
+  get utilisateurId(): number {
 
+    return this.utilisateur?.id ?? 0;
+  }
   ngOnInit(): void {
-    this.chargerHistorique();
+    this.authentificationService.getUserDetails().subscribe({
+      next: (user) => {
+        this.utilisateur = user;
+        this.chargerHistorique();
+      },
+      error: () => {
+        alert('Utilisateur non authentifié');
+      },
+    });
   }
 
   onChangerOnglet(onglet: 'conducteur' | 'passager'): void {
@@ -35,12 +55,10 @@ export class PageHistoriqueComponent implements OnInit {
     this.chargerHistorique();
   }
 
-  onChangerUtilisateur(utilisateurId: number): void {
+  /*onChangerUtilisateur(utilisateurId: number): void {
     this.utilisateurId = utilisateurId;
     this.chargerHistorique();
-  }
-
-
+  }*/
 
   chargerHistorique(): void {
     this.loading = true;

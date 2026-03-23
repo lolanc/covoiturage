@@ -101,7 +101,26 @@
     <button type="submit">Rechercher</button>
   </form>
 </div>
+<div class="modale-overlay" *ngIf="afficherPopupProprietaire">
+  <div class="modale-carte">
 
+    <button class="modale-fermer" (click)="fermerPopup()">✕</button>
+
+    <div class="modale-contenu">
+      <div class="modale-icone">⛔</div>
+      <h3 class="modale-titre">Action non autorisée</h3>
+      <p class="modale-texte">Vous ne pouvez pas réserver votre propre trajet
+      </p>
+
+      <div class="modale-actions">
+        <button class="modale-bouton modale-bouton-secondaire" (click)="fermerPopup()">
+          Fermer
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
 <div class="results">
   <ng-container *ngIf="rechercheEffectuee; else toutesAnnonces">
     <h2>Résultats de recherche</h2>
@@ -116,7 +135,7 @@
 
     <div *ngIf="!loading && trajets.length > 0" class="grid">
       <app-annonce-carte-component *ngFor="let t of trajets" [annonce]="t">
-        <button id="reservation" (click)="reserver(t.id)">Réserver</button>
+        <button id="reservation" (click)="reserver(t)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-container>
@@ -126,7 +145,7 @@
 
     <div class="grid">
       <app-annonce-carte-component *ngFor="let a of annonces" [annonce]="a">
-        <button id="reservation" (click)="reserver(a.id)">Réserver</button>
+        <button id="reservation" (click)="reserver(a)">Réserver</button>
       </app-annonce-carte-component>
     </div>
   </ng-template>

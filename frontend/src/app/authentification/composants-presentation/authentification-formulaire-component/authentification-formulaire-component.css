@@ -7,6 +7,32 @@
   padding: 40px 16px 60px;
   box-sizing: border-box;
 }
+h2  {
+  font-size: var(--text-page);
+  line-height: 2.0rem;
+  font-weight: var(--title-weight);
+  color: #111827;
+  margin-top:1rem;
+  margin-bottom:1rem;
+  padding: 0 0 1rem;
+  text-align: center;
+}
+
+.lien-retour {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6b7280;
+  text-decoration: none;
+  transition: color 0.2s;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.25rem 0.25rem 1rem;
+}
+
+.lien-retour:hover {
+  color: black;
+}
 .icone-logo {
   width: 2.8rem;
   height: 2.8rem;
@@ -27,6 +53,7 @@
   transition: var(--transition);
   margin-left: auto;
   margin-right: auto;
+  margin-top:24px;
 }
 .form-container {
   width: 100%;
@@ -218,4 +245,13 @@ button[type='submit']:disabled {
     padding: 36px 24px 32px;
     border-radius: var(--radius-section);
   }
+}
+.erreur-container{
+  margin:auto;
+  padding: 0;
+}
+
+p.erreur{
+  color : var(--color-danger);
+  margin-bottom: 0px;
 }

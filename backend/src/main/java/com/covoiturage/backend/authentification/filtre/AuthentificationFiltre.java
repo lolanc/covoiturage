@@ -13,7 +13,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.covoiturage.backend.authentification.service.JwtService;
@@ -27,7 +26,6 @@ import java.util.stream.Collectors;
 @org.springframework.context.annotation.Profile("!test")
 // @Component
 public class AuthentificationFiltre extends OncePerRequestFilter {
-
     public static final String SESSION_COOKIE_NAME = "auth_token";
     public static final String AUTH_LOGOUT_PATH = "/api/auth/deconnexion";
 
