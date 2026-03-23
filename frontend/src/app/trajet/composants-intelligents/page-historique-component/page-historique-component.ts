@@ -35,7 +35,7 @@ export class PageHistoriqueComponent implements OnInit {
   
 
   get utilisateurId() :number{
-    return this.utilisateur?.id??0;
+    return this.utilisateur?.id ?? 0;
   }
   ngOnInit(): void {
     this.authentificationService.getUserDetails().subscribe({
