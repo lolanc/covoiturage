@@ -1,8 +1,8 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ReservationService, Reservation } from '../reservation-module';
 import { HeaderComponent } from '../../header-component/header-component';
+import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
 
 /**
  * Composant responsable de l'affichage et de la gestion
@@ -17,7 +17,7 @@ import { HeaderComponent } from '../../header-component/header-component';
 @Component({
   selector: 'app-reservation-component',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent],
+  imports: [CommonModule, HeaderComponent],
   templateUrl: './reservation-component.html',
   styleUrl: './reservation-component.css',
 })
@@ -34,23 +34,30 @@ export class ReservationComponent implements OnInit {
   /** Indique si les données sont en cours de chargement */
   loading = signal(false);
 
-  /**
-   * Identifiant du passager courant.
-   * À remplacer par une authentification réelle.
-   */
-  passagerId = 2;
+  utilisateur: Utilisateur | null = null;
 
   /** Ensemble des IDs dont les détails sont actuellement ouverts */
   openedDetails = new Set<number>();
 
-  constructor(private readonly reservationService: ReservationService) {}
+  constructor(
+    private readonly reservationService: ReservationService,
+    private readonly authentificationService: AuthentificationService,
+  ) {}
 
   /**
    * Méthode appelée à l'initialisation du composant.
-   * Charge les réservations du passager.
+   * Charge les réservations du passager connecté.
    */
   ngOnInit() {
-    this.chargerReservations();
+    this.authentificationService.getUserDetails().subscribe({
+      next: (user) => {
+        this.utilisateur = user;
+        this.chargerReservations();
+      },
+      error: () => {
+        alert('Utilisateur non authentifié');
+      },
+    });
   }
 
   /**
@@ -58,11 +65,13 @@ export class ReservationComponent implements OnInit {
    * depuis le service backend.
    */
   chargerReservations() {
+    if (!this.utilisateur) return;
+
     this.loading.set(true);
     const maintenant = new Date();
 
     this.reservationService
-      .getReservationsEnAttentePassager(this.passagerId)
+      .getReservationsEnAttentePassager(this.utilisateur.id)
       .subscribe({
         next: (data) => {
           const reservationsFiltrees = data.filter((reservation) => {
@@ -82,7 +91,7 @@ export class ReservationComponent implements OnInit {
       });
 
     this.reservationService
-      .getReservationsAccepteesPassager(this.passagerId)
+      .getReservationsAccepteesPassager(this.utilisateur.id)
       .subscribe({
         next: (data) => {
           const reservationsFiltrees = data.filter((reservation) => {

@@ -5,23 +5,6 @@
     <p class="subtitle">Gérez vos réservations de covoiturage</p>
   </div>
 
-  <!-- Sélecteur temporaire -->
-  <div class="selectorWrapper">
-    <label class="selectorLabel" for="passagerSelect"> Voir comme : </label>
-    <select
-      id="passagerSelect"
-      [(ngModel)]="passagerId"
-      (change)="chargerReservations()"
-      class="selectorSelect"
-    >
-      <option [value]="1">Olivier</option>
-      <option [value]="2">Ramatoulaye</option>
-      <option [value]="3">Annie</option>
-      <option [value]="4">Marie</option>
-      <option [value]="5">Pierre</option>
-    </select>
-  </div>
-
   <!-- Tabs -->
   <div class="tabsContainer">
     <button
