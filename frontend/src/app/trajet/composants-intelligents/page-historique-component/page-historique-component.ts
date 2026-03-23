@@ -8,8 +8,10 @@ import {
 } from '../../models/trajet.model';
 import { AffichageHistoriqueComponent } from '../../composants-presentation/affichage-historique-component/affichage-historique-component';
 import { HeaderComponent } from '../../../header-component/header-component';
-import { AuthentificationService, Utilisateur } from '../../../authentification/services/authentification.service';
-
+import {
+  AuthentificationService,
+  Utilisateur,
+} from '../../../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-page-historique',
@@ -19,11 +21,11 @@ import { AuthentificationService, Utilisateur } from '../../../authentification/
   styleUrls: ['./page-historique-component.css'],
 })
 export class PageHistoriqueComponent implements OnInit {
-  
-  utilisateur : Utilisateur | null =  null;
+  utilisateur: Utilisateur | null = null;
 
-  constructor(private readonly trajetService: TrajetService,
-    private readonly authentificationService: AuthentificationService
+  constructor(
+    private readonly trajetService: TrajetService,
+    private readonly authentificationService: AuthentificationService,
   ) {}
 
   trajets: TrajetUI[] = [];
@@ -32,22 +34,19 @@ export class PageHistoriqueComponent implements OnInit {
   errorMessage: string | null = null;
   ongletActif: 'conducteur' | 'passager' = 'conducteur';
 
-  
-
-  get utilisateurId() :number{
-    return this.utilisateur?.id??0;
+  get utilisateurId(): number {
+    return this.utilisateur?.id ?? 0;
   }
   ngOnInit(): void {
     this.authentificationService.getUserDetails().subscribe({
       next: (user) => {
-        this.utilisateur = user;  
+        this.utilisateur = user;
         this.chargerHistorique();
       },
       error: () => {
         alert('Utilisateur non authentifié');
-      }
-    })
-   
+      },
+    });
   }
 
   onChangerOnglet(onglet: 'conducteur' | 'passager'): void {
@@ -59,8 +58,6 @@ export class PageHistoriqueComponent implements OnInit {
     this.utilisateurId = utilisateurId;
     this.chargerHistorique();
   }*/
-
-
 
   chargerHistorique(): void {
     this.loading = true;
@@ -180,15 +177,15 @@ export class PageHistoriqueComponent implements OnInit {
     const observable =
       this.ongletActif === 'conducteur'
         ? this.trajetService.evaluerPassager(
-          event.trajetId,
-          event.note,
-          event.commentaire,
-        )
+            event.trajetId,
+            event.note,
+            event.commentaire,
+          )
         : this.trajetService.evaluerConducteur(
-          event.trajetId,
-          event.note,
-          event.commentaire,
-        );
+            event.trajetId,
+            event.note,
+            event.commentaire,
+          );
 
     observable.subscribe({
       next: () => {
