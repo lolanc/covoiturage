@@ -3,7 +3,13 @@ DELETE FROM reservation;
 DELETE FROM annonce;
 DELETE FROM utilisateur;
 
--- Les utilisateurs sont créés par DataLoader au démarrage (mot de passe encodé avec BCrypt)
+-- ========== UTILISATEURS ==========
+-- Mot de passe mis à jour par DataLoader en profil non-test (mot de passe réel : "test123")
+INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (1, 'Desjardins', 'Olivier', 'olivier@gmail.com', 'placeholder', 'olivier');
+INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (2, 'Mbaye', 'Ramatoulaye', 'rama@gmail.com', 'placeholder', 'rama');
+INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (3, 'Nguyen', 'Annie', 'annie.nguyen@hotmail.com', 'placeholder', 'annie');
+INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (4, 'Tremblay', 'Marie', 'marie.tremblay@outlook.com', 'placeholder', 'marie');
+INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, nom_utilisateur) VALUES (5, 'Gagnon', 'Pierre', 'pierre.gagnon@yahoo.com', 'placeholder', 'pierre');
 
 -- ========== ANNONCES ==========
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)

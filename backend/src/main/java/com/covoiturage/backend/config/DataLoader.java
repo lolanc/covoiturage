@@ -26,30 +26,11 @@ public class DataLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (utilisateurRepository.count() > 0) {
-            return;
-        }
-
         String motDePasseEncode = passwordEncoder.encode(MOT_DE_PASSE_TEST);
 
-        utilisateurRepository.save(new Utilisateur(
-            "Olivier", "Desjardins",
-            "olivier@gmail.com", motDePasseEncode, "olivier"));
-
-        utilisateurRepository.save(new Utilisateur(
-            "Ramatoulaye", "Mbaye",
-            "rama@gmail.com", motDePasseEncode, "rama"));
-
-        utilisateurRepository.save(new Utilisateur(
-            "Annie", "Nguyen",
-            "annie.nguyen@hotmail.com", motDePasseEncode, "annie"));
-
-        utilisateurRepository.save(new Utilisateur(
-            "Marie", "Tremblay",
-            "marie.tremblay@outlook.com", motDePasseEncode, "marie"));
-
-        utilisateurRepository.save(new Utilisateur(
-            "Pierre", "Gagnon",
-            "pierre.gagnon@yahoo.com", motDePasseEncode, "pierre"));
+        utilisateurRepository.findAll().forEach(utilisateur -> {
+            utilisateur.setMotDePasse(motDePasseEncode);
+            utilisateurRepository.save(utilisateur);
+        });
     }
 }
