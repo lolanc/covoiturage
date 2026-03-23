@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
-import { AnnonceService } from '../../annonce/annonce.service';
+import { AnnonceService } from '../../annonce/services/annonce.service';
 import { HeaderComponent } from '../../header-component/header-component';
 import { FooterComponent } from '../../footer-component/footer-component';
 import { ReservationService } from '../service/reservation-service';

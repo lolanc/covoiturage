@@ -344,4 +344,11 @@ public class AnnonceService {
         reservationRepository.deleteAll(reservations);
         annonceRepository.delete(annonce);
     }
+    public List<Annonce> getFutureAnnonces() {
+        LocalDateTime debutAujourdhui = LocalDate.now().atStartOfDay();
+        return annonceRepository.findAll().stream()
+            .filter(a -> !a.getDateHeureDepart().isBefore(debutAujourdhui))
+            .filter(a -> a.getNombrePlacesRestantes() > 0)
+            .toList();
+    }
 }

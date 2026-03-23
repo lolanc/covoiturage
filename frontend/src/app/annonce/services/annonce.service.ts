@@ -46,16 +46,14 @@ export class AnnonceService {
     });
   }
 
-  rechercher(
-    depart: string,
-    arrivee: string,
-    date: string,
-  ): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/recherche`, {
-      params: { depart, arrivee, date },
-    });
-  }
+  rechercher(depart: string, arrivee: string, date: string): Observable<any[]> {
+    const params = new HttpParams()
+      .set('depart', depart)
+      .set('arrivee', arrivee)
+      .set('date', date);
 
+    return this.http.get<any[]>(`${this.apiUrl}/recherche`, { params });
+  }
   modifierAnnonce(idAnnonce: number, annonce: Annonce): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${idAnnonce}`, annonce);
   }

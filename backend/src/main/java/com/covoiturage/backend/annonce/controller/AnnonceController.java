@@ -48,7 +48,7 @@ public class AnnonceController {
      */
     @GetMapping
     public ResponseEntity<List<Annonce>> getAllAnnonces() {
-        List<Annonce> annonces = annonceService.getAll();
+        List<Annonce> annonces = annonceService.getFutureAnnonces();
         return ResponseEntity.ok(annonces);
     }
 
