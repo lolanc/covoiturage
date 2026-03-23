@@ -177,15 +177,15 @@ export class PageHistoriqueComponent implements OnInit {
     const observable =
       this.ongletActif === 'conducteur'
         ? this.trajetService.evaluerPassager(
-            event.trajetId,
-            event.note,
-            event.commentaire,
-          )
+          event.trajetId,
+          event.note,
+          event.commentaire,
+        )
         : this.trajetService.evaluerConducteur(
-            event.trajetId,
-            event.note,
-            event.commentaire,
-          );
+          event.trajetId,
+          event.note,
+          event.commentaire,
+        );
 
     observable.subscribe({
       next: () => {
