@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
 @Component
@@ -19,7 +18,7 @@ public class DataLoader implements ApplicationRunner {
     private final PasswordEncoder passwordEncoder;
 
     public DataLoader(UtilisateurRepository utilisateurRepository,
-            PasswordEncoder passwordEncoder) {
+        PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
     }

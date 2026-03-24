@@ -16,8 +16,10 @@ import { AnnonceCarteComponent } from '../composants-presentation/annonce-carte-
 import { Router } from '@angular/router';
 import { ReservationService } from '../../reservation/service/reservation-service';
 import { LocalisationService } from '../services/localisation.service';
-import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
-
+import {
+  AuthentificationService,
+  Utilisateur,
+} from '../../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-annonce-recherche',
@@ -43,7 +45,7 @@ export class AnnonceRechercheComponent implements OnInit {
   rechercheEffectuee = false;
   loading = false;
 
-  utilisateurConnecte: Utilisateur | null = null;          
+  utilisateurConnecte: Utilisateur | null = null;
   afficherPopupProprietaire: boolean = false;
 
   private readonly recherche$ = new Subject<{
@@ -58,15 +60,15 @@ export class AnnonceRechercheComponent implements OnInit {
     private readonly router: Router,
     private readonly reservationService: ReservationService,
     private readonly localisationService: LocalisationService,
-    private readonly authentificationService: AuthentificationService
+    private readonly authentificationService: AuthentificationService,
   ) {}
 
   ngOnInit(): void {
     this.chargerAnnonces();
     //Chargement de l'utilisateur
     this.authentificationService.getUserDetails().subscribe({
-      next: (user) => this.utilisateurConnecte = user,
-      error: () => this.utilisateurConnecte = null
+      next: (user) => (this.utilisateurConnecte = user),
+      error: () => (this.utilisateurConnecte = null),
     });
 
     this.recherche$
@@ -84,11 +86,10 @@ export class AnnonceRechercheComponent implements OnInit {
           return this.localisationService
             .rechercherLieu(recherche.requete)
             .pipe(
-              map(
-                (resultat: any) =>
-                  this.construireSuggestions(resultat, recherche.type),
-                catchError(() => of({ type: recherche.type, donnees: [] })),
+              map((resultat: any) =>
+                this.construireSuggestions(resultat, recherche.type),
               ),
+              catchError(() => of({ type: recherche.type, donnees: [] })),
             );
         }),
       )
@@ -229,13 +230,13 @@ export class AnnonceRechercheComponent implements OnInit {
 
   reserver(annonce: any): void {
     if (this.utilisateurConnecte?.id === annonce.conducteur?.id) {
-      this.afficherPopupProprietaire = true;              
+      this.afficherPopupProprietaire = true;
       return;
     }
     this.router.navigate(['/reservation-confirmation', annonce.id]);
   }
   fermerPopup(): void {
-    this.afficherPopupProprietaire = false;                
+    this.afficherPopupProprietaire = false;
   }
 
   chargerAnnonces(): void {
