@@ -1,8 +1,7 @@
 # GoRide : Application de Covoiturage
 
 Une application Web de covoiturage qui connecte les conducteurs et les passagers qui souhaitent se rendre à la même destination.
-Les utilisateurs peuvent créer des annonces pour des trajets qu'ils comptent faire, rechercher les trajets disponibles, et se joindrent à
-un trajet d'une manière simple et conviviale.
+Les utilisateurs peuvent créer des annonces pour des trajets qu'ils comptent faire, rechercher les trajets disponibles, et se joindrent à un trajet d'une manière simple et conviviale.
 
 ## Nom d'équipe
 
@@ -39,6 +38,14 @@ L'application offre les fonctionnalités déjà implémentées suivantes:
     - Outils de test : JUnit, Mockito
     - Base de données : SQLite
 
+## Prérequis
+
+Avant de commencer, assurez-vous d'avoir installé les outils suivants sur votre machine :
+
+- **Java JDK** (Version 21 ou supérieure recommandée) : [Télécharger ici](https://www.oracle.com/java/technologies/downloads/)
+- **Node.js** (Version 20.x LTS ou supérieure recommandée) : [Télécharger ici](https://nodejs.org/)
+- **Angular CLI** : Installable via npm avec la commande `npm install -g @angular/cli`
+
 ## Installation et exécution
 
 Pour avoir accès à l'application localement, il suffit de cloner le répertoire dans un dossier local. Dans le terminal, lancez les commandes suivantes:
@@ -55,8 +62,9 @@ Pour la mise en place du backend, à la racine du projet, lancez les commandes s
 
 ```
 cd backend
-mvn clean install
-mvn spring-boot:run
+chmod +x mvnw # Si nécessaire (Mac/Linux)
+./mvnw clean install
+./mvnw spring-boot:run
 ```
 
 Le backend démarrera à l'adresse suivante `http://localhost:8080`
