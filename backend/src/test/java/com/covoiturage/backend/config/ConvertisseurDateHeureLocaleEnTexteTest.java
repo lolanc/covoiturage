@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
-import com.covoiturage.backend.config.ConvertisseurDateHeureLocaleEnTexte;
-
 class ConvertisseurDateHeureLocaleEnTexteTest {
 
     private ConvertisseurDateHeureLocaleEnTexte convertisseur = new ConvertisseurDateHeureLocaleEnTexte();

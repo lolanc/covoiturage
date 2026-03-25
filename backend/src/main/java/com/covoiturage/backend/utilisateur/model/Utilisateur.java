@@ -8,7 +8,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 /**
  * Entité JPA représentant un utilisateur de l'application de covoiturage.
@@ -63,10 +62,10 @@ public class Utilisateur {
     @NotBlank(message = "Erreur: Le mot de passe est obligatoire.")
     private String motDePasse;
 
-    
     @Column(name = "nom_utilisateur", unique = true, nullable = false)
     @NotBlank(message = "Erreur: Le nom d'utilisateur est obligatoire.")
     private String nomUtilisateur;
+
     /**
      * Constructeur par défaut requis par JPA. Ne doit pas être utilisé
      * directement dans le code métier.
@@ -84,7 +83,7 @@ public class Utilisateur {
      * @param motDePasse le mot de passe de l'utilisateur
      */
     public Utilisateur(String prenom, String nom, String email,
-         String motDePasse, String nomUtilisateur) {
+        String motDePasse, String nomUtilisateur) {
         this.prenom = prenom;
         this.nom = nom;
         this.email = email;
@@ -189,6 +188,7 @@ public class Utilisateur {
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
     }
+
     public String getNomUtilisateur() {
         return nomUtilisateur;
     }
