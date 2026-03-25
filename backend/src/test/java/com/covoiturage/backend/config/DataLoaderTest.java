@@ -39,14 +39,17 @@ class DataLoaderTest {
     }
 
     @Test
-    void run_encodeLeMotDePassePourChaqueUtilisateur() throws Exception {
+    void run_encodeLeMotDePassePourChaqueUtilisateur() {
         Utilisateur olivier = new Utilisateur(
-            "Olivier", "Desjardins", "olivier@gmail.com", "placeholder", "olivier");
+            "Olivier", "Desjardins", "olivier@gmail.com", "placeholder",
+            "olivier");
         Utilisateur rama = new Utilisateur(
             "Ramatoulaye", "Mbaye", "rama@gmail.com", "placeholder", "rama");
 
-        when(utilisateurRepository.findAll()).thenReturn(List.of(olivier, rama));
-        when(passwordEncoder.encode(anyString())).thenReturn(MOT_DE_PASSE_ENCODE);
+        when(utilisateurRepository.findAll())
+            .thenReturn(List.of(olivier, rama));
+        when(passwordEncoder.encode(anyString()))
+            .thenReturn(MOT_DE_PASSE_ENCODE);
 
         dataLoader.run(null);
 
@@ -57,9 +60,10 @@ class DataLoaderTest {
     }
 
     @Test
-    void run_neSauvegardeRienSiAucunUtilisateur() throws Exception {
+    void run_neSauvegardeRienSiAucunUtilisateur() {
         when(utilisateurRepository.findAll()).thenReturn(List.of());
-        when(passwordEncoder.encode(anyString())).thenReturn(MOT_DE_PASSE_ENCODE);
+        when(passwordEncoder.encode(anyString()))
+            .thenReturn(MOT_DE_PASSE_ENCODE);
 
         dataLoader.run(null);
 

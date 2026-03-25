@@ -1,5 +1,7 @@
 package com.covoiturage.backend.annonce.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -12,7 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.covoiturage.backend.annonce.model.Annonce;
@@ -25,15 +27,13 @@ class AnnonceControllerTest {
         @Autowired
         private MockMvc mockMvc;
 
-        @MockBean
+        @MockitoBean
         private AnnonceService annonceService;
 
         private Annonce annonce;
 
         private static final String MONTREAL = "Montréal";
         private static final String QUEBEC = "Québec";
-        private static final String PRENOM = "Olivier";
-        private static final String NOM = "Desjardins";
         private static final String JSON_LIEU_DEPART = "$[0].lieuDepart";
 
         @BeforeEach
@@ -56,7 +56,8 @@ class AnnonceControllerTest {
                 List<Annonce> annonces = Arrays.asList(annonce);
                 when(annonceService.getAll()).thenReturn(annonces);
 
-                mockMvc.perform(get("/api/annonces")).andExpect(status().isOk());
+                mockMvc.perform(get("/api/annonces"))
+                        .andExpect(status().isOk());
         }
 
         @Test

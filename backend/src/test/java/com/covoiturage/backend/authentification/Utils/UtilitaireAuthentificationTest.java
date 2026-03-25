@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
 
 @ExtendWith(MockitoExtension.class)
-public class UtilitaireAuthentificationTest {
+class UtilitaireAuthentificationTest {
 
     @Mock
     private Authentication authenticationMock;

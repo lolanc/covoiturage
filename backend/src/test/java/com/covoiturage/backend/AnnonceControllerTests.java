@@ -7,10 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -20,20 +19,20 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAut
 
 @WebMvcTest(controllers = AnnonceController.class, excludeAutoConfiguration = {
     SecurityAutoConfiguration.class,
-    SecurityFilterAutoConfiguration.class})
+    SecurityFilterAutoConfiguration.class })
 @AutoConfigureMockMvc(addFilters = false)
 class AnnonceControllerTest {
 
-        @Autowired
-        private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-        @MockBean
-        private AnnonceService annonceService;
+    @MockitoBean
+    private AnnonceService annonceService;
 
-        @Test
-        void testGetAllAnnonces() throws Exception {
-            when(annonceService.getAll()).thenReturn(List.of());
-            mockMvc.perform(get("/api/annonces"))
-                    .andExpect(status().isOk());
-        }
+    @Test
+    void testGetAllAnnonces() throws Exception {
+        when(annonceService.getAll()).thenReturn(List.of());
+        mockMvc.perform(get("/api/annonces"))
+            .andExpect(status().isOk());
+    }
 }

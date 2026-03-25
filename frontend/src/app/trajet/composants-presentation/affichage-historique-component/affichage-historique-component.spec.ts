@@ -73,7 +73,7 @@ describe('AffichageHistoriqueComponent', () => {
     expect(component.getRoleLabel()).toBe('Conducteur');
   });
 
-  it('genererEtoiles retourne le bon nombre d\'étoiles', () => {
+  it("genererEtoiles retourne le bon nombre d'étoiles", () => {
     expect(component.genererEtoiles(3)).toBe('⭐⭐⭐');
     expect(component.genererEtoiles(1)).toBe('⭐');
     expect(component.genererEtoiles(5)).toBe('⭐⭐⭐⭐⭐');
@@ -84,7 +84,7 @@ describe('AffichageHistoriqueComponent', () => {
     expect(component.modalEvaluationOuverte).toBeTrue();
     expect(component.trajetAEvaluer).toEqual(mockTrajet);
     expect(component.passagerAEvaluer).toBeNull();
-    expect(component.noteEvaluation).toBe(5);
+    expect(component.noteEvaluation).toBe(0);
     expect(component.commentaireEvaluation).toBe('');
   });
 

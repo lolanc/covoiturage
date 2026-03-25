@@ -65,20 +65,17 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
         @NonNull
         FilterChain filterChain) throws ServletException, IOException {
 
-        // Let OPTIONS (CORS preflight) pass through without auth
         if (requete.getMethod().equalsIgnoreCase(HttpMethod.OPTIONS.name())) {
             filterChain.doFilter(requete, reponse);
             return;
         }
 
-        // Check that cookies exist at all
         Cookie[] cookies = requete.getCookies();
         if (cookies == null) {
             envoyerErreurAuth(requete, reponse);
             return;
         }
 
-        // Find the auth cookie by name
         Optional<Cookie> authCookie = Arrays.stream(cookies)
             .filter(c -> c.getName() != null
                 && c.getName().equals(SESSION_COOKIE_NAME))
@@ -89,7 +86,6 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             return;
         }
 
-        // Validate the JWT inside the cookie
         try {
             String token = authCookie.get().getValue();
             String courriel = jwtService.extraireCourriel(token);
@@ -127,7 +123,6 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
         HttpServletResponse reponse)
         throws IOException {
 
-        // Clear the cookie on the client side
         Cookie cookieExpire = new Cookie(SESSION_COOKIE_NAME, null);
         cookieExpire.setPath("/");
         cookieExpire.setSecure(true);
@@ -135,7 +130,6 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
         cookieExpire.setMaxAge(0);
         reponse.addCookie(cookieExpire);
 
-        // Maintain CORS headers so the frontend can read the error
         String origin = requete.getHeader(HttpHeaders.ORIGIN);
         if (origin != null && allowedOrigins.contains(origin)) {
             reponse.setHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin);
@@ -143,7 +137,6 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
                 "true");
         }
 
-        // Logout gets a 200 even if the session is already gone
         if (requete.getRequestURI().contains(AUTH_LOGOUT_PATH)) {
             reponse.setStatus(HttpServletResponse.SC_OK);
         } else {

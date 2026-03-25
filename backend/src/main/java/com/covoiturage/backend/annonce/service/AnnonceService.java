@@ -16,6 +16,7 @@ import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.exception.ChevauchementTrajetsException;
 import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.exception.LieuxIdentiquesException;
+import com.covoiturage.backend.exception.LimiteModificationException;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.trajet.model.Trajet;
@@ -246,8 +247,7 @@ public class AnnonceService {
             .minusHours(72);
 
         if (LocalDateTime.now().isAfter(dateLimiteModification)) {
-            throw new RuntimeException(
-                "Modification impossible a moins de 72h du depart");
+            throw new LimiteModificationException();
         }
 
         if (annonceModifiee.getLieuDepart().equalsIgnoreCase(
@@ -344,6 +344,7 @@ public class AnnonceService {
         reservationRepository.deleteAll(reservations);
         annonceRepository.delete(annonce);
     }
+
     public List<Annonce> getFutureAnnonces() {
         LocalDateTime debutAujourdhui = LocalDate.now().atStartOfDay();
         return annonceRepository.findAll().stream()
