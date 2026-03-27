@@ -2,13 +2,14 @@ package com.covoiturage.backend.authentification.filtre;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 
 import org.junit.jupiter.api.BeforeEach;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -24,6 +25,13 @@ import jakarta.servlet.http.HttpServletResponse;
 @ExtendWith(MockitoExtension.class)
 class AuthentificationFiltreTest {
 
+    private static final String URL_CONNEXION = "/api/auth/connexion";
+    private static final String URL_INSCRIRE = "/api/auth/inscrire";
+    private static final String URL_DECONNEXION = "/api/auth/deconnexion";
+    private static final String URL_ANNONCES = "/api/annonces";
+    private static final String URL_ANNONCES_RECHERCHE = "/api/annonces/recherche";
+    private static final String ORIGIN_AUTORISE = "http://localhost:4200";
+
     @Mock
     FilterChain filterChainMock;
 
@@ -34,71 +42,62 @@ class AuthentificationFiltreTest {
 
     @BeforeEach
     void setUp() {
-        authentificationFiltre = new AuthentificationFiltre(
-            jwtService,
-            "http://localhost:4200");
+        authentificationFiltre = new AuthentificationFiltre(jwtService, ORIGIN_AUTORISE);
     }
 
+    // ── shouldNotFilter ───────────────────────────────────────────────────────
+
     @Test
-    void testRequeteOPTIONS() throws Exception {
-        MockHttpServletRequest requete = new MockHttpServletRequest("OPTIONS",
-            "/api/test");
+    void requeteOPTIONSPasseSansFiltrage() throws Exception {
+        MockHttpServletRequest requete = new MockHttpServletRequest("OPTIONS", "/api/test");
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
-        assertDoesNotThrow(() -> authentificationFiltre.doFilter(
-            requete,
-            reponse,
-            filterChainMock));
+        assertDoesNotThrow(() -> authentificationFiltre.doFilter(requete, reponse, filterChainMock));
 
         verify(filterChainMock).doFilter(requete, reponse);
     }
 
     @Test
-    void testNeDoitPasFiltrerConnexion() {
-        MockHttpServletRequest requete = new MockHttpServletRequest("POST",
-            "/api/auth/connexion");
+    void connexionNestPasFiltree() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("POST", URL_CONNEXION);
         assertTrue(authentificationFiltre.shouldNotFilter(requete));
     }
 
     @Test
-    void testNeDoitPasFiltrerInscription() {
-        MockHttpServletRequest requete = new MockHttpServletRequest("POST",
-            "/api/auth/inscrire");
+    void inscriptionNestPasFiltree() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("POST", URL_INSCRIRE);
         assertTrue(authentificationFiltre.shouldNotFilter(requete));
     }
 
     @Test
-    void testNeDoitPasFiltrerAnnoncesGet() {
-        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces");
+    void annoncesGetNestPasFiltree() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET", URL_ANNONCES);
         assertTrue(authentificationFiltre.shouldNotFilter(requete));
     }
 
     @Test
-    void testDoitFiltrerAnnoncesConducteurGet() {
-        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces/conducteurs/1");
-        assertTrue(!authentificationFiltre.shouldNotFilter(requete));
-    }
-
-    @Test
-    void testDoitFiltrerAnnoncePost() {
-        MockHttpServletRequest requete = new MockHttpServletRequest("POST",
-            "/api/annonces/annoncer");
-        assertTrue(!authentificationFiltre.shouldNotFilter(requete));
-    }
-
-    @Test
-    void testNeDoitPasFiltrerRechercheAnnonces() {
-        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces/recherche");
+    void rechercheAnnoncesNestPasFiltree() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET", URL_ANNONCES_RECHERCHE);
         assertTrue(authentificationFiltre.shouldNotFilter(requete));
     }
 
     @Test
-    void testEnvoyerErrAuthOriginNullEtDeconnexion() throws IOException {
-        MockHttpServletRequest requete = new MockHttpServletRequest("POST",
-            "/api/auth/deconnexion");
+    void annoncesParConducteurEstFiltree() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET", "/api/annonces/conducteurs/1");
+        assertFalse(authentificationFiltre.shouldNotFilter(requete));
+    }
+
+    @Test
+    void posterAnnonceEstFiltree() {
+        MockHttpServletRequest requete = new MockHttpServletRequest("POST", "/api/annonces/annoncer");
+        assertFalse(authentificationFiltre.shouldNotFilter(requete));
+    }
+
+    // ── envoyerErreurAuth ─────────────────────────────────────────────────────
+
+    @Test
+    void erreurAuthSurDeconnexionRetourne200() throws IOException {
+        MockHttpServletRequest requete = new MockHttpServletRequest("POST", URL_DECONNEXION);
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);
@@ -107,9 +106,8 @@ class AuthentificationFiltreTest {
     }
 
     @Test
-    void testEnvoyerErrAuthOriginNullEtPasDeconnexion() throws IOException {
-        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces/rechercher");
+    void erreurAuthHorsDeconnexionRetourne403() throws IOException {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET", "/api/annonces/rechercher");
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);
@@ -118,31 +116,27 @@ class AuthentificationFiltreTest {
     }
 
     @Test
-    void testEnvoyerErrAuthOriginNonNull() throws IOException {
-        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces");
-        requete.addHeader("Origin", "http://localhost:4200");
+    void erreurAuthAvecOriginAutoriseAjouteEntetes() throws IOException {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET", URL_ANNONCES);
+        requete.addHeader("Origin", ORIGIN_AUTORISE);
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);
-        assertEquals("http://localhost:4200",
-            reponse.getHeader("Access-Control-Allow-Origin"));
-        assertEquals("true",
-            reponse.getHeader("Access-Control-Allow-Credentials"));
 
+        assertEquals(ORIGIN_AUTORISE, reponse.getHeader("Access-Control-Allow-Origin"));
+        assertEquals("true", reponse.getHeader("Access-Control-Allow-Credentials"));
     }
 
     @Test
-    void testEnvoyerErrAuthOriginNonAutorise() throws IOException {
-        MockHttpServletRequest requete = new MockHttpServletRequest("GET",
-            "/api/annonces");
+    void erreurAuthAvecOriginNonAutoriseLaisseEntetesVides() throws IOException {
+        MockHttpServletRequest requete = new MockHttpServletRequest("GET", URL_ANNONCES);
         requete.addHeader("Origin", "http://mauvaiseorigine");
         MockHttpServletResponse reponse = new MockHttpServletResponse();
 
         authentificationFiltre.envoyerErreurAuth(requete, reponse);
+
         assertEquals(HttpServletResponse.SC_FORBIDDEN, reponse.getStatus());
-        assertEquals(null, reponse.getHeader("Access-Control-Allow-Origin"));
-        assertEquals(null,
-            reponse.getHeader("Access-Control-Allow-Credentials"));
+        assertNull(reponse.getHeader("Access-Control-Allow-Origin"));
+        assertNull(reponse.getHeader("Access-Control-Allow-Credentials"));
     }
 }

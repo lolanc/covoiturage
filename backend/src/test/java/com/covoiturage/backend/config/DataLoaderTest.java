@@ -39,7 +39,7 @@ class DataLoaderTest {
     }
 
     @Test
-    void run_encodeLeMotDePassePourChaqueUtilisateur() {
+    void runEncodeLeMotDePassePourChaqueUtilisateur() {
         Utilisateur olivier = new Utilisateur(
             "Olivier", "Desjardins", "olivier@gmail.com", "placeholder",
             "olivier");
@@ -60,7 +60,7 @@ class DataLoaderTest {
     }
 
     @Test
-    void run_neSauvegardeRienSiAucunUtilisateur() {
+    void runNeSauvegardeRienSiAucunUtilisateur() {
         when(utilisateurRepository.findAll()).thenReturn(List.of());
         when(passwordEncoder.encode(anyString()))
             .thenReturn(MOT_DE_PASSE_ENCODE);

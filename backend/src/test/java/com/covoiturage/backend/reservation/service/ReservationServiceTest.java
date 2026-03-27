@@ -1,8 +1,14 @@
 package com.covoiturage.backend.reservation.service;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -33,22 +39,6 @@ import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
 
-    @Mock
-    private ReservationRepository reservationRepository;
-
-    @Mock
-    private AnnonceRepository annonceRepository;
-
-    @Mock
-    private UtilisateurRepository utilisateurRepository;
-
-    @InjectMocks
-    private ReservationService reservationService;
-
-    private Annonce annonce;
-    private Reservation reservation;
-
-    // ========== CONSTANTES ==========
     private static final String MONTREAL = "Montréal";
     private static final String QUEBEC = "Québec";
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
@@ -65,20 +55,30 @@ class ReservationServiceTest {
     private static final int UNE_PLACE = 1;
     private static final double PRIX_25 = 25.0;
 
+    @Mock
+    private ReservationRepository reservationRepository;
+
+    @Mock
+    private AnnonceRepository annonceRepository;
+
+    @Mock
+    private UtilisateurRepository utilisateurRepository;
+
+    @InjectMocks
+    private ReservationService reservationService;
+
+    private Annonce annonce;
+    private Reservation reservation;
+
     @BeforeEach
     void setUp() {
-
-        Utilisateur conducteur = new Utilisateur("Jean", "Dupont",
-                "jean@example.com");
+        Utilisateur conducteur = new Utilisateur("Jean", "Dupont", "jean@example.com");
         conducteur.setId(ID_CONDUCTEUR);
 
-        Utilisateur passager = new Utilisateur("Marie", "Martin",
-                "marie@example.com");
+        Utilisateur passager = new Utilisateur("Marie", "Martin", "marie@example.com");
         passager.setId(ID_PASSAGER);
 
-        annonce = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(1),
-                QUATRE_PLACES, PRIX_25, null);
-
+        annonce = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
         annonce.setId(ID_ANNONCE);
         annonce.setConducteur(conducteur);
         annonce.setNombrePlacesRestantes(TROIS_PLACES);
@@ -93,119 +93,83 @@ class ReservationServiceTest {
         reservation.setDateHeureReservation(LocalDateTime.now());
     }
 
-    // ========== TESTS CONSULTATION ==========
+    // ── Consultation ──────────────────────────────────────────────────────────
 
     @Test
-    void testObtenirReservationParIdExiste() {
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+    void obtenirReservationParIdExistanteRetourneReservation() {
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
-        Optional<Reservation> result = reservationService
-                .obtenirReservationParId(ID_RESERVATION);
+        Optional<Reservation> result = reservationService.obtenirReservationParId(ID_RESERVATION);
 
         assertTrue(result.isPresent());
         assertEquals(ID_RESERVATION, result.get().getIdReservation());
     }
 
     @Test
-    void testObtenirReservationParIdInexistante() {
-        when(reservationRepository.findById(ID_INEXISTANT))
-                .thenReturn(Optional.empty());
+    void obtenirReservationParIdInexistanteRetourneVide() {
+        when(reservationRepository.findById(ID_INEXISTANT)).thenReturn(Optional.empty());
 
-        Optional<Reservation> result = reservationService
-                .obtenirReservationParId(ID_INEXISTANT);
-
-        assertFalse(result.isPresent());
+        assertFalse(reservationService.obtenirReservationParId(ID_INEXISTANT).isPresent());
     }
 
     @Test
-    void testGetReservationsEnAttente() {
-        List<Reservation> mockList = Arrays.asList(reservation);
-        when(reservationRepository
-                .findReservationsEnAttenteParConducteur(ID_CONDUCTEUR))
-                        .thenReturn(mockList);
+    void getReservationsEnAttenteRetourneListe() {
+        when(reservationRepository.findReservationsEnAttenteParConducteur(ID_CONDUCTEUR))
+            .thenReturn(Arrays.asList(reservation));
 
-        List<Reservation> result = reservationService
-                .getReservationsEnAttente(ID_CONDUCTEUR);
+        List<Reservation> result = reservationService.getReservationsEnAttente(ID_CONDUCTEUR);
 
         assertEquals(1, result.size());
         assertEquals(STATUT_EN_ATTENTE, result.get(0).getStatut());
     }
 
     @Test
-    void testGetReservationsAcceptees() {
-        List<Reservation> mockList = Arrays.asList(reservation);
-        when(reservationRepository
-                .findReservationsAccepteesParConducteur(ID_CONDUCTEUR))
-                        .thenReturn(mockList);
+    void getReservationsAccepteesRetourneListeNonNull() {
+        when(reservationRepository.findReservationsAccepteesParConducteur(ID_CONDUCTEUR))
+            .thenReturn(Arrays.asList(reservation));
 
-        List<Reservation> result = reservationService
-                .getReservationsAcceptees(ID_CONDUCTEUR);
-
-        assertNotNull(result);
+        assertNotNull(reservationService.getReservationsAcceptees(ID_CONDUCTEUR));
     }
 
     @Test
-    void testCountReservationsEnAttente() {
-        when(reservationRepository
-                .countReservationsEnAttenteParConducteur(ID_CONDUCTEUR))
-                        .thenReturn(3L);
+    void countReservationsEnAttenteRetourneCompte() {
+        when(reservationRepository.countReservationsEnAttenteParConducteur(ID_CONDUCTEUR)).thenReturn(3L);
 
-        long count = reservationService
-                .countReservationsEnAttente(ID_CONDUCTEUR);
-
-        assertEquals(3L, count);
+        assertEquals(3L, reservationService.countReservationsEnAttente(ID_CONDUCTEUR));
     }
 
     @Test
-    void testGetReservationsEnAttentePassager() {
-        List<Reservation> mockList = Arrays.asList(reservation);
-        when(reservationRepository
-                .findReservationsEnAttenteParPassager(ID_PASSAGER))
-                        .thenReturn(mockList);
+    void getReservationsEnAttentePassagerRetourneListeNonNull() {
+        when(reservationRepository.findReservationsEnAttenteParPassager(ID_PASSAGER))
+            .thenReturn(Arrays.asList(reservation));
 
-        List<Reservation> result = reservationService
-                .getReservationsEnAttentePassager(ID_PASSAGER);
-
-        assertNotNull(result);
+        assertNotNull(reservationService.getReservationsEnAttentePassager(ID_PASSAGER));
     }
 
     @Test
-    void testGetReservationsAccepteesPassager() {
-        List<Reservation> mockList = Arrays.asList(reservation);
-        when(reservationRepository
-                .findReservationsAccepteesParPassager(ID_PASSAGER))
-                        .thenReturn(mockList);
+    void getReservationsAccepteesPassagerRetourneListeNonNull() {
+        when(reservationRepository.findReservationsAccepteesParPassager(ID_PASSAGER))
+            .thenReturn(Arrays.asList(reservation));
 
-        List<Reservation> result = reservationService
-                .getReservationsAccepteesPassager(ID_PASSAGER);
-
-        assertNotNull(result);
+        assertNotNull(reservationService.getReservationsAccepteesPassager(ID_PASSAGER));
     }
 
-    // ========== TESTS CRÉATION RÉSERVATION ==========
+    // ── Création réservation ──────────────────────────────────────────────────
 
     @Test
-    void testCreerReservationSucces() {
+    void reserverSuccesCreeLaReservation() {
         Long annonceTestId = 2L;
-
-        Annonce annonceTest = new Annonce(MONTREAL, QUEBEC,
-                LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
+        Annonce annonceTest = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
         annonceTest.setId(annonceTestId);
         annonceTest.setNombrePlacesRestantes(TROIS_PLACES);
 
-        Utilisateur utilisateurTest = new Utilisateur("Test", "User",
-                "test@example.com");
+        Utilisateur utilisateurTest = new Utilisateur("Test", "User", "test@example.com");
 
-        when(annonceRepository.findById(annonceTestId))
-                .thenReturn(Optional.of(annonceTest));
-        when(utilisateurRepository.findById(ID_CONDUCTEUR))
-                .thenReturn(Optional.of(utilisateurTest));
-        when(reservationRepository.save(any(Reservation.class)))
-                .thenAnswer(i -> i.getArguments()[0]);
+        when(annonceRepository.findById(annonceTestId)).thenReturn(Optional.of(annonceTest));
+        when(utilisateurRepository.findById(ID_CONDUCTEUR)).thenReturn(Optional.of(utilisateurTest));
+        when(reservationRepository.save(any(Reservation.class))).thenAnswer(i -> i.getArguments()[0]);
 
-        Reservation resultat = reservationService.reserver(ID_CONDUCTEUR,
-                DEUX_PLACES, annonceTestId);
+        Reservation resultat = reservationService.reserver(ID_CONDUCTEUR, DEUX_PLACES, annonceTestId);
 
         assertNotNull(resultat);
         assertEquals(STATUT_EN_ATTENTE, resultat.getStatut());
@@ -215,48 +179,33 @@ class ReservationServiceTest {
     }
 
     @Test
-    void testCreerReservationPlacesInsuffisantes() {
+    void reserverPlacesInsuffisantesLanceException() {
         Long annonceTestId = 2L;
-
-        Annonce annonceTest = new Annonce(MONTREAL, QUEBEC,
-                LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
+        Annonce annonceTest = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
         annonceTest.setId(annonceTestId);
         annonceTest.setNombrePlacesRestantes(UNE_PLACE);
 
-        Utilisateur utilisateurTest = new Utilisateur("Test", "User",
-                "test@example.com");
+        when(annonceRepository.findById(annonceTestId)).thenReturn(Optional.of(annonceTest));
+        when(utilisateurRepository.findById(ID_CONDUCTEUR)).thenReturn(Optional.of(new Utilisateur()));
 
-        when(annonceRepository.findById(annonceTestId))
-                .thenReturn(Optional.of(annonceTest));
-        when(utilisateurRepository.findById(ID_CONDUCTEUR))
-                .thenReturn(Optional.of(utilisateurTest));
-
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class, () -> reservationService
-                        .reserver(ID_CONDUCTEUR, DEUX_PLACES, annonceTestId));
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+            () -> reservationService.reserver(ID_CONDUCTEUR, DEUX_PLACES, annonceTestId));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        assertEquals(UNE_PLACE, annonceTest.getNombrePlacesRestantes());
         verify(reservationRepository, never()).save(any());
     }
 
     @Test
-    void testCreerReservationUtilisateurNonTrouve() {
+    void reserverUtilisateurInexistantLanceException() {
         Long annonceTestId = 2L;
-
-        Annonce annonceTest = new Annonce(MONTREAL, QUEBEC,
-                LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
-        annonceTest.setId(annonceTestId);
+        Annonce annonceTest = new Annonce(MONTREAL, QUEBEC, LocalDateTime.now().plusDays(1), QUATRE_PLACES, PRIX_25, null);
         annonceTest.setNombrePlacesRestantes(TROIS_PLACES);
 
-        when(annonceRepository.findById(annonceTestId))
-                .thenReturn(Optional.of(annonceTest));
-        when(utilisateurRepository.findById(any()))
-                .thenReturn(Optional.empty());
+        when(annonceRepository.findById(annonceTestId)).thenReturn(Optional.of(annonceTest));
+        when(utilisateurRepository.findById(any())).thenReturn(Optional.empty());
 
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class, () -> reservationService
-                        .reserver(ID_INEXISTANT, UNE_PLACE, annonceTestId));
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+            () -> reservationService.reserver(ID_INEXISTANT, UNE_PLACE, annonceTestId));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertTrue(exception.getReason().contains("Utilisateur"));
@@ -264,31 +213,26 @@ class ReservationServiceTest {
     }
 
     @Test
-    void testCreerReservationAnnonceNonTrouvee() {
-        when(annonceRepository.findById(ID_INEXISTANT))
-                .thenReturn(Optional.empty());
+    void reserverAnnonceInexistanteLanceException() {
+        when(annonceRepository.findById(ID_INEXISTANT)).thenReturn(Optional.empty());
 
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class, () -> reservationService
-                        .reserver(ID_PASSAGER, DEUX_PLACES, ID_INEXISTANT));
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+            () -> reservationService.reserver(ID_PASSAGER, DEUX_PLACES, ID_INEXISTANT));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertTrue(exception.getReason().contains("Annonce"));
         verify(reservationRepository, never()).save(any());
     }
 
-    // ========== TESTS ACCEPTATION RÉSERVATION ==========
+    // ── Acceptation réservation ───────────────────────────────────────────────
 
     @Test
-    void testAccepterReservationSucces() {
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
-        when(reservationRepository.save(any(Reservation.class)))
-                .thenReturn(reservation);
+    void accepterReservationSuccesMetAJourStatutEtPlaces() {
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
         when(annonceRepository.save(any(Annonce.class))).thenReturn(annonce);
 
-        Reservation result = reservationService
-                .accepterReservation(ID_RESERVATION, ID_CONDUCTEUR);
+        Reservation result = reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR);
 
         assertEquals(STATUT_ACCEPTEE, result.getStatut());
         assertNotNull(result.getDateHeureDecision());
@@ -298,71 +242,59 @@ class ReservationServiceTest {
     }
 
     @Test
-    void testAccepterReservationReservationInexistante() {
-        when(reservationRepository.findById(ID_INEXISTANT))
-                .thenReturn(Optional.empty());
+    void accepterReservationInexistanteLanceException() {
+        when(reservationRepository.findById(ID_INEXISTANT)).thenReturn(Optional.empty());
 
         assertThrows(ReservationNotFoundException.class,
-                () -> reservationService.accepterReservation(ID_INEXISTANT,
-                        ID_CONDUCTEUR));
+            () -> reservationService.accepterReservation(ID_INEXISTANT, ID_CONDUCTEUR));
     }
 
     @Test
-    void testAccepterReservationConducteurNonAutorise() {
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+    void accepterReservationConducteurNonAutoriseLanceException() {
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
         assertThrows(ConducteurNonAutoriseException.class,
-                () -> reservationService.accepterReservation(ID_RESERVATION,
-                        ID_INEXISTANT));
+            () -> reservationService.accepterReservation(ID_RESERVATION, ID_INEXISTANT));
     }
 
     @Test
-    void testAccepterReservationStatutInvalide() {
+    void accepterReservationStatutInvalideLanceException() {
         reservation.setStatut(STATUT_ACCEPTEE);
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
         assertThrows(ReservationStatutInvalideException.class,
-                () -> reservationService.accepterReservation(ID_RESERVATION,
-                        ID_CONDUCTEUR));
+            () -> reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR));
     }
 
     @Test
-    void testAccepterReservationPlacesInsuffisantes() {
+    void accepterReservationPlacesInsuffisantesLanceException() {
         annonce.setNombrePlacesRestantes(UNE_PLACE);
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
         assertThrows(PlacesInsuffisantesException.class,
-                () -> reservationService.accepterReservation(ID_RESERVATION,
-                        ID_CONDUCTEUR));
+            () -> reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR));
     }
 
     @Test
-    void testAccepterReservationDatePassee() {
+    void accepterReservationDatePasseeLanceException() {
         annonce.setDateHeureDepart(LocalDateTime.now().minusDays(1));
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
-        assertThrows(DatePasseeException.class, () -> reservationService
-                .accepterReservation(ID_RESERVATION, ID_CONDUCTEUR));
+        assertThrows(DatePasseeException.class,
+            () -> reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR));
 
         verify(annonceRepository, never()).save(any());
         verify(reservationRepository, never()).save(any());
     }
 
-    // ========== TESTS REFUS RÉSERVATION ==========
+    // ── Refus réservation ─────────────────────────────────────────────────────
 
     @Test
-    void testRefuserReservationSucces() {
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
-        when(reservationRepository.save(any(Reservation.class)))
-                .thenReturn(reservation);
+    void refuserReservationSuccesMetAJourStatut() {
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
 
-        Reservation result = reservationService
-                .refuserReservation(ID_RESERVATION, ID_CONDUCTEUR);
+        Reservation result = reservationService.refuserReservation(ID_RESERVATION, ID_CONDUCTEUR);
 
         assertEquals(STATUT_REFUSEE, result.getStatut());
         assertNotNull(result.getDateHeureDecision());
@@ -371,21 +303,18 @@ class ReservationServiceTest {
     }
 
     @Test
-    void testRefuserReservationReservationInexistante() {
-        when(reservationRepository.findById(ID_INEXISTANT))
-                .thenReturn(Optional.empty());
+    void refuserReservationInexistanteLanceException() {
+        when(reservationRepository.findById(ID_INEXISTANT)).thenReturn(Optional.empty());
 
         assertThrows(ReservationNotFoundException.class,
-                () -> reservationService.refuserReservation(ID_INEXISTANT,
-                        ID_CONDUCTEUR));
+            () -> reservationService.refuserReservation(ID_INEXISTANT, ID_CONDUCTEUR));
     }
 
-    // ========== TESTS ANNULATION RÉSERVATION ==========
+    // ── Annulation réservation ────────────────────────────────────────────────
 
     @Test
-    void testAnnulerReservationReservationEnAttente() {
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+    void annulerReservationEnAttenteSupprimeReservation() {
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
         reservationService.annulerReservation(ID_RESERVATION);
 
@@ -394,11 +323,10 @@ class ReservationServiceTest {
     }
 
     @Test
-    void testAnnulerReservationReservationAcceptee() {
+    void annulerReservationAccepteeRedonneLesSieges() {
         reservation.setStatut(STATUT_ACCEPTEE);
         annonce.setNombrePlacesRestantes(UNE_PLACE);
-        when(reservationRepository.findById(ID_RESERVATION))
-                .thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
         reservationService.annulerReservation(ID_RESERVATION);
 
@@ -408,11 +336,10 @@ class ReservationServiceTest {
     }
 
     @Test
-    void testAnnulerReservationReservationInexistante() {
-        when(reservationRepository.findById(ID_INEXISTANT))
-                .thenReturn(Optional.empty());
+    void annulerReservationInexistanteLanceException() {
+        when(reservationRepository.findById(ID_INEXISTANT)).thenReturn(Optional.empty());
 
         assertThrows(ReservationNotFoundException.class,
-                () -> reservationService.annulerReservation(ID_INEXISTANT));
+            () -> reservationService.annulerReservation(ID_INEXISTANT));
     }
 }

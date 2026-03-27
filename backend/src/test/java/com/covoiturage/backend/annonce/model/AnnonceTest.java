@@ -1,6 +1,8 @@
 package com.covoiturage.backend.annonce.model;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.LocalDateTime;
 
@@ -10,7 +12,6 @@ import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 class AnnonceTest {
 
-    // ========== CONSTANTES ==========
     private static final String MONTREAL = "Montréal";
     private static final String QUEBEC = "Québec";
     private static final String LAVAL = "Laval";
@@ -22,13 +23,10 @@ class AnnonceTest {
     private static final int DEUX_PLACES = 2;
     private static final double PRIX_25 = 25.0;
     private static final double PRIX_20 = 20.0;
-    private static final LocalDateTime DATE_TEST = LocalDateTime.of(2027, 4, 15,
-        8, 0);
-
-    // ========== TESTS CONSTRUCTEURS ==========
+    private static final LocalDateTime DATE_TEST = LocalDateTime.of(2027, 4, 15, 8, 0);
 
     @Test
-    void testConstructeurParDefaut() {
+    void constructeurParDefautInitialiseValeursNullesEtZero() {
         Annonce annonce = new Annonce();
 
         assertNotNull(annonce);
@@ -43,9 +41,8 @@ class AnnonceTest {
     }
 
     @Test
-    void testConstructeurAvecParametres() {
-        Annonce annonce = new Annonce(MONTREAL, QUEBEC, DATE_TEST,
-            QUATRE_PLACES, PRIX_25, TRAJET_CONFORTABLE);
+    void constructeurAvecParametresInitialiseTousLesChamps() {
+        Annonce annonce = new Annonce(MONTREAL, QUEBEC, DATE_TEST, QUATRE_PLACES, PRIX_25, TRAJET_CONFORTABLE);
 
         assertNotNull(annonce);
         assertEquals(MONTREAL, annonce.getLieuDepart());
@@ -57,18 +54,15 @@ class AnnonceTest {
     }
 
     @Test
-    void testConstructeurAvecDescriptionNull() {
-        Annonce annonce = new Annonce(MONTREAL, QUEBEC, DATE_TEST,
-            QUATRE_PLACES, PRIX_25, null);
+    void constructeurAvecDescriptionNullGardeDescriptionNull() {
+        Annonce annonce = new Annonce(MONTREAL, QUEBEC, DATE_TEST, QUATRE_PLACES, PRIX_25, null);
 
         assertNotNull(annonce);
         assertNull(annonce.getDescription());
     }
 
-    // ========== TESTS GETTERS/SETTERS ==========
-
     @Test
-    void testGettersSetters() {
+    void gettersSettersRetournentValeursAttendues() {
         Annonce annonce = new Annonce();
         LocalDateTime dateCreation = LocalDateTime.now();
         LocalDateTime dateDepart = LocalDateTime.now().plusDays(1);

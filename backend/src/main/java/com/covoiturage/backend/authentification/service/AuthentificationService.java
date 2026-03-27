@@ -5,6 +5,7 @@ import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.config.SecuriteConfiguration;
 import com.covoiturage.backend.exception.CourrielExistantException;
+import com.covoiturage.backend.exception.IdentifiantsInvalidesException;
 import com.covoiturage.backend.exception.NomUtilisateurExistantException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
@@ -61,7 +62,7 @@ public class AuthentificationService {
 
         Utilisateur utilisateur = utilisateurRepository.findByEmail(courriel);
         if (utilisateur == null) {
-            throw new RuntimeException("Courriel ou mot de passe invalide");
+            throw new IdentifiantsInvalidesException();
         }
 
         logger.info("Utilisateur trouvé : " + utilisateur.getEmail());
@@ -69,7 +70,7 @@ public class AuthentificationService {
             .matches(requete.getMotDePasse(), utilisateur.getMotDePasse());
 
         if (!motDePasseValide) {
-            throw new RuntimeException("Courriel ou mot de passe invalide");
+            throw new IdentifiantsInvalidesException();
         }
 
         logger.info("Mot de passe valide pour l'utilisateur : "

@@ -13,11 +13,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.covoiturage.backend.exception.UtilisateurNonTrouveException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
 @ExtendWith(MockitoExtension.class)
 class UtilisateurServiceTest {
+
+    private static final String PRENOM_JEAN = "Jean";
+    private static final String NOM_TREMBLAY = "Tremblay";
+    private static final String EMAIL_JEAN = "jean.tremblay@gmail.com";
+    private static final Long ID_TEST = 42L;
 
     @Mock
     private UtilisateurRepository utilisateurRepositoryMock;
@@ -25,52 +31,44 @@ class UtilisateurServiceTest {
     @InjectMocks
     private UtilisateurService utilisateurService;
 
-    // ========== CONSTANTES ==========
-
-    private static final String PRENOM_JEAN = "Jean";
-    private static final String NOM_TREMBLAY = "Tremblay";
-    private static final String EMAIL_JEAN = "jean.tremblay@gmail.com";
-    private static final Long ID_TEST = 42L;
-
-    // ========== TESTS GETTERS/SETTERS ==========
+    // ── Tests getters/setters Utilisateur ─────────────────────────────────────
 
     @Test
-    void testSetId() {
+    void setIdMetsAJourId() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setId(ID_TEST);
         assertEquals(ID_TEST, utilisateur.getId());
     }
 
     @Test
-    void testSetNom() {
+    void setNomMetsAJourNom() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setNom(NOM_TREMBLAY);
         assertEquals(NOM_TREMBLAY, utilisateur.getNom());
     }
 
     @Test
-    void testSetPrenom() {
+    void setPrenomMetsAJourPrenom() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setPrenom(PRENOM_JEAN);
         assertEquals(PRENOM_JEAN, utilisateur.getPrenom());
     }
 
     @Test
-    void testSetEmail() {
+    void setEmailMetsAJourEmail() {
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setEmail(EMAIL_JEAN);
         assertEquals(EMAIL_JEAN, utilisateur.getEmail());
     }
 
+    // ── Tests findByEmail ─────────────────────────────────────────────────────
+
     @Test
-    void findByEmail_utilisateurExiste_retourneUtilisateur() {
-        // Arrange
+    void findByEmailUtilisateurExisteRetourneUtilisateur() {
         String email = "test@email.com";
         Utilisateur utilisateur = new Utilisateur();
         utilisateur.setEmail(email);
-
-        when(utilisateurRepositoryMock.findByEmail(email))
-            .thenReturn(utilisateur);
+        when(utilisateurRepositoryMock.findByEmail(email)).thenReturn(utilisateur);
 
         Utilisateur result = utilisateurService.findByEmail(email);
 
@@ -80,13 +78,11 @@ class UtilisateurServiceTest {
     }
 
     @Test
-    void findByEmail_utilisateurInexistant_lanceException() {
-
+    void findByEmailUtilisateurInexistantLanceException() {
         String email = "inexistant@email.com";
-
         when(utilisateurRepositoryMock.findByEmail(email)).thenReturn(null);
 
-        RuntimeException exception = assertThrows(RuntimeException.class,
+        UtilisateurNonTrouveException exception = assertThrows(UtilisateurNonTrouveException.class,
             () -> utilisateurService.findByEmail(email));
 
         assertTrue(exception.getMessage().contains(email));

@@ -1,8 +1,16 @@
 package com.covoiturage.backend.trajet.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -27,22 +35,8 @@ import com.covoiturage.backend.utilisateur.model.Utilisateur;
 @ExtendWith(MockitoExtension.class)
 class TrajetServiceTest {
 
-    @Mock
-    private TrajetRepository trajetRepository;
-
-    @Mock
-    private ReservationRepository reservationRepository;
-
-    @InjectMocks
-    private TrajetService trajetService;
-
-    private Utilisateur conducteur;
-    private Utilisateur passager;
-    private Annonce annonce;
-    private Reservation reservation;
-    private Trajet trajet;
-
-    // ========== CONSTANTES ==========
+    private static final String MONTREAL = "Montréal";
+    private static final String QUEBEC = "Québec";
     private static final String STATUT_EN_COURS = "EN_COURS";
     private static final String STATUT_TERMINE = "TERMINE";
     private static final String STATUT_ABSENT = "ABSENT";
@@ -52,20 +46,31 @@ class TrajetServiceTest {
     private static final Long TRAJET_ID = 10L;
     private static final Long ANNONCE_ID = 5L;
 
+    @Mock
+    private TrajetRepository trajetRepository;
+
+    @Mock
+    private ReservationRepository reservationRepository;
+
+    @InjectMocks
+    private TrajetService trajetService;
+
+    private Annonce annonce;
+    private Reservation reservation;
+    private Trajet trajet;
+
     @BeforeEach
     void setUp() {
-        conducteur = new Utilisateur("Olivier", "Desjardins",
-                "olivier@gmail.com");
+        Utilisateur conducteur = new Utilisateur("Olivier", "Desjardins", "olivier@gmail.com");
         conducteur.setId(CONDUCTEUR_ID);
 
-        passager = new Utilisateur("Annie", "Nguyen",
-                "annie@gmail.com");
+        Utilisateur passager = new Utilisateur("Annie", "Nguyen", "annie@gmail.com");
         passager.setId(PASSAGER_ID);
 
         annonce = new Annonce();
         annonce.setId(ANNONCE_ID);
-        annonce.setLieuDepart("Montréal");
-        annonce.setLieuArrivee("Québec");
+        annonce.setLieuDepart(MONTREAL);
+        annonce.setLieuArrivee(QUEBEC);
         annonce.setDateHeureDepart(LocalDateTime.of(2026, 3, 1, 8, 0));
         annonce.setNombrePlacesTotal(4);
         annonce.setPrixParPlace(25.0);
@@ -82,15 +87,13 @@ class TrajetServiceTest {
         trajet.setId(TRAJET_ID);
     }
 
-    // ========== TESTS CONSULTATION ==========
+    // ── Consultation ──────────────────────────────────────────────────────────
 
     @Test
-    void testGetHistoriqueConducteur() {
-        when(trajetRepository.findTrajetsConducteur(CONDUCTEUR_ID))
-                .thenReturn(Arrays.asList(trajet));
+    void getHistoriqueConducteurRetourneListe() {
+        when(trajetRepository.findTrajetsConducteur(CONDUCTEUR_ID)).thenReturn(Arrays.asList(trajet));
 
-        List<Trajet> result = trajetService
-                .getHistoriqueConducteur(CONDUCTEUR_ID);
+        List<Trajet> result = trajetService.getHistoriqueConducteur(CONDUCTEUR_ID);
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -98,12 +101,10 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testGetHistoriquePassager() {
-        when(trajetRepository.findTrajetsPassager(PASSAGER_ID))
-                .thenReturn(Arrays.asList(trajet));
+    void getHistoriquePassagerRetourneListe() {
+        when(trajetRepository.findTrajetsPassager(PASSAGER_ID)).thenReturn(Arrays.asList(trajet));
 
-        List<Trajet> result = trajetService
-                .getHistoriquePassager(PASSAGER_ID);
+        List<Trajet> result = trajetService.getHistoriquePassager(PASSAGER_ID);
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -111,12 +112,10 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testGetTrajetsEnCoursConducteur() {
-        when(trajetRepository.findTrajetsEnCoursConducteur(CONDUCTEUR_ID))
-                .thenReturn(Arrays.asList(trajet));
+    void getTrajetsEnCoursConducteurRetourneListe() {
+        when(trajetRepository.findTrajetsEnCoursConducteur(CONDUCTEUR_ID)).thenReturn(Arrays.asList(trajet));
 
-        List<Trajet> result = trajetService
-                .getTrajetsEnCoursConducteur(CONDUCTEUR_ID);
+        List<Trajet> result = trajetService.getTrajetsEnCoursConducteur(CONDUCTEUR_ID);
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -124,12 +123,10 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testGetTrajetsEnCoursPassager() {
-        when(trajetRepository.findTrajetsEnCoursPassager(PASSAGER_ID))
-                .thenReturn(Arrays.asList(trajet));
+    void getTrajetsEnCoursPassagerRetourneListe() {
+        when(trajetRepository.findTrajetsEnCoursPassager(PASSAGER_ID)).thenReturn(Arrays.asList(trajet));
 
-        List<Trajet> result = trajetService
-                .getTrajetsEnCoursPassager(PASSAGER_ID);
+        List<Trajet> result = trajetService.getTrajetsEnCoursPassager(PASSAGER_ID);
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -137,51 +134,42 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testGetTrajetById() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
+    void getTrajetByIdExistantRetourneTrajet() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
 
         Optional<Trajet> result = trajetService.getTrajetById(TRAJET_ID);
 
         assertTrue(result.isPresent());
         assertEquals(TRAJET_ID, result.get().getId());
-        verify(trajetRepository).findById(TRAJET_ID);
     }
 
     @Test
-    void testGetTrajetByIdNonTrouve() {
-        when(trajetRepository.findById(999L))
-                .thenReturn(Optional.empty());
+    void getTrajetByIdInexistantRetourneVide() {
+        when(trajetRepository.findById(999L)).thenReturn(Optional.empty());
 
-        Optional<Trajet> result = trajetService.getTrajetById(999L);
-
-        assertFalse(result.isPresent());
+        assertFalse(trajetService.getTrajetById(999L).isPresent());
     }
 
-    // ========== TESTS CRÉATION ==========
+    // ── Création ──────────────────────────────────────────────────────────────
 
     @Test
-    void testCreerTrajet() {
+    void creerTrajetRetourneTrajetCree() {
         Trajet nouveauTrajet = new Trajet(reservation, STATUT_EN_COURS);
-        when(trajetRepository.save(any(Trajet.class)))
-                .thenReturn(nouveauTrajet);
+        when(trajetRepository.save(any(Trajet.class))).thenReturn(nouveauTrajet);
 
-        Trajet result = trajetService.creerTrajet(reservation,
-                STATUT_EN_COURS);
+        Trajet result = trajetService.creerTrajet(reservation, STATUT_EN_COURS);
 
         assertNotNull(result);
         assertEquals(STATUT_EN_COURS, result.getStatutTrajet());
         verify(trajetRepository).save(any(Trajet.class));
     }
 
-    // ========== TESTS GESTION DU STATUT ==========
+    // ── Gestion du statut ─────────────────────────────────────────────────────
 
     @Test
-    void testTerminerTrajet() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
-        when(trajetRepository.save(any(Trajet.class)))
-                .thenReturn(trajet);
+    void terminerTrajetMetAJourStatut() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
+        when(trajetRepository.save(any(Trajet.class))).thenReturn(trajet);
 
         Trajet result = trajetService.terminerTrajet(TRAJET_ID);
 
@@ -191,24 +179,17 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testTerminerTrajetNonTrouve() {
-        when(trajetRepository.findById(999L))
-                .thenReturn(Optional.empty());
+    void terminerTrajetInexistantLanceException() {
+        when(trajetRepository.findById(999L)).thenReturn(Optional.empty());
 
-        TrajetNotFoundException exception = assertThrows(
-                TrajetNotFoundException.class,
-                () -> trajetService.terminerTrajet(999L)
-        );
-
-        assertNotNull(exception);
+        assertNotNull(assertThrows(TrajetNotFoundException.class,
+            () -> trajetService.terminerTrajet(999L)));
     }
 
     @Test
-    void testAnnulerTrajet() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
-        when(trajetRepository.save(any(Trajet.class)))
-                .thenReturn(trajet);
+    void annulerTrajetMetAJourStatut() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
+        when(trajetRepository.save(any(Trajet.class))).thenReturn(trajet);
 
         Trajet result = trajetService.annulerTrajet(TRAJET_ID);
 
@@ -218,15 +199,12 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testTerminerTrajetsAnnonce() {
+    void terminerTrajetsAnnonceMetAJourStatutDeTousLesTrajets() {
         List<Trajet> trajets = Arrays.asList(trajet);
-        when(trajetRepository.findTrajetsByAnnonce(ANNONCE_ID))
-                .thenReturn(trajets);
-        when(trajetRepository.saveAll(anyList()))
-                .thenReturn(trajets);
+        when(trajetRepository.findTrajetsByAnnonce(ANNONCE_ID)).thenReturn(trajets);
+        when(trajetRepository.saveAll(anyList())).thenReturn(trajets);
 
-        List<Trajet> result = trajetService.terminerTrajetsAnnonce(
-                ANNONCE_ID, STATUT_TERMINE);
+        List<Trajet> result = trajetService.terminerTrajetsAnnonce(ANNONCE_ID, STATUT_TERMINE);
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -235,21 +213,16 @@ class TrajetServiceTest {
     }
 
     @Test
-    void testTerminerTrajetsAnnonceAvecStatutInvalide() {
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> trajetService.terminerTrajetsAnnonce(
-                        ANNONCE_ID, "INVALIDE")
-        );
+    void terminerTrajetsAnnonceAvecStatutInvalideLanceException() {
+        assertNotNull(assertThrows(IllegalArgumentException.class,
+            () -> trajetService.terminerTrajetsAnnonce(ANNONCE_ID, "INVALIDE")));
 
-        assertNotNull(exception);
         verify(trajetRepository, never()).saveAll(anyList());
     }
 
     @Test
-    void testTerminerTrajetsAvecPresences() {
-        Utilisateur passager2 = new Utilisateur("Pierre", "Gagnon",
-                "pierre@gmail.com");
+    void terminerTrajetsAvecPresencesDistinguePresentsEtAbsents() {
+        Utilisateur passager2 = new Utilisateur("Pierre", "Gagnon", "pierre@gmail.com");
         passager2.setId(3L);
 
         Reservation reservation2 = new Reservation();
@@ -258,26 +231,14 @@ class TrajetServiceTest {
         reservation2.setPassager(passager2);
         reservation2.setStatut("ACCEPTEE");
 
-        List<Reservation> reservations = Arrays.asList(
-                reservation, reservation2);
-        List<Long> passagersPresents = Arrays.asList(PASSAGER_ID);
-
-        when(reservationRepository
-                .findReservationsAccepteesParAnnonce(ANNONCE_ID))
-                .thenReturn(reservations);
-
-        when(trajetRepository
-                .findTrajetByReservation(reservation.getIdReservation()))
-                .thenReturn(null);
-        when(trajetRepository
-                .findTrajetByReservation(reservation2.getIdReservation()))
-                .thenReturn(null);
-
-        when(trajetRepository.saveAll(anyList()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(reservationRepository.findReservationsAccepteesParAnnonce(ANNONCE_ID))
+            .thenReturn(Arrays.asList(reservation, reservation2));
+        when(trajetRepository.findTrajetByReservation(reservation.getIdReservation())).thenReturn(null);
+        when(trajetRepository.findTrajetByReservation(reservation2.getIdReservation())).thenReturn(null);
+        when(trajetRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
 
         List<Trajet> result = trajetService.terminerTrajetsAvecPresences(
-                ANNONCE_ID, passagersPresents);
+            ANNONCE_ID, Arrays.asList(PASSAGER_ID));
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -286,93 +247,68 @@ class TrajetServiceTest {
         verify(trajetRepository).saveAll(anyList());
     }
 
-    // ========== TESTS ÉVALUATIONS ==========
+    // ── Évaluations ───────────────────────────────────────────────────────────
 
     @Test
-    void testEvaluerConducteur() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
-        when(trajetRepository.save(any(Trajet.class)))
-                .thenReturn(trajet);
+    void evaluerConducteurEnregistreNoteEtCommentaire() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
+        when(trajetRepository.save(any(Trajet.class))).thenReturn(trajet);
 
-        Trajet result = trajetService.evaluerConducteur(
-                TRAJET_ID, 5, "Excellent conducteur");
+        Trajet result = trajetService.evaluerConducteur(TRAJET_ID, 5, "Excellent conducteur");
 
         assertNotNull(result);
         assertEquals(5, result.getEvaluationNoteConducteur());
-        assertEquals("Excellent conducteur",
-                result.getEvaluationCommentaireConducteur());
+        assertEquals("Excellent conducteur", result.getEvaluationCommentaireConducteur());
         verify(trajetRepository).save(trajet);
     }
 
     @Test
-    void testEvaluerConducteurAvecNoteInvalide() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
+    void evaluerConducteurNoteInvalideLanceException() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> trajetService.evaluerConducteur(TRAJET_ID, 6,
-                        "Note trop élevée")
-        );
+        assertNotNull(assertThrows(IllegalArgumentException.class,
+            () -> trajetService.evaluerConducteur(TRAJET_ID, 6, "Note trop elevee")));
 
-        assertNotNull(exception);
         verify(trajetRepository, never()).save(any());
     }
 
     @Test
-    void testEvaluerConducteurAvecNoteNulle() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
+    void evaluerConducteurNoteNulleLanceException() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> trajetService.evaluerConducteur(TRAJET_ID, null,
-                        "Note nulle")
-        );
+        assertNotNull(assertThrows(IllegalArgumentException.class,
+            () -> trajetService.evaluerConducteur(TRAJET_ID, null, "Note nulle")));
 
-        assertNotNull(exception);
         verify(trajetRepository, never()).save(any());
     }
 
     @Test
-    void testEvaluerPassager() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
-        when(trajetRepository.save(any(Trajet.class)))
-                .thenReturn(trajet);
+    void evaluerPassagerEnregistreNoteEtCommentaire() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
+        when(trajetRepository.save(any(Trajet.class))).thenReturn(trajet);
 
-        Trajet result = trajetService.evaluerPassager(
-                TRAJET_ID, 4, "Bon passager");
+        Trajet result = trajetService.evaluerPassager(TRAJET_ID, 4, "Bon passager");
 
         assertNotNull(result);
         assertEquals(4, result.getEvaluationNotePassager());
-        assertEquals("Bon passager",
-                result.getEvaluationCommentairePassager());
+        assertEquals("Bon passager", result.getEvaluationCommentairePassager());
         verify(trajetRepository).save(trajet);
     }
 
     @Test
-    void testEvaluerPassagerAvecNoteInvalide() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
+    void evaluerPassagerNoteInvalideLanceException() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> trajetService.evaluerPassager(TRAJET_ID, 0,
-                        "Note trop basse")
-        );
+        assertNotNull(assertThrows(IllegalArgumentException.class,
+            () -> trajetService.evaluerPassager(TRAJET_ID, 0, "Note trop basse")));
 
-        assertNotNull(exception);
         verify(trajetRepository, never()).save(any());
     }
 
     @Test
-    void testEvaluerPassagerSansCommentaire() {
-        when(trajetRepository.findById(TRAJET_ID))
-                .thenReturn(Optional.of(trajet));
-        when(trajetRepository.save(any(Trajet.class)))
-                .thenReturn(trajet);
+    void evaluerPassagerSansCommentaireEnregistreNoteAvecCommentaireNull() {
+        when(trajetRepository.findById(TRAJET_ID)).thenReturn(Optional.of(trajet));
+        when(trajetRepository.save(any(Trajet.class))).thenReturn(trajet);
 
         Trajet result = trajetService.evaluerPassager(TRAJET_ID, 3, null);
 

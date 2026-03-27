@@ -79,4 +79,18 @@ public class GestionnaireExceptionGlobal {
         return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
             HttpStatus.CONFLICT);
     }
+
+    @ExceptionHandler(IdentifiantsInvalidesException.class)
+    public ResponseEntity<ErreurReponse> gererIdentifiantsInvalides(
+        IdentifiantsInvalidesException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(UtilisateurNonTrouveException.class)
+    public ResponseEntity<ErreurReponse> gererUtilisateurNonTrouve(
+        UtilisateurNonTrouveException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.NOT_FOUND);
+    }
 }

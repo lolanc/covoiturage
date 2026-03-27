@@ -1,12 +1,13 @@
 package com.covoiturage.backend.exception;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 class ExceptionsTest {
 
-    // ========== CONSTANTES ==========
     private static final String MESSAGE_DATE_PASSEE = "La date et l'heure de départ doivent être dans le futur.";
     private static final String MESSAGE_PERSONNALISE = "Message personnalisé";
     private static final String MESSAGE_LIEUX_IDENTIQUES = "Erreur : Le lieu de départ et le lieu d'arrivée ne peuvent pas être les mêmes !";
@@ -15,46 +16,46 @@ class ExceptionsTest {
     private static final String TEST = "Test";
     private static final String DIFFERENT = "Different";
 
-    // ========== TESTS DatePasseeException ==========
+    // ── DatePasseeException ───────────────────────────────────────────────────
 
     @Test
-    void testDatePasseeExceptionSansMessage() {
+    void datePasseeExceptionSansMessageRetourneMessageParDefaut() {
         DatePasseeException ex = new DatePasseeException();
         assertEquals(MESSAGE_DATE_PASSEE, ex.getMessage());
     }
 
     @Test
-    void testDatePasseeExceptionAvecMessage() {
+    void datePasseeExceptionAvecMessageRetourneMessagePersonnalise() {
         DatePasseeException ex = new DatePasseeException(MESSAGE_PERSONNALISE);
         assertEquals(MESSAGE_PERSONNALISE, ex.getMessage());
     }
 
-    // ========== TESTS LieuxIdentiquesException ==========
+    // ── LieuxIdentiquesException ──────────────────────────────────────────────
 
     @Test
-    void testLieuxIdentiquesException() {
+    void lieuxIdentiquesExceptionRetourneMessageAttendu() {
         LieuxIdentiquesException ex = new LieuxIdentiquesException();
         assertEquals(MESSAGE_LIEUX_IDENTIQUES, ex.getMessage());
     }
 
-    // ========== TESTS ChevauchementTrajetsException ==========
+    // ── ChevauchementTrajetsException ─────────────────────────────────────────
 
     @Test
-    void testChevauchementTrajetsException() {
+    void chevauchementTrajetsExceptionRetourneMessageAttendu() {
         ChevauchementTrajetsException ex = new ChevauchementTrajetsException();
         assertEquals(MESSAGE_CHEVAUCHEMENT, ex.getMessage());
     }
 
-    // ========== TESTS ErreurReponse ==========
+    // ── ErreurReponse ─────────────────────────────────────────────────────────
 
     @Test
-    void testErreurReponse() {
+    void erreurReponseRetourneMessageCorrect() {
         ErreurReponse erreur = new ErreurReponse(TEST_MESSAGE);
         assertEquals(TEST_MESSAGE, erreur.message());
     }
 
     @Test
-    void testErreurReponseEquals() {
+    void erreurReponseEqualsRetourneVraiPourMessageIdentique() {
         ErreurReponse erreur1 = new ErreurReponse(TEST);
         ErreurReponse erreur2 = new ErreurReponse(TEST);
         ErreurReponse erreur3 = new ErreurReponse(DIFFERENT);
@@ -64,7 +65,7 @@ class ExceptionsTest {
     }
 
     @Test
-    void testErreurReponseHashCode() {
+    void erreurReponseHashCodeIdentiquePourMessageIdentique() {
         ErreurReponse erreur1 = new ErreurReponse(TEST);
         ErreurReponse erreur2 = new ErreurReponse(TEST);
 
@@ -72,10 +73,8 @@ class ExceptionsTest {
     }
 
     @Test
-    void testErreurReponseToString() {
+    void erreurReponseToStringContientLeMessage() {
         ErreurReponse erreur = new ErreurReponse(TEST_MESSAGE);
-        String result = erreur.toString();
-
-        assertTrue(result.contains(TEST_MESSAGE));
+        assertTrue(erreur.toString().contains(TEST_MESSAGE));
     }
 }

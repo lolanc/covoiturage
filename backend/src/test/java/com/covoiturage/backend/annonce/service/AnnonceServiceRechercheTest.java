@@ -26,6 +26,9 @@ import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 @ExtendWith(MockitoExtension.class)
 class AnnonceServiceRechercheTest {
 
+    private static final String MONTREAL = "Montréal";
+    private static final String QUEBEC = "Québec";
+
     @Mock
     private AnnonceRepository annonceRepository;
 
@@ -62,33 +65,33 @@ class AnnonceServiceRechercheTest {
      * transmis au repository.
      */
     @Test
-    void rechercherAnnonces_labelPhotonComplet_extraitVilleSeule() {
+    void rechercherAnnoncesLabelPhotonCompletExtraitVilleSeule() {
         LocalDate date = LocalDate.of(2026, 4, 10);
         when(annonceRepository.rechercherFlexible(
-            eq("Montréal"), eq("Québec"), any(), any()))
+            eq(MONTREAL), eq(QUEBEC), any(), any()))
                 .thenReturn(List.of());
 
         annonceService.rechercherAnnonces(
             "Montréal, Québec, Canada", "Québec, Québec, Canada", date);
 
         verify(annonceRepository).rechercherFlexible(
-            eq("Montréal"), eq("Québec"), any(), any());
+            eq(MONTREAL), eq(QUEBEC), any(), any());
     }
 
     /**
      * Une saisie sans virgule (ville seule) doit être transmise telle quelle.
      */
     @Test
-    void rechercherAnnonces_saisieSimple_transmiseTelleQuelle() {
+    void rechercherAnnoncesSaisieSimpleTransmiseTelleQuelle() {
         LocalDate date = LocalDate.of(2026, 4, 10);
         when(annonceRepository.rechercherFlexible(
-            eq("Montréal"), eq("Québec"), any(), any()))
+            eq(MONTREAL), eq(QUEBEC), any(), any()))
                 .thenReturn(List.of());
 
-        annonceService.rechercherAnnonces("Montréal", "Québec", date);
+        annonceService.rechercherAnnonces(MONTREAL, QUEBEC, date);
 
         verify(annonceRepository).rechercherFlexible(
-            eq("Montréal"), eq("Québec"), any(), any());
+            eq(MONTREAL), eq(QUEBEC), any(), any());
     }
 
     /**
@@ -96,7 +99,7 @@ class AnnonceServiceRechercheTest {
      * Ex : "Laval , Québec" → "Laval"
      */
     @Test
-    void rechercherAnnonces_labelAvecEspaces_trimmeCorrectement() {
+    void rechercherAnnoncesLabelAvecEspacesTrimmeCorrectement() {
         LocalDate date = LocalDate.of(2026, 4, 18);
         when(annonceRepository.rechercherFlexible(
             eq("Laval"), eq("Trois-Rivières"), any(), any()))
@@ -116,7 +119,7 @@ class AnnonceServiceRechercheTest {
      * La recherche doit couvrir toute la journée : de 00:00:00 à 23:59:59.
      */
     @Test
-    void rechercherAnnonces_plageHoraireCorrecteSurJourneeComplete() {
+    void rechercherAnnoncesPlageHoraireCorrecteSurJourneeComplete() {
         LocalDate date = LocalDate.of(2026, 4, 10);
         ArgumentCaptor<LocalDateTime> debutCaptor = ArgumentCaptor
             .forClass(LocalDateTime.class);
@@ -129,7 +132,7 @@ class AnnonceServiceRechercheTest {
             finCaptor.capture()))
                 .thenReturn(List.of());
 
-        annonceService.rechercherAnnonces("Montréal", "Québec", date);
+        annonceService.rechercherAnnonces(MONTREAL, QUEBEC, date);
 
         assertThat(debutCaptor.getValue())
             .isEqualTo(LocalDateTime.of(2026, 4, 10, 0, 0, 0));
@@ -145,18 +148,18 @@ class AnnonceServiceRechercheTest {
      * sans modification.
      */
     @Test
-    void rechercherAnnonces_repositoryRetourneAnnonces_retourneListeComplete() {
+    void rechercherAnnoncesRepositoryRetourneAnnoncesRetourneListeComplete() {
         LocalDate date = LocalDate.of(2026, 4, 10);
         List<Annonce> annonces = List.of(
-            creerAnnonce("Montréal", "Québec",
+            creerAnnonce(MONTREAL, QUEBEC,
                 LocalDateTime.of(2026, 4, 10, 8, 0), 3),
-            creerAnnonce("Montréal", "Québec",
+            creerAnnonce(MONTREAL, QUEBEC,
                 LocalDateTime.of(2026, 4, 10, 14, 0), 2));
         when(annonceRepository.rechercherFlexible(any(), any(), any(), any()))
             .thenReturn(annonces);
 
         List<Annonce> resultats = annonceService
-            .rechercherAnnonces("Montréal", "Québec", date);
+            .rechercherAnnonces(MONTREAL, QUEBEC, date);
 
         assertThat(resultats)
             .hasSize(2)
@@ -168,13 +171,13 @@ class AnnonceServiceRechercheTest {
      * vide (pas null).
      */
     @Test
-    void rechercherAnnonces_aucunResultat_retourneListeVide() {
+    void rechercherAnnoncesAucunResultatRetourneListeVide() {
         LocalDate date = LocalDate.of(2026, 5, 1);
         when(annonceRepository.rechercherFlexible(any(), any(), any(), any()))
             .thenReturn(List.of());
 
         List<Annonce> resultats = annonceService
-            .rechercherAnnonces("Montréal", "Québec", date);
+            .rechercherAnnonces(MONTREAL, QUEBEC, date);
 
         assertThat(resultats).isEmpty();
     }
@@ -183,12 +186,12 @@ class AnnonceServiceRechercheTest {
      * Le repository doit être appelé exactement une fois par recherche.
      */
     @Test
-    void rechercherAnnonces_appeleRepositoryExactementUneFois() {
+    void rechercherAnnoncesAppeleRepositoryExactementUneFois() {
         LocalDate date = LocalDate.of(2026, 4, 10);
         when(annonceRepository.rechercherFlexible(any(), any(), any(), any()))
             .thenReturn(List.of());
 
-        annonceService.rechercherAnnonces("Montréal", "Québec", date);
+        annonceService.rechercherAnnonces(MONTREAL, QUEBEC, date);
 
         verify(annonceRepository).rechercherFlexible(any(), any(), any(),
             any());
@@ -199,7 +202,7 @@ class AnnonceServiceRechercheTest {
      * qui gère lui-même la casse via LOWER() dans la requête JPQL.
      */
     @Test
-    void rechercherAnnonces_casseDifferente_extraitVilleCorrectement() {
+    void rechercherAnnoncesCasseDifferenteExtraitVilleCorrectement() {
         LocalDate date = LocalDate.of(2026, 4, 10);
         when(annonceRepository.rechercherFlexible(
             eq("montréal"), eq("québec"), any(), any()))

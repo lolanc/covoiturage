@@ -1,5 +1,7 @@
-package com.covoiturage.backend.authentification.Controller;
+package com.covoiturage.backend.authentification.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mockStatic;
@@ -29,8 +31,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.covoiturage.backend.authentification.controller.AuthentificationController;
 import com.covoiturage.backend.authentification.filtre.AuthentificationFiltre;
 import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.ReponseUtilisateur;
@@ -39,15 +39,28 @@ import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
+import com.covoiturage.backend.exception.UtilisateurNonTrouveException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-@WebMvcTest(controllers = AuthentificationController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class, excludeFilters = {
-    @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AuthentificationFiltre.class) })
+@WebMvcTest(
+    controllers = AuthentificationController.class,
+    excludeAutoConfiguration = SecurityAutoConfiguration.class,
+    excludeFilters = {
+        @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AuthentificationFiltre.class)
+    })
 class AuthentificationControllerTest {
+
+    private static final String COURRIEL_OLIVIER = "olivier@gmail.com";
+    private static final String COURRIEL_JEAN = "jean.dupont@courriel.com";
+    private static final String COURRIEL_INCONNU = "inconnu@gmail.com";
+    private static final String MOT_DE_PASSE = "test1234";
+    private static final String TOKEN_JWT = "tokenJWT";
+    private static final String MESSAGE_CONNEXION = "Connexion réussie";
+    private static final String URL_INSCRIRE = "/api/auth/inscrire";
+    private static final String URL_CONNEXION = "/api/auth/connexion";
+    private static final String URL_DECONNEXION = "/api/auth/deconnexion";
 
     @MockitoBean
     private AuthentificationService authentificationService;
@@ -68,127 +81,84 @@ class AuthentificationControllerTest {
     private Principal principal;
 
     private AuthentificationController controller;
-
     private Utilisateur utilisateur;
 
     @BeforeEach
     void setUp() {
-        controller = new AuthentificationController(
-            authentificationService,
-            utilisateurService);
+        controller = new AuthentificationController(authentificationService, utilisateurService);
 
         utilisateur = new Utilisateur();
         utilisateur.setId(1L);
         utilisateur.setPrenom("Jean");
         utilisateur.setNom("Dupont");
-        utilisateur.setEmail("jean.dupont@courriel.com");
+        utilisateur.setEmail(COURRIEL_JEAN);
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    private RequeteInscription creerRequeteInscriptionValide() {
+        return new RequeteInscription("Olivier", "Desjardins", COURRIEL_OLIVIER, MOT_DE_PASSE, "olivier_d");
+    }
+
+    private void configurerMocksInscription() {
+        doNothing().when(authentificationService).creerCompteUtilisateur(any());
+        when(authentificationService.connecter(any(RequeteConnexion.class)))
+            .thenReturn(new ReponseConnexion(MESSAGE_CONNEXION, TOKEN_JWT));
     }
 
     // ── /inscrire ────────────────────────────────────────────────────────────
 
     @Test
-    void inscrireUtilisateur_succes_retourne200() throws Exception {
-        RequeteInscription requete = new RequeteInscription(
-            "Olivier", "Desjardins", "olivier@gmail.com", "test1234",
-            "olivier_d");
-        ReponseConnexion reponse = new ReponseConnexion("Connexion réussie",
-            "tokenJWT");
+    void inscrireUtilisateurSuccesRetourne200() throws Exception {
+        configurerMocksInscription();
 
-        doNothing().when(authentificationService).creerCompteUtilisateur(any());
-        when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(reponse);
-
-        mockMvc.perform(post("/api/auth/inscrire")
+        mockMvc.perform(post(URL_INSCRIRE)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(mappeurObjet.writeValueAsString(requete)))
-            .andExpect(status().isOk());
-
-    }
-
-    @Test
-    void testConnecter() throws Exception {
-        when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(
-                new ReponseConnexion("Connexion réussie", "token-test"));
-
-        RequeteConnexion requeteConnexion = new RequeteConnexion(
-            "amy.seck@hotmail.com", "test1234");
-        mockMvc.perform(post("/api/auth/connexion")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(mappeurObjet.writeValueAsString(requeteConnexion)))
+            .content(mappeurObjet.writeValueAsString(creerRequeteInscriptionValide())))
             .andExpect(status().isOk());
     }
 
     @Test
-    void testDeconnecter() throws Exception {
-        mockMvc.perform(post("/api/auth/deconnexion"))
-            .andExpect(status().isOk());
-    }
+    void inscrireUtilisateurSuccesSetCookie() throws Exception {
+        configurerMocksInscription();
 
-    @Test
-    void inscrireUtilisateur_succes_setCookie() throws Exception {
-        RequeteInscription requete = new RequeteInscription(
-            "Olivier", "Desjardins", "olivier@gmail.com", "test1234",
-            "olivier_d");
-        ReponseConnexion reponse = new ReponseConnexion("Connexion réussie",
-            "tokenJWT");
-
-        doNothing().when(authentificationService).creerCompteUtilisateur(any());
-        when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(reponse);
-
-        mockMvc.perform(post("/api/auth/inscrire")
+        mockMvc.perform(post(URL_INSCRIRE)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(mappeurObjet.writeValueAsString(requete)))
+            .content(mappeurObjet.writeValueAsString(creerRequeteInscriptionValide())))
             .andExpect(status().isOk())
-            .andExpect(
-                cookie().exists(AuthentificationFiltre.SESSION_COOKIE_NAME))
-            .andExpect(cookie()
-                .httpOnly(AuthentificationFiltre.SESSION_COOKIE_NAME, true))
-            .andExpect(
-                cookie().path(AuthentificationFiltre.SESSION_COOKIE_NAME, "/"))
-            .andExpect(cookie()
-                .value(AuthentificationFiltre.SESSION_COOKIE_NAME, "tokenJWT"));
+            .andExpect(cookie().exists(AuthentificationFiltre.SESSION_COOKIE_NAME))
+            .andExpect(cookie().httpOnly(AuthentificationFiltre.SESSION_COOKIE_NAME, true))
+            .andExpect(cookie().path(AuthentificationFiltre.SESSION_COOKIE_NAME, "/"))
+            .andExpect(cookie().value(AuthentificationFiltre.SESSION_COOKIE_NAME, TOKEN_JWT));
     }
 
     @Test
-    void inscrireUtilisateur_appelleCreerCompteEtConnecter() throws Exception {
-        RequeteInscription requete = new RequeteInscription(
-            "Olivier", "Desjardins", "olivier@gmail.com", "test1234",
-            "olivier_d");
-        ReponseConnexion reponse = new ReponseConnexion("Connexion réussie",
-            "tokenJWT");
+    void inscrireUtilisateurAppelleCreerCompteEtConnecter() throws Exception {
+        configurerMocksInscription();
 
-        doNothing().when(authentificationService).creerCompteUtilisateur(any());
-        when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(reponse);
-
-        mockMvc.perform(post("/api/auth/inscrire")
+        mockMvc.perform(post(URL_INSCRIRE)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(mappeurObjet.writeValueAsString(requete)))
+            .content(mappeurObjet.writeValueAsString(creerRequeteInscriptionValide())))
             .andExpect(status().isOk());
 
-        verify(authentificationService)
-            .creerCompteUtilisateur(any(RequeteInscription.class));
+        verify(authentificationService).creerCompteUtilisateur(any(RequeteInscription.class));
         verify(authentificationService).connecter(any(RequeteConnexion.class));
     }
 
     @Test
-    void inscrireUtilisateur_corpsInvalide_retourne400() throws Exception {
-        mockMvc.perform(post("/api/auth/inscrire")
+    void inscrireUtilisateurCorpsInvalideRetourne400() throws Exception {
+        mockMvc.perform(post(URL_INSCRIRE)
             .contentType(MediaType.APPLICATION_JSON)
             .content("{}"))
             .andExpect(status().isBadRequest());
     }
 
     @Test
-    void inscrireUtilisateur_motDePasseTropCourt_retourne400()
-        throws Exception {
+    void inscrireUtilisateurMotDePasseTropCourtRetourne400() throws Exception {
         RequeteInscription requete = new RequeteInscription(
-            "Olivier", "Desjardins", "olivier@gmail.com", "test123",
-            "olivier_d");
+            "Olivier", "Desjardins", COURRIEL_OLIVIER, "test123", "olivier_d");
 
-        mockMvc.perform(post("/api/auth/inscrire")
+        mockMvc.perform(post(URL_INSCRIRE)
             .contentType(MediaType.APPLICATION_JSON)
             .content(mappeurObjet.writeValueAsString(requete)))
             .andExpect(status().isBadRequest());
@@ -197,58 +167,42 @@ class AuthentificationControllerTest {
     // ── /connexion ───────────────────────────────────────────────────────────
 
     @Test
-    void connecter_succes_retourne200() throws Exception {
-        RequeteConnexion requete = new RequeteConnexion("olivier@gmail.com",
-            "test1234");
-        ReponseConnexion reponse = new ReponseConnexion("Connexion réussie",
-            "tokenJWT");
-
+    void connecterSuccesRetourne200() throws Exception {
+        RequeteConnexion requete = new RequeteConnexion(COURRIEL_OLIVIER, MOT_DE_PASSE);
         when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(reponse);
+            .thenReturn(new ReponseConnexion(MESSAGE_CONNEXION, TOKEN_JWT));
 
-        mockMvc.perform(post("/api/auth/connexion")
+        mockMvc.perform(post(URL_CONNEXION)
             .contentType(MediaType.APPLICATION_JSON)
             .content(mappeurObjet.writeValueAsString(requete)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.token").value("tokenJWT"))
-            .andExpect(jsonPath("$.message").value("Connexion réussie"));
+            .andExpect(jsonPath("$.token").value(TOKEN_JWT))
+            .andExpect(jsonPath("$.message").value(MESSAGE_CONNEXION));
     }
 
     @Test
-    void connecter_succes_setCookie() throws Exception {
-        RequeteConnexion requete = new RequeteConnexion("olivier@gmail.com",
-            "test1234");
-        ReponseConnexion reponse = new ReponseConnexion("Connexion réussie",
-            "tokenJWT");
-
+    void connecterSuccesSetCookie() throws Exception {
+        RequeteConnexion requete = new RequeteConnexion(COURRIEL_OLIVIER, MOT_DE_PASSE);
         when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(reponse);
+            .thenReturn(new ReponseConnexion(MESSAGE_CONNEXION, TOKEN_JWT));
 
-        mockMvc.perform(post("/api/auth/connexion")
+        mockMvc.perform(post(URL_CONNEXION)
             .contentType(MediaType.APPLICATION_JSON)
             .content(mappeurObjet.writeValueAsString(requete)))
             .andExpect(status().isOk())
-            .andExpect(
-                cookie().exists(AuthentificationFiltre.SESSION_COOKIE_NAME))
-            .andExpect(cookie()
-                .httpOnly(AuthentificationFiltre.SESSION_COOKIE_NAME, true))
-            .andExpect(
-                cookie().path(AuthentificationFiltre.SESSION_COOKIE_NAME, "/"))
-            .andExpect(cookie()
-                .value(AuthentificationFiltre.SESSION_COOKIE_NAME, "tokenJWT"));
+            .andExpect(cookie().exists(AuthentificationFiltre.SESSION_COOKIE_NAME))
+            .andExpect(cookie().httpOnly(AuthentificationFiltre.SESSION_COOKIE_NAME, true))
+            .andExpect(cookie().path(AuthentificationFiltre.SESSION_COOKIE_NAME, "/"))
+            .andExpect(cookie().value(AuthentificationFiltre.SESSION_COOKIE_NAME, TOKEN_JWT));
     }
 
     @Test
-    void connecter_appelleService() throws Exception {
-        RequeteConnexion requete = new RequeteConnexion("olivier@gmail.com",
-            "test1234");
-        ReponseConnexion reponse = new ReponseConnexion("Connexion réussie",
-            "tokenJWT");
-
+    void connecterAppelleService() throws Exception {
+        RequeteConnexion requete = new RequeteConnexion(COURRIEL_OLIVIER, MOT_DE_PASSE);
         when(authentificationService.connecter(any(RequeteConnexion.class)))
-            .thenReturn(reponse);
+            .thenReturn(new ReponseConnexion(MESSAGE_CONNEXION, TOKEN_JWT));
 
-        mockMvc.perform(post("/api/auth/connexion")
+        mockMvc.perform(post(URL_CONNEXION)
             .contentType(MediaType.APPLICATION_JSON)
             .content(mappeurObjet.writeValueAsString(requete)))
             .andExpect(status().isOk());
@@ -257,8 +211,8 @@ class AuthentificationControllerTest {
     }
 
     @Test
-    void connecter_corpsInvalide_retourne400() throws Exception {
-        mockMvc.perform(post("/api/auth/connexion")
+    void connecterCorpsInvalideRetourne400() throws Exception {
+        mockMvc.perform(post(URL_CONNEXION)
             .contentType(MediaType.APPLICATION_JSON)
             .content("{}"))
             .andExpect(status().isBadRequest());
@@ -267,109 +221,43 @@ class AuthentificationControllerTest {
     // ── /deconnexion ─────────────────────────────────────────────────────────
 
     @Test
-    void deconnecter_retourne200() throws Exception {
-        mockMvc.perform(post("/api/auth/deconnexion"))
+    void deconnecterRetourne200() throws Exception {
+        mockMvc.perform(post(URL_DECONNEXION))
             .andExpect(status().isOk());
     }
 
     @Test
-    void deconnecter_supprimeCookie() throws Exception {
-        mockMvc.perform(post("/api/auth/deconnexion"))
+    void deconnecterSupprimeCookie() throws Exception {
+        mockMvc.perform(post(URL_DECONNEXION))
             .andExpect(status().isOk())
-            .andExpect(
-                cookie().exists(AuthentificationFiltre.SESSION_COOKIE_NAME))
-            .andExpect(
-                cookie().maxAge(AuthentificationFiltre.SESSION_COOKIE_NAME, 0))
-            .andExpect(cookie()
-                .httpOnly(AuthentificationFiltre.SESSION_COOKIE_NAME, true))
-            .andExpect(
-                cookie().path(AuthentificationFiltre.SESSION_COOKIE_NAME, "/"));
+            .andExpect(cookie().exists(AuthentificationFiltre.SESSION_COOKIE_NAME))
+            .andExpect(cookie().maxAge(AuthentificationFiltre.SESSION_COOKIE_NAME, 0))
+            .andExpect(cookie().httpOnly(AuthentificationFiltre.SESSION_COOKIE_NAME, true))
+            .andExpect(cookie().path(AuthentificationFiltre.SESSION_COOKIE_NAME, "/"));
     }
 
     @Test
-    void deconnecter_nAppellePasLeService() throws Exception {
-        mockMvc.perform(post("/api/auth/deconnexion"))
+    void deconnecterNAppellePasLeService() throws Exception {
+        mockMvc.perform(post(URL_DECONNEXION))
             .andExpect(status().isOk());
 
         verify(authentificationService, never()).connecter(any());
         verify(authentificationService, never()).creerCompteUtilisateur(any());
     }
 
+    // ── /me ──────────────────────────────────────────────────────────────────
+
     @Test
-    void getUtilisateurConnecte_retourneUtilisateur_quandAuthentifie() {
-        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(
-            UtilitaireAuthentification.class)) {
+    void getUtilisateurConnecteRetourneCorpsCompletQuandAuthentifie() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(UtilitaireAuthentification.class)) {
+            utilitaire.when(() -> UtilitaireAuthentification.extraireCourrielAuthentifie(principal))
+                .thenReturn(COURRIEL_JEAN);
+            when(utilisateurService.findByEmail(COURRIEL_JEAN)).thenReturn(utilisateur);
 
-            utilitaire.when(() -> UtilitaireAuthentification
-                .extraireCourrielAuthentifie(principal))
-                .thenReturn("jean.dupont@courriel.com");
-
-            when(utilisateurService.findByEmail("jean.dupont@courriel.com"))
-                .thenReturn(utilisateur);
-
-            ResponseEntity<ReponseUtilisateur> reponse = controller
-                .getUtilisateurConnecte(principal);
+            ResponseEntity<ReponseUtilisateur> reponse = controller.getUtilisateurConnecte(principal);
+            ReponseUtilisateur corps = reponse.getBody();
 
             assertThat(reponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-            assertThat(reponse.getBody()).isNotNull();
-            assertThat(reponse.getBody().getId()).isEqualTo(1L);
-            assertThat(reponse.getBody().getPrenom()).isEqualTo("Jean");
-            assertThat(reponse.getBody().getNom()).isEqualTo("Dupont");
-            assertThat(reponse.getBody().getCourriel())
-                .isEqualTo("jean.dupont@courriel.com");
-        }
-    }
-
-    @Test
-    void getUtilisateurConnecte_lanceForbidden_quandPrincipalNull() {
-        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(
-            UtilitaireAuthentification.class)) {
-
-            utilitaire.when(() -> UtilitaireAuthentification
-                .extraireCourrielAuthentifie(null))
-                .thenThrow(new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "Utilisateur non authentifie"));
-
-            assertThatThrownBy(() -> controller.getUtilisateurConnecte(null))
-                .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("Utilisateur non authentifie");
-        }
-    }
-
-    @Test
-    void getUtilisateurConnecte_lanceException_quandUtilisateurIntrouvable() {
-        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(
-            UtilitaireAuthentification.class)) {
-
-            utilitaire.when(() -> UtilitaireAuthentification
-                .extraireCourrielAuthentifie(principal))
-                .thenReturn("inconnu@courriel.com");
-
-            when(utilisateurService.findByEmail("inconnu@courriel.com"))
-                .thenThrow(new RuntimeException("Utilisateur non trouvé"));
-
-            assertThatThrownBy(
-                () -> controller.getUtilisateurConnecte(principal))
-                    .isInstanceOf(RuntimeException.class)
-                    .hasMessageContaining("Utilisateur non trouvé");
-        }
-    }
-
-    @Test
-    void getUtilisateurConnecte_retourneCorpsComplet_avecTousLesChamps() {
-        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(
-            UtilitaireAuthentification.class)) {
-
-            utilitaire.when(() -> UtilitaireAuthentification
-                .extraireCourrielAuthentifie(principal))
-                .thenReturn("jean.dupont@courriel.com");
-
-            when(utilisateurService.findByEmail("jean.dupont@courriel.com"))
-                .thenReturn(utilisateur);
-
-            ReponseUtilisateur corps = controller
-                .getUtilisateurConnecte(principal).getBody();
-
             assertThat(corps).isNotNull();
             assertThat(corps.getId()).isEqualTo(utilisateur.getId());
             assertThat(corps.getPrenom()).isEqualTo(utilisateur.getPrenom());
@@ -378,4 +266,29 @@ class AuthentificationControllerTest {
         }
     }
 
+    @Test
+    void getUtilisateurConnecteLanceForbiddenQuandPrincipalNull() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(UtilitaireAuthentification.class)) {
+            utilitaire.when(() -> UtilitaireAuthentification.extraireCourrielAuthentifie(null))
+                .thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Utilisateur non authentifie"));
+
+            assertThatThrownBy(() -> controller.getUtilisateurConnecte(null))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("Utilisateur non authentifie");
+        }
+    }
+
+    @Test
+    void getUtilisateurConnecteLanceExceptionQuandUtilisateurIntrouvable() {
+        try (MockedStatic<UtilitaireAuthentification> utilitaire = mockStatic(UtilitaireAuthentification.class)) {
+            utilitaire.when(() -> UtilitaireAuthentification.extraireCourrielAuthentifie(principal))
+                .thenReturn(COURRIEL_INCONNU);
+            when(utilisateurService.findByEmail(COURRIEL_INCONNU))
+                .thenThrow(new UtilisateurNonTrouveException(COURRIEL_INCONNU));
+
+            assertThatThrownBy(() -> controller.getUtilisateurConnecte(principal))
+                .isInstanceOf(UtilisateurNonTrouveException.class)
+                .hasMessageContaining(COURRIEL_INCONNU);
+        }
+    }
 }

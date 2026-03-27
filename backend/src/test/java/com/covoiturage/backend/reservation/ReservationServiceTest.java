@@ -24,127 +24,71 @@ import com.covoiturage.backend.reservation.service.ReservationService;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
-/**
- * Tests unitaires pour le ReservationService.
- * 
- * Ces tests utilisent Mockito pour isoler le service de sa dépendance
- * vers ReservationRepository. Chaque test vérifie le comportement du
- * service sans accéder à la base de données réelle.
- * 
- * Les scénarios testés couvrent toutes les méthodes du service liées
- * à la gestion des réservations pour les conducteurs et les passagers,
- * en distinguant les réservations en attente et les réservations acceptées.
- * 
- * @see ReservationService
- * @see ReservationRepository
- * @version 1.0
- */
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
-    @Mock 
+
+    private static final Long ID_CONDUCTEUR = 10L;
+    private static final Long ID_PASSAGER = 2L;
+    private static final Long ID_RESERVATION = 1L;
+    private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
+    private static final String STATUT_ACCEPTEE = "ACCEPTEE";
+    private static final String STATUT_REFUSEE = "REFUSEE";
+
+    @Mock
     private AnnonceRepository annonceRepository;
-    
+
     @Mock
     private UtilisateurRepository utilisateurRepository;
-    
+
     @Mock
     private ReservationRepository reservationRepository;
 
     @InjectMocks
     private ReservationService reservationService;
 
-    /**
-     * Teste la récupération des réservations en attente pour un conducteur.
-     * 
-     * Simule le comportement du repository pour retourner une liste vide
-     * et vérifie que le service transmet correctement l'appel et retourne
-     * un résultat non nul.
-     */
     @Test
-    void testGetReservationsEnAttente() {
-        List<Reservation> mockReservations = new ArrayList<>();
-        when(reservationRepository.findReservationsEnAttenteParConducteur(1L))
-                .thenReturn(mockReservations);
+    void getReservationsEnAttenteRetourneListeNonNull() {
+        when(reservationRepository.findReservationsEnAttenteParConducteur(ID_CONDUCTEUR))
+            .thenReturn(new ArrayList<>());
 
-        List<Reservation> result = reservationService.getReservationsEnAttente(1L);
-
-        assertThat(result).isNotNull();
+        assertThat(reservationService.getReservationsEnAttente(ID_CONDUCTEUR)).isNotNull();
     }
 
-    /**
-     * Teste la récupération des réservations acceptées pour un conducteur.
-     * 
-     * Vérifie que le service appelle correctement la méthode du repository
-     * pour les réservations acceptées et retourne le résultat attendu.
-     */
     @Test
-    void testGetReservationsAcceptees() {
-        List<Reservation> mockReservations = new ArrayList<>();
-        when(reservationRepository.findReservationsAccepteesParConducteur(1L))
-                .thenReturn(mockReservations);
+    void getReservationsAccepteesRetourneListeNonNull() {
+        when(reservationRepository.findReservationsAccepteesParConducteur(ID_CONDUCTEUR))
+            .thenReturn(new ArrayList<>());
 
-        List<Reservation> result = reservationService.getReservationsAcceptees(1L);
-
-        assertThat(result).isNotNull();
+        assertThat(reservationService.getReservationsAcceptees(ID_CONDUCTEUR)).isNotNull();
     }
 
-    /**
-     * Teste le comptage des réservations en attente pour un conducteur.
-     * 
-     * Simule un retour de 3 réservations du repository et vérifie que
-     * le service retourne exactement cette valeur sans modification.
-     */
     @Test
-    void testCountReservationsEnAttente() {
-        when(reservationRepository.countReservationsEnAttenteParConducteur(1L))
-                .thenReturn(3L);
+    void countReservationsEnAttenteRetourneCompte() {
+        when(reservationRepository.countReservationsEnAttenteParConducteur(ID_CONDUCTEUR)).thenReturn(3L);
 
-        long count = reservationService.countReservationsEnAttente(1L);
-
-        assertThat(count).isEqualTo(3L);
+        assertThat(reservationService.countReservationsEnAttente(ID_CONDUCTEUR)).isEqualTo(3L);
     }
 
-    /**
-     * Teste la récupération des réservations en attente pour un passager.
-     * 
-     * Vérifie que le service délègue correctement l'appel au repository
-     * avec l'identifiant du passager et retourne le résultat attendu.
-     */
     @Test
-    void testGetReservationsEnAttentePassager() {
-        List<Reservation> mockReservations = new ArrayList<>();
-        when(reservationRepository.findReservationsEnAttenteParPassager(2L))
-                .thenReturn(mockReservations);
+    void getReservationsEnAttentePassagerRetourneListeNonNull() {
+        when(reservationRepository.findReservationsEnAttenteParPassager(ID_PASSAGER))
+            .thenReturn(new ArrayList<>());
 
-        List<Reservation> result = reservationService.getReservationsEnAttentePassager(2L);
-
-        assertThat(result).isNotNull();
+        assertThat(reservationService.getReservationsEnAttentePassager(ID_PASSAGER)).isNotNull();
     }
 
-    /**
-     * Teste la récupération des réservations acceptées pour un passager.
-     * 
-     * Simule le comportement du repository pour les réservations acceptées
-     * d'un passager et vérifie que le service retourne bien le résultat.
-     */
     @Test
-    void testGetReservationsAccepteesPassager() {
-        List<Reservation> mockReservations = new ArrayList<>();
-        when(reservationRepository.findReservationsAccepteesParPassager(2L))
-                .thenReturn(mockReservations);
+    void getReservationsAccepteesPassagerRetourneListeNonNull() {
+        when(reservationRepository.findReservationsAccepteesParPassager(ID_PASSAGER))
+            .thenReturn(new ArrayList<>());
 
-        List<Reservation> result = reservationService.getReservationsAccepteesPassager(2L);
-
-        assertThat(result).isNotNull();
+        assertThat(reservationService.getReservationsAccepteesPassager(ID_PASSAGER)).isNotNull();
     }
-    @Test
-    void testAccepterReservation_Success() {
-        // GIVEN
-        Long reservationId = 1L;
-        Long conducteurId = 10L;
 
+    @Test
+    void accepterReservationSuccesMetAJourStatutEtPlaces() {
         Utilisateur conducteur = new Utilisateur();
-        conducteur.setId(conducteurId);
+        conducteur.setId(ID_CONDUCTEUR);
 
         Annonce annonce = new Annonce();
         annonce.setConducteur(conducteur);
@@ -152,74 +96,62 @@ class ReservationServiceTest {
         annonce.setDateHeureDepart(LocalDateTime.now().plusDays(1));
 
         Reservation reservation = new Reservation();
-        reservation.setId(reservationId);
+        reservation.setId(ID_RESERVATION);
         reservation.setAnnonce(annonce);
-        reservation.setStatut("EN ATTENTE");
+        reservation.setStatut(STATUT_EN_ATTENTE);
         reservation.setNombrePlaces(2);
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
         when(annonceRepository.save(annonce)).thenReturn(annonce);
         when(reservationRepository.save(reservation)).thenReturn(reservation);
 
-        // WHEN
-        Reservation result = reservationService.accepterReservation(reservationId, conducteurId);
+        Reservation result = reservationService.accepterReservation(ID_RESERVATION, ID_CONDUCTEUR);
 
-        // THEN
-        assertThat(result.getStatut()).isEqualTo("ACCEPTEE");
+        assertThat(result.getStatut()).isEqualTo(STATUT_ACCEPTEE);
         assertThat(annonce.getNombrePlacesRestantes()).isEqualTo(2);
         assertThat(result.getDateHeureDecision()).isNotNull();
     }
-    @Test
-    void testRefuserReservation_Success() {
-        Long reservationId = 1L;
-        Long conducteurId = 10L;
 
+    @Test
+    void refuserReservationSuccesMetAJourStatut() {
         Utilisateur conducteur = new Utilisateur();
-        conducteur.setId(conducteurId);
+        conducteur.setId(ID_CONDUCTEUR);
 
         Annonce annonce = new Annonce();
         annonce.setConducteur(conducteur);
 
         Reservation reservation = new Reservation();
         reservation.setAnnonce(annonce);
-        reservation.setStatut("EN ATTENTE");
+        reservation.setStatut(STATUT_EN_ATTENTE);
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
         when(reservationRepository.save(reservation)).thenReturn(reservation);
 
-        Reservation result = reservationService.refuserReservation(reservationId, conducteurId);
+        Reservation result = reservationService.refuserReservation(ID_RESERVATION, ID_CONDUCTEUR);
 
-        assertThat(result.getStatut()).isEqualTo("REFUSEE");
+        assertThat(result.getStatut()).isEqualTo(STATUT_REFUSEE);
     }
 
-    /**
-     * Teste l'annulation d'une réservation acceptée.
-     * Vérifie que les places sont bien rendues à l'annonce.
-     */
     @Test
-    void testAnnulerReservation_Acceptee() {
-        Long reservationId = 1L;
+    void annulerReservationAccepteeRedonneLesSieges() {
         Annonce annonce = new Annonce();
         annonce.setNombrePlacesRestantes(2);
 
         Reservation reservation = new Reservation();
         reservation.setAnnonce(annonce);
-        reservation.setStatut("ACCEPTEE");
+        reservation.setStatut(STATUT_ACCEPTEE);
         reservation.setNombrePlaces(2);
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.findById(ID_RESERVATION)).thenReturn(Optional.of(reservation));
 
-        reservationService.annulerReservation(reservationId);
+        reservationService.annulerReservation(ID_RESERVATION);
 
         assertThat(annonce.getNombrePlacesRestantes()).isEqualTo(4);
         verify(reservationRepository).delete(reservation);
     }
 
-    /**
-     * Teste la création d'une nouvelle réservation (méthode reserver).
-     */
     @Test
-    void testReserver_Success() {
+    void reserverSuccesCreeLaReservation() {
         Long utilisateurId = 1L;
         Long annonceId = 2L;
         int nbPlaces = 2;
@@ -235,7 +167,7 @@ class ReservationServiceTest {
         Reservation result = reservationService.reserver(utilisateurId, nbPlaces, annonceId);
 
         assertThat(result).isNotNull();
-        assertThat(result.getStatut()).isEqualTo("EN ATTENTE");
+        assertThat(result.getStatut()).isEqualTo(STATUT_EN_ATTENTE);
         assertThat(result.getNombrePlaces()).isEqualTo(nbPlaces);
         assertThat(result.getPassager()).isEqualTo(passager);
     }
