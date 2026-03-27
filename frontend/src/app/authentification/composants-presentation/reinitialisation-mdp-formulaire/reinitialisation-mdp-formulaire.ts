@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './reinitialisation-mdp-formulaire.html',
   styleUrl: './reinitialisation-mdp-formulaire.css',
 })
-export class ReinitialisationMdpFormulaire {
-
-}
+export class ReinitialisationMdpFormulaire {}

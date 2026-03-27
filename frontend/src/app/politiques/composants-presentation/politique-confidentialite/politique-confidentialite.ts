@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './politique-confidentialite.html',
   styleUrl: './politique-confidentialite.css',
 })
-export class PolitiqueConfidentialite {
-
-}
+export class PolitiqueConfidentialite {}

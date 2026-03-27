@@ -8,9 +8,8 @@ describe('MessageFormulaireComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MessageFormulaireComponent]
-    })
-    .compileComponents();
+      imports: [MessageFormulaireComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MessageFormulaireComponent);
     component = fixture.componentInstance;

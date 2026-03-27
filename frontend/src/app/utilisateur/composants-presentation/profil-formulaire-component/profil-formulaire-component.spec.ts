@@ -8,9 +8,8 @@ describe('ProfilFormulaireComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfilFormulaireComponent]
-    })
-    .compileComponents();
+      imports: [ProfilFormulaireComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ProfilFormulaireComponent);
     component = fixture.componentInstance;

@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './message-page-component.html',
   styleUrl: './message-page-component.css',
 })
-export class MessagePageComponent {
-
-}
+export class MessagePageComponent {}

@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './modification-profil-page-component.html',
   styleUrl: './modification-profil-page-component.css',
 })
-export class ModificationProfilPageComponent {
-
-}
+export class ModificationProfilPageComponent {}

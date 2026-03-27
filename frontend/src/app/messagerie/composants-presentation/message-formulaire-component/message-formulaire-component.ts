@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './message-formulaire-component.html',
   styleUrl: './message-formulaire-component.css',
 })
-export class MessageFormulaireComponent {
-
-}
+export class MessageFormulaireComponent {}

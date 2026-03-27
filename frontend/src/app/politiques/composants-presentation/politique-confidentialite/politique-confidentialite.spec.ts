@@ -8,9 +8,8 @@ describe('PolitiqueConfidentialite', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PolitiqueConfidentialite]
-    })
-    .compileComponents();
+      imports: [PolitiqueConfidentialite],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PolitiqueConfidentialite);
     component = fixture.componentInstance;

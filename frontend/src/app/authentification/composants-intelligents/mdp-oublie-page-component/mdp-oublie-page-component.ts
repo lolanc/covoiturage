@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './mdp-oublie-page-component.html',
   styleUrl: './mdp-oublie-page-component.css',
 })
-export class MdpOubliePageComponent {
-
-}
+export class MdpOubliePageComponent {}

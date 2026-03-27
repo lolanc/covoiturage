@@ -8,9 +8,8 @@ describe('MdpOubliePageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MdpOubliePageComponent]
-    })
-    .compileComponents();
+      imports: [MdpOubliePageComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MdpOubliePageComponent);
     component = fixture.componentInstance;
