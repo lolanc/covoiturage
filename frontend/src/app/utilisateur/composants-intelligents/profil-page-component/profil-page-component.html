@@ -1,1 +1,101 @@
-<p>profil-page-component works!</p>
+<app-header-component></app-header-component>
+
+<div class="profil-page-container">
+  <a href="/" class="lien-retour">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m12 19-7-7 7-7" />
+      <path d="M19 12H5" />
+    </svg>
+    Retour à l'accueil
+  </a>
+
+  <div class="profile-header-card">
+    <div class="profile-banner"></div>
+
+    <div class="profile-identity">
+        <!--Avatar / Photo de profil-->
+      <div class="profile-avatar">
+        <span
+          >{{ utilisateur?.prenom?.charAt(0)
+          }}{{ utilisateur?.nom?.charAt(0) }}</span
+        >
+      </div>
+      <div class="profile-main-info">
+        <h2>Mon profil</h2>
+        <p>Vos informations personnelles</p>
+      </div>
+
+      <button
+        class="modify-btn main-btn"
+        type="button"
+        (click)="modifierProfil()"
+      ><svg class="modify-btn-icon" width="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1l1-4l9.5-9.5z"/></g></svg>
+        {{ estModifiable ? 'Sauvegarder' : 'Modifier mes informations' }}
+      </button>
+    </div>
+  </div>
+    <!--Nom d'utilisateur-->
+  <div class="profile-sections">
+    <div class="profile-field">
+      <div class="field-left">
+        <label for="utilisateur_id">Nom d'utilisateur</label>
+        <input
+          id="utilisateur_id"
+          type="text"
+          name="utilisateur_id"
+          [value]="utilisateur?.nomUtilisateur"
+          [disabled]="!estModifiable"
+        />
+      </div>
+    </div>
+    <!--Prenom-->
+    <div class="profile-field">
+      <div class="field-left">
+        <label for="prenom">Prénom</label>
+        <input
+          id="prenom"
+          type="text"
+          name="prenom"
+          [value]="utilisateur?.prenom"
+          [disabled]="!estModifiable"
+        />
+      </div>
+    </div>
+    <!--Nom-->
+    <div class="profile-field">
+      <div class="field-left">
+        <label for="nom">Nom</label>
+        <input
+          id="nom"
+          type="text"
+          name="nom"
+          [value]="utilisateur?.nom"
+          [disabled]="!estModifiable"
+        />
+      </div>
+    </div>
+    <!--Courriel-->
+    <div class="profile-field">
+      <div class="field-left">
+        <label for="courriel">Adresse courriel</label>
+        <input
+          id="courriel"
+          type="email"
+          name="courriel"
+          [value]="utilisateur?.courriel"
+          [disabled]="!estModifiable"
+        />
+      </div>
+    </div>
+  </div>
+</div>
