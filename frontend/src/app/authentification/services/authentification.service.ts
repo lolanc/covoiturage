@@ -10,6 +10,7 @@ export interface Utilisateur {
   prenom: string;
   nom: string;
   courriel: string;
+  nomUtilisateur: string;
 }
 
 @Injectable({
