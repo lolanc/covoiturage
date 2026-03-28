@@ -12,6 +12,7 @@ import { AuthentificationPageComponent } from './authentification/composants-int
 import { GererAnnonceComponent } from './annonce/composants-presentation/gerer-annonce-component/gerer-annonce-component';
 import { authentificationGuard } from './guards/authentification-guard';
 import { inviteGuard } from './guards/invite-guard';
+import { ProfilPageComponent } from './utilisateur/composants-intelligents/profil-page-component/profil-page-component';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -67,6 +68,11 @@ export const routes: Routes = [
     path: 'gerer-annonce/:id',
     component: GererAnnonceComponent,
     data: { renderMode: 'client' },
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'mon-profil',
+    component: ProfilPageComponent,
     canActivate: [authentificationGuard],
   },
   { path: '**', redirectTo: '' },
