@@ -1,40 +1,39 @@
-import { Component } from '@angular/core';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../header-component/header-component';
 import { FooterComponent } from '../../footer-component/footer-component';
 
+interface EtatNavigation {
+  utilisateur: unknown;
+  conducteur: { prenom: string; nom: string };
+}
+
 @Component({
   selector: 'app-page-confirmation',
-  imports: [RouterLink , HeaderComponent, FooterComponent],
+  imports: [RouterLink, HeaderComponent, FooterComponent],
   templateUrl: './page-confirmation.html',
   styleUrl: './page-confirmation.css',
 })
-export class PageConfirmation {
-  nomConducteur: any;
-  prenomConducteur: any;
-  utilisateur: any;
-  constructor(private router: Router) {
-    const navigation = this.router.getCurrentNavigation();
-    const state = navigation?.extras.state as {
-      utilisateur: any;
-      conducteur: any;
-    };
+export class PageConfirmation implements OnInit {
+  nomConducteur: string = '';
+  prenomConducteur: string = '';
+  utilisateur: unknown;
 
-    if (state) {
+  constructor(private readonly router: Router) {}
+
+  ngOnInit(): void {
+    const state = history.state as EtatNavigation | undefined;
+
+    if (state?.conducteur) {
       this.utilisateur = state.utilisateur;
       this.prenomConducteur = state.conducteur.prenom;
       this.nomConducteur = state.conducteur.nom;
-    }
-  }
-  ngOnInit() {
-    if (!this.utilisateur) {
-      console.warn(
-        "Pas de données de réservation trouvées, retour à l'accueil.",
-      );
+    } else {
+      this.router.navigate(['/']);
     }
   }
 
-  goToHome() {
+  goToHome(): void {
     this.router.navigate(['/']);
   }
 }

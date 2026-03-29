@@ -26,7 +26,7 @@
 
       <div class="price-header">
         <span class="total-amount">
-          {{ (nombreDePassager || 1) * (annonce?.prixParPlace || 0) }}$ CAD
+          {{ (nombreDePassager || 1) * (annonce.prixParPlace || 0) }}$ CAD
         </span>
       </div>
     </div>
@@ -43,7 +43,7 @@
           *ngFor="
             let n of [1, 2, 3, 4, 5, 6, 7, 8].slice(
               0,
-              annonce?.nombrePlacesRestantes
+              annonce.nombrePlacesRestantes
             )
           "
           [value]="n"
@@ -61,7 +61,7 @@
       <span class="dot blue"></span>
       <div class="stop-text">
         <span class="stop-label">Départ</span>
-        <span class="location">{{ annonce?.lieuDepart }}</span>
+        <span class="location">{{ annonce.lieuDepart }}</span>
       </div>
     </div>
 
@@ -78,10 +78,10 @@
 
   <div class="date-info">
     <span class="date">{{
-      annonce?.dateHeureDepart | date: 'fullDate' : '' : 'fr-CA'
+      annonce.dateHeureDepart | date: 'fullDate' : '' : 'fr-CA'
     }}</span>
     <span class="time">{{
-      annonce?.dateHeureDepart | date: 'HH:mm'
+      annonce.dateHeureDepart | date: 'HH:mm'
     }}</span>
   </div>
 </div>

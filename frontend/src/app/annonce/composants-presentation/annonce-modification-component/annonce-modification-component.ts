@@ -164,6 +164,26 @@ export class AnnonceModificationComponent implements OnInit {
       return recherche.includes(texte);
     }).slice(0, 8);
   }
+  selectionnerLieuDepart(): void {
+    const valeur = this.annonceForm.get('lieuDepart')?.value?.trim();
+    const point = this.suggestionsDepart.find(
+      (p) => this.formaterPointRencontre(p) === valeur,
+    );
+    if (point) {
+      this.choisirLieuDepart(point);
+    }
+  }
+
+  selectionnerLieuArrivee(): void {
+    const valeur = this.annonceForm.get('lieuArrivee')?.value?.trim();
+    const point = this.suggestionsArrivee.find(
+      (p) => this.formaterPointRencontre(p) === valeur,
+    );
+    if (point) {
+      this.choisirLieuArrivee(point);
+    }
+  }
+
   choisirLieuDepart(point: PointRencontre): void {
     this.annonceForm.patchValue({
       lieuDepart: this.formaterPointRencontre(point),

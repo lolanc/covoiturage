@@ -1,9 +1,14 @@
-import { Component, Input, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, Input, OnInit, output } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import {Car,LucideAngularModule} from 'lucide-angular';
+import { Car, LucideAngularModule } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 
 export interface UserCredentials {
@@ -13,48 +18,51 @@ export interface UserCredentials {
 
 @Component({
   selector: 'app-authentification-formulaire-component',
-  imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule
-    , MatButtonModule, LucideAngularModule, CommonModule,],
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    LucideAngularModule,
+    CommonModule,
+  ],
   templateUrl: './authentification-formulaire-component.html',
   styleUrl: './authentification-formulaire-component.css',
 })
-
-export class AuthentificationFormulaireComponent {
+export class AuthentificationFormulaireComponent implements OnInit {
   readonly icones = {
-    car: Car
+    car: Car,
   };
-  authForm: any;
-  
+  authForm!: FormGroup;
+
   login = output<UserCredentials>();
-  
+
   @Input() messageErreur: string = '';
 
+  constructor(private readonly formBuilder: FormBuilder) {}
 
-  constructor(private formBuilder: FormBuilder) {}
-  ngOnInit() {
+  ngOnInit(): void {
     this.authForm = this.formBuilder.group({
       courriel: ['', [Validators.required, Validators.email]],
-      motDePasse: ['', Validators.required]
+      motDePasse: ['', Validators.required],
     });
   }
-  
-  onSubmit() {
+
+  onSubmit(): void {
     if (this.authForm.valid) {
-      console.log(this.authForm.get('courriel')?.value);
       const courriel = this.authForm.get('courriel')?.value;
       const motDePasse = this.authForm.get('motDePasse')?.value;
       this.login.emit({ courriel, motDePasse });
     }
   }
 
-  showIdentifiantError(){
-    return this.authForm.get('courriel')?.invalid && this.authForm
-      .get('courriel')?.touched;
+  showIdentifiantError(): boolean {
+    const control = this.authForm.get('courriel');
+    return !!(control?.invalid && control?.touched);
   }
 
-  showPasswordError(){
-    return this.authForm.get('motDePasse')?.invalid && this.authForm
-      .get('motDePasse')?.touched;
+  showPasswordError(): boolean {
+    const control = this.authForm.get('motDePasse');
+    return !!(control?.invalid && control?.touched);
   }
-
 }

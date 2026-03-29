@@ -6,7 +6,25 @@ import { AnnonceService } from '../../annonce/services/annonce.service';
 import { HeaderComponent } from '../../header-component/header-component';
 import { FooterComponent } from '../../footer-component/footer-component';
 import { ReservationService } from '../service/reservation-service';
-import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
+import {
+  AuthentificationService,
+  Utilisateur,
+} from '../../authentification/services/authentification.service';
+import { Annonce } from '../../annonce/models/annonce.model';
+
+interface AnnonceConducteur {
+  id: number;
+  prenom: string;
+  nom: string;
+  note?: number | null;
+  avis?: number;
+}
+
+interface AnnonceDetails extends Annonce {
+  id: number;
+  nombrePlacesRestantes: number;
+  conducteur?: AnnonceConducteur;
+}
 
 @Component({
   selector: 'app-reservation-confirmation',
@@ -23,72 +41,70 @@ import { AuthentificationService, Utilisateur } from '../../authentification/ser
 })
 export class ReservationConfirmation implements OnInit {
   nombreDePassager: number = 1;
-  prixParPlace: any;
-  annonce: any;
-  utilisateur:  Utilisateur | null = null;
+  annonce: AnnonceDetails | null = null;
+  utilisateur: Utilisateur | null = null;
   estProprietaire: boolean = false;
-  private reservationService = inject(ReservationService);
+  private readonly reservationService = inject(ReservationService);
 
   constructor(
     private readonly router: Router,
-    private route: ActivatedRoute,
-    private annonceService: AnnonceService,
-    private authentificationService: AuthentificationService
+    private readonly route: ActivatedRoute,
+    private readonly annonceService: AnnonceService,
+    private readonly authentificationService: AuthentificationService,
   ) {}
 
-  ngOnInit() {
-
+  ngOnInit(): void {
     this.authentificationService.getUserDetails().subscribe({
       next: (user) => {
         this.utilisateur = user;
+        this.verifierProprietaire();
       },
       error: () => {
         alert('Utilisateur non authentifié');
         this.router.navigate(['/connexion']);
-      }
+      },
     });
-    //Chargement de l'annonce
 
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.annonceService.getById(+id).subscribe((data) => {
-        this.annonce = data;
+        this.annonce = data as AnnonceDetails;
+        this.verifierProprietaire();
       });
     }
   }
+
   private verifierProprietaire(): void {
     if (this.utilisateur && this.annonce) {
-      if (this.utilisateur.id === this.annonce.conducteur?.id) {
-        this.estProprietaire = true;
-      }
+      this.estProprietaire =
+        this.utilisateur.id === this.annonce.conducteur?.id;
     }
   }
 
-  confirmer() {
+  confirmer(): void {
     if (this.estProprietaire) {
-      alert("Erreur: vous ne pouvez réserver votre propre trajet")
+      alert('Erreur: vous ne pouvez réserver votre propre trajet');
       return;
     }
     if (!this.nombreDePassager || this.nombreDePassager < 1) {
       alert('Veuillez sélectionner au moins un passager.');
       return;
     }
-
-    if (!this.utilisateur) {                       
+    if (!this.utilisateur || !this.annonce) {
       this.router.navigate(['/connexion']);
       return;
     }
+
     const request = {
       idAnnonce: this.annonce.id,
-      utilisateurId: this.utilisateur?.id,
+      utilisateurId: this.utilisateur.id,
       nombrePlaces: Number(this.nombreDePassager),
     };
 
     this.reservationService
       .creerReservation(this.annonce.id, request)
       .subscribe({
-        next: (response) => {
-          console.log('Réservation réussie!', response);
+        next: () => {
           this.router.navigate(['/reservation-confirmation-reussie'], {
             state: {
               utilisateur: this.utilisateur,
@@ -96,8 +112,7 @@ export class ReservationConfirmation implements OnInit {
             },
           });
         },
-        error: (err) => {
-          console.error('Erreur lors de la réservation', err);
+        error: () => {
           alert('Une erreur est survenue. Veuillez réessayer.');
         },
       });

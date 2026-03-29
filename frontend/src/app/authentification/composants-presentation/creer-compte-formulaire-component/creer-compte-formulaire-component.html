@@ -43,9 +43,9 @@
         >
           <div class="grille-deux-colonnes">
             <div class="groupe-champ">
-              <label class="label-champ">Prénom</label>
+              <label class="label-champ" for="prenom">Prénom</label>
               <div class="champ-avec-icone">
-                <span class="icone-champ">
+                <span class="icone-champ" aria-hidden="true">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -62,6 +62,7 @@
                   </svg>
                 </span>
                 <input
+                  id="prenom"
                   type="text"
                   [(ngModel)]="donneesFormulaire.prenom"
                   name="prenom"
@@ -82,9 +83,9 @@
               </div>
             </div>
             <div class="groupe-champ">
-              <label class="label-champ">Nom</label>
+              <label class="label-champ" for="nom">Nom</label>
               <div class="champ-avec-icone">
-                <span class="icone-champ">
+                <span class="icone-champ" aria-hidden="true">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -101,6 +102,7 @@
                   </svg>
                 </span>
                 <input
+                  id="nom"
                   type="text"
                   [(ngModel)]="donneesFormulaire.nom"
                   name="nom"
@@ -122,9 +124,11 @@
             </div>
           </div>
           <div class="groupe-champ">
-            <label class="label-champ">Nom d'utilisateur</label>
+            <label class="label-champ" for="nomUtilisateur"
+              >Nom d'utilisateur</label
+            >
             <div class="champ-avec-icone">
-              <span class="icone-champ">
+              <span class="icone-champ" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="20"
@@ -141,6 +145,7 @@
                 </svg>
               </span>
               <input
+                id="nomUtilisateur"
                 type="text"
                 [(ngModel)]="donneesFormulaire.nomUtilisateur"
                 name="nomUtilisateur"
@@ -163,9 +168,9 @@
           </div>
 
           <div class="groupe-champ">
-            <label class="label-champ">Courriel</label>
+            <label class="label-champ" for="courriel">Courriel</label>
             <div class="champ-avec-icone">
-              <span class="icone-champ">
+              <span class="icone-champ" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="20"
@@ -182,6 +187,7 @@
                 </svg>
               </span>
               <input
+                id="courriel"
                 type="email"
                 [(ngModel)]="donneesFormulaire.courriel"
                 name="courriel"
@@ -203,9 +209,9 @@
           </div>
 
           <div class="groupe-champ">
-            <label class="label-champ">Mot de passe</label>
+            <label class="label-champ" for="motDePasse">Mot de passe</label>
             <div class="champ-avec-icone">
-              <span class="icone-champ">
+              <span class="icone-champ" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="20"
@@ -222,6 +228,7 @@
                 </svg>
               </span>
               <input
+                id="motDePasse"
                 type="password"
                 [(ngModel)]="donneesFormulaire.motDePasse"
                 name="motDePasse"
@@ -243,9 +250,11 @@
           </div>
 
           <div class="groupe-champ">
-            <label class="label-champ">Confirmer le mot de passe</label>
+            <label class="label-champ" for="confirmationMotDePasse"
+              >Confirmer le mot de passe</label
+            >
             <div class="champ-avec-icone">
-              <span class="icone-champ">
+              <span class="icone-champ" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="20"
@@ -262,6 +271,7 @@
                 </svg>
               </span>
               <input
+                id="confirmationMotDePasse"
                 type="password"
                 [(ngModel)]="donneesFormulaire.confirmationMotDePasse"
                 name="confirmationMotDePasse"

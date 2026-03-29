@@ -15,19 +15,17 @@
         id="lieuDepart"
         type="text"
         formControlName="lieuDepart"
+        list="lieuDepartSuggestions"
         placeholder="Ex: Montréal"
         (input)="rechercherLieuDepart()"
+        (change)="selectionnerLieuDepart()"
       />
-
-      <ul *ngIf="suggestionsDepart.length > 0" class="suggestions-list">
-        <li
+      <datalist id="lieuDepartSuggestions">
+        <option
           *ngFor="let point of suggestionsDepart"
-          class="suggestion-item"
-          (click)="choisirLieuDepart(point)"
-        >
-          {{ formaterPointRencontre(point) }}
-        </li>
-      </ul>
+          [value]="formaterPointRencontre(point)"
+        ></option>
+      </datalist>
 
       <div
         class="error-message"
@@ -58,19 +56,17 @@
         id="lieuArrivee"
         type="text"
         formControlName="lieuArrivee"
+        list="lieuAriveeSuggestions"
         placeholder="Ex: Québec"
         (input)="rechercherLieuArrivee()"
+        (change)="selectionnerLieuArrivee()"
       />
-
-      <ul *ngIf="suggestionsArrivee.length > 0" class="suggestions-list">
-        <li
+      <datalist id="lieuAriveeSuggestions">
+        <option
           *ngFor="let point of suggestionsArrivee"
-          class="suggestion-item"
-          (click)="choisirLieuArrivee(point)"
-        >
-          {{ formaterPointRencontre(point) }}
-        </li>
-      </ul>
+          [value]="formaterPointRencontre(point)"
+        ></option>
+      </datalist>
 
       <div
         class="error-message"
@@ -158,7 +154,7 @@
     </div>
 
     <div class="form-group">
-      <label>Places disponibles</label>
+      <p class="form-label">Places disponibles</p>
 
       <div class="places-stepper">
         <button type="button" class="stepper-btn" (click)="decrementerPlaces()">

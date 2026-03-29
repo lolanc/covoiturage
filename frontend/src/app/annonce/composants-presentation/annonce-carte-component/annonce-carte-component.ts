@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -19,7 +19,6 @@ export class AnnonceCarteComponent {
   }
 
   getStatutAnnonce(a: any): string {
-    // Ta logique de statut ici
     return a?.nombrePlacesRestantes > 0 ? 'Disponible' : 'Complet';
   }
 }

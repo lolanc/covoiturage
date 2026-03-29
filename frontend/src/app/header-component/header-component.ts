@@ -1,6 +1,12 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { Router, NavigationEnd, RouterLink } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { filter, Subscription } from 'rxjs';
 import {
   Car,
   ChevronDown,
@@ -25,7 +31,8 @@ import { AuthentificationService } from '../authentification/services/authentifi
   styleUrls: ['./header-component.css'],
   imports: [LucideAngularModule, CommonModule, RouterLink],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
+  private readonly navigationSubscription: Subscription;
   readonly icones = {
     car: Car,
     chevronDown: ChevronDown,
@@ -54,15 +61,24 @@ export class HeaderComponent implements OnInit {
     private readonly routeur: Router,
     private readonly authentificationService: AuthentificationService,
   ) {
-    this.routeur.events
-      .pipe(filter((evenement) => evenement instanceof NavigationEnd))
-      .subscribe((evenement: any) => {
+    this.navigationSubscription = this.routeur.events
+      .pipe(
+        filter(
+          (evenement): evenement is NavigationEnd =>
+            evenement instanceof NavigationEnd,
+        ),
+      )
+      .subscribe((evenement) => {
         this.urlActuelle = evenement.urlAfterRedirects;
       });
   }
 
   ngOnInit(): void {
     this.urlActuelle = this.routeur.url;
+  }
+
+  ngOnDestroy(): void {
+    this.navigationSubscription.unsubscribe();
   }
 
   private routeNormalisee(): string {

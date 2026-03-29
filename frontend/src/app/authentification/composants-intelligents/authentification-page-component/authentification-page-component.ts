@@ -7,6 +7,7 @@ import { AuthentificationService } from '../../services/authentification.service
 import { Router } from '@angular/router';
 import { FooterComponent } from '../../../footer-component/footer-component';
 import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-authentification-page-component',
@@ -21,18 +22,16 @@ export class AuthentificationPageComponent {
   ) {}
   messageErreur: string = '';
 
-  async onLogin(userCredentials: UserCredentials) {
+  async onLogin(userCredentials: UserCredentials): Promise<void> {
     try {
       this.messageErreur = '';
-      const reponse = await this.authService
-        .connecterUtilisateur(
+      await firstValueFrom(
+        this.authService.connecterUtilisateur(
           userCredentials.courriel,
           userCredentials.motDePasse,
-        )
-        .toPromise();
-      console.log('Login successful, token received:', reponse?.token);
+        ),
+      );
       this.router.navigate(['/']);
-      console.log('Tentative de connexion avec:', userCredentials);
     } catch (e: unknown) {
       if (e instanceof HttpErrorResponse) {
         this.messageErreur = 'Courriel ou mot de passe invalide';
