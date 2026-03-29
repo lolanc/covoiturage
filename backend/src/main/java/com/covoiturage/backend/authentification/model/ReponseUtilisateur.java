@@ -6,12 +6,14 @@ public class ReponseUtilisateur {
     private String prenom;
     private String nom;
     private String courriel;
+    private String nomUtilisateur; 
 
-    public ReponseUtilisateur(Long id, String prenom, String nom, String courriel) {
+    public ReponseUtilisateur(Long id, String prenom, String nom, String courriel, String nomUtilisateur) {
         this.id = id;
         this.prenom = prenom;
         this.nom = nom;
         this.courriel = courriel;
+        this.nomUtilisateur = nomUtilisateur;
     }
 
     public Long getId() { 
@@ -25,6 +27,9 @@ public class ReponseUtilisateur {
     }
     public String getCourriel() {
         return courriel; 
+    }
+    public String getNomUtilisateur() {
+        return nomUtilisateur; 
     }
 } 
 
