@@ -1,4 +1,10 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import {
@@ -16,7 +22,10 @@ import {
   X,
 } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
-import { AuthentificationService, Utilisateur } from '../authentification/services/authentification.service';
+import {
+  AuthentificationService,
+  Utilisateur,
+} from '../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-header-component',
@@ -59,7 +68,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private readonly authentificationService: AuthentificationService,
   ) {
     this.navigationSubscription = this.routeur.events
-      .pipe(filter((evenement): evenement is NavigationEnd => evenement instanceof NavigationEnd))
+      .pipe(
+        filter(
+          (evenement): evenement is NavigationEnd =>
+            evenement instanceof NavigationEnd,
+        ),
+      )
       .subscribe((evenement) => {
         this.urlActuelle = evenement.urlAfterRedirects;
       });
@@ -69,8 +83,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.urlActuelle = this.routeur.url;
     if (this.authentificationService.estConnecte()) {
       this.authentificationService.getUserDetails().subscribe({
-        next: (utilisateur) => { this.utilisateurDetails = utilisateur; },
-        error: () => { this.utilisateurDetails = null; },
+        next: (utilisateur) => {
+          this.utilisateurDetails = utilisateur;
+        },
+        error: () => {
+          this.utilisateurDetails = null;
+        },
       });
     }
   }
