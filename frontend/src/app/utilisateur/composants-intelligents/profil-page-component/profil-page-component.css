@@ -1,0 +1,205 @@
+.profil-page-container {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 24px;
+}
+
+.lien-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.lien-retour:hover {
+  color: var(--color-text-primary);
+}
+
+.profile-header-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 24px;
+}
+
+.profile-banner {
+  height: 170px;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(50, 72, 104, 0.92));
+}
+
+.profile-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 0 28px 28px;
+  margin-top: -44px;
+  flex-wrap: wrap;
+}
+
+.profile-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-circle);
+  background: var(--color-primary);
+  border: 6px solid var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+  font-size: 28px;
+  font-weight: 800;
+  box-shadow: var(--shadow-card);
+}
+
+.profile-main-info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.profile-main-info h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-2xl);
+  font-weight: var(--title-weight);
+  color: var(--color-text-primary);
+  letter-spacing: var(--title-letter-spacing);
+}
+
+.profile-main-info p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+}
+
+.main-btn {
+  align-self: center;
+}
+
+.modify-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap:10px;
+  border: none;
+  background: var(--btn-bg-primary);
+  color: var(--color-white);
+  padding: 12px 20px;
+  border-radius: var(--btn-radius-md);
+  font-size: var(--btn-font-size-md);
+  font-weight: var(--btn-font-weight);
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: var(--shadow-btn);
+}
+
+.modify-btn:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transition: var(--transition);
+  transform: var(--btn-hover-lift);
+}
+
+.profile-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.profile-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition);
+}
+
+.profile-field:hover {
+  transform: translateY(-2px);
+}
+
+.field-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-left label {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.field-left input {
+  width: 100%;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-lg);
+  padding: 14px 16px;
+  transition: var(--transition);
+}
+
+.field-left input:focus {
+  outline: none;
+  border-color: var(--color-link);
+  box-shadow: var(--shadow-focus);
+}
+
+.field-left input:disabled {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  cursor: default;
+}
+
+.field-action {
+  border: 1px solid var(--color-border-input);
+  background: var(--color-subtle);
+  color: var(--color-text-primary);
+  padding: 10px 16px;
+  border-radius: var(--btn-radius);
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.field-action:hover {
+  background: var(--color-border);
+}
+
+@media (max-width: 768px) {
+  .profile-identity {
+    align-items: flex-start;
+    margin-top: -36px;
+  }
+
+  .profile-field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field-action,
+  .main-btn {
+    width: 100%;
+  }
+  .modify-btn-icon{
+    justify-content: center;
+  }
+}
