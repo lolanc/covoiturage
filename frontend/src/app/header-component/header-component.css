@@ -5,6 +5,36 @@
   border-bottom: 1px solid #e5e7eb;
 }
 
+:host.visiteur {
+  background: #ea580c;
+  border-bottom-color: #c2410c;
+}
+
+:host.visiteur .bouton-menu-header,
+:host.visiteur .lien-header-simple {
+  color: #1a1a1a;
+}
+
+:host.visiteur .bouton-menu-header:hover,
+:host.visiteur .lien-header-simple:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+:host.visiteur .label-visiteur {
+  color: #000;
+}
+
+:host.visiteur .bouton-menu-header.actif,
+:host.visiteur .lien-header-simple.actif {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+:host.visiteur .bouton-profil-header {
+  background: rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
 .en-tete-principal {
   display: flex;
   align-items: center;
@@ -475,7 +505,6 @@
   width: 32px;
   height: 32px;
 }
-
 
 .badge-online {
   position: absolute;

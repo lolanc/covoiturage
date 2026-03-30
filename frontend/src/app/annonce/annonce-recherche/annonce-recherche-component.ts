@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, of } from 'rxjs';
 import {
@@ -47,19 +47,12 @@ export class AnnonceRechercheComponent implements OnInit {
 
   utilisateurConnecte: Utilisateur | null = null;
   afficherPopupProprietaire: boolean = false;
-  get estVisiteur(): boolean {
-    if (!isPlatformBrowser(this.platformId)) return false;
-    return !this.authentificationService.estConnecte();
-  }
-
   private readonly recherche$ = new Subject<{
     type: string;
     requete: string;
   }>();
 
   suggestions: any = { type: '', donnees: [] };
-
-  private readonly platformId = inject(PLATFORM_ID);
 
   constructor(
     private readonly annonceService: AnnonceService,

@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  HostBinding,
   OnDestroy,
   OnInit,
   Output,
@@ -58,6 +59,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   afficherModaleDeconnexion = false;
   urlActuelle = '';
   utilisateurDetails: Utilisateur | null = null;
+
+  @HostBinding('class.visiteur')
+  get estVisiteur(): boolean {
+    return !this.authentificationService.estConnecte();
+  }
 
   @Output() deconnexionConfirmee = new EventEmitter<void>();
 
