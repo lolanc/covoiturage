@@ -37,6 +37,40 @@ h2 {
   border: 1px solid #e5e7eb;
 }
 
+.recherche-trajet form.visiteur {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.recherche-trajet form.visiteur label {
+  color: #e2e8f0;
+}
+
+.recherche-trajet form.visiteur .autocomplete-container input[type='text'],
+.recherche-trajet form.visiteur input[type='date'] {
+  background-color: #0f172a;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+.recherche-trajet
+  form.visiteur
+  .autocomplete-container
+  input[type='text']:hover,
+.recherche-trajet form.visiteur input[type='date']:hover {
+  border-color: #64748b;
+}
+
+.recherche-trajet
+  form.visiteur
+  .autocomplete-container
+  input[type='text']:focus,
+.recherche-trajet form.visiteur input[type='date']:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
 .recherche-trajet label {
   display: flex;
   flex-direction: column;
@@ -299,7 +333,7 @@ button:active {
   cursor: pointer;
   background: var(--color-primary-hover);
   transition: var(--transition);
-  transform: var(--btn-hover-lift); 
+  transform: var(--btn-hover-lift);
   transform: translateY(0);
 }
 

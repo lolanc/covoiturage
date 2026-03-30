@@ -3,7 +3,7 @@
 <div class="recherche-trajet">
   <h2 class="title">Rechercher un trajet</h2>
 
-  <form (ngSubmit)="rechercher()">
+  <form (ngSubmit)="rechercher()" [class.visiteur]="estVisiteur" [class.connecte]="!estVisiteur">
     <!-- DEPART -->
     <label for="depart"
       >Départ:
