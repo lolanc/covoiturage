@@ -7,6 +7,7 @@ import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.ReponseUtilisateur;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisation;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
@@ -32,8 +33,8 @@ public class AuthentificationController {
     private final UtilisateurService utilisateurService;
 
     public AuthentificationController(
-        AuthentificationService authentificationService
-        , UtilisateurService utilisateurService) {
+        AuthentificationService authentificationService,
+        UtilisateurService utilisateurService) {
         this.authentificationService = authentificationService;
         this.utilisateurService = utilisateurService;
     }
@@ -94,19 +95,30 @@ public class AuthentificationController {
 
         return ResponseEntity.ok().build();
     }
+
     @GetMapping("/me")
-    public ResponseEntity<ReponseUtilisateur>
-        getUtilisateurConnecte(Principal principal) {
+    public ResponseEntity<ReponseUtilisateur> getUtilisateurConnecte(
+        Principal principal) {
         String courriel = UtilitaireAuthentification
             .extraireCourrielAuthentifie(principal);
         Utilisateur utilisateur = utilisateurService.findByEmail(courriel);
 
         return ResponseEntity.ok(new ReponseUtilisateur(
-        utilisateur.getId(),
-        utilisateur.getPrenom(),
-        utilisateur.getNom(),
-        utilisateur.getEmail(),
-        utilisateur.getNomUtilisateur()
-    ));
+            utilisateur.getId(),
+            utilisateur.getPrenom(),
+            utilisateur.getNom(),
+            utilisateur.getEmail(),
+            utilisateur.getNomUtilisateur()));
     }
+
+    @PostMapping("/recuperer-lien-reinitialisation")
+    public ResponseEntity<Void> recupererLienReinitialisation(
+        @RequestBody
+        RequeteReinitialisation requete) {
+
+        authentificationService
+            .demanderlienReinitialisation(requete.getCourriel());
+        return ResponseEntity.ok().build();
+    }
+
 }

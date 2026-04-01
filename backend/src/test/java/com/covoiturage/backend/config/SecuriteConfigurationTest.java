@@ -2,7 +2,6 @@ package com.covoiturage.backend.config;
 
 import com.covoiturage.backend.authentification.filtre.AuthentificationFiltre;
 import com.covoiturage.backend.authentification.service.JwtService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

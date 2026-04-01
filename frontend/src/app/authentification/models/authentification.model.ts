@@ -9,3 +9,7 @@ export interface Connexion {
   courriel: string;
   motDePasse: string;
 }
+
+export interface Reinitialisation {
+  courriel: string;
+}

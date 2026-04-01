@@ -33,6 +33,8 @@ import {
   LogIn,
   LogOut,
   X,
+  Send,
+  Mail,
 } from 'lucide-angular';
 import {
   provideClientHydration,
@@ -77,6 +79,8 @@ export const appConfig: ApplicationConfig = {
         LogIn,
         LogOut,
         X,
+        Send,
+        Mail,
       }),
     ),
   ],

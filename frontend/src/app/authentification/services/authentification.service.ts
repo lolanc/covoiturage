@@ -1,6 +1,9 @@
 import { HttpClient, HttpStatusCode } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Inscription } from '../models/authentification.model';
+import {
+  Inscription,
+  Reinitialisation,
+} from '../models/authentification.model';
 import { environnement } from '../../../environnements/environnements';
 import { tap } from 'rxjs/internal/operators/tap';
 import { Observable } from 'rxjs';
@@ -81,6 +84,13 @@ export class AuthentificationService {
     return this.http.get<Utilisateur>(
       `${environnement.backendUrl}/api/auth/me`,
       { withCredentials: true },
+    );
+  }
+
+  demanderLienRecuperation(reinitialisation: Reinitialisation): any {
+    return this.http.post<HttpStatusCode>(
+      `${environnement.backendUrl}/api/auth/recuperer-lien-reinitialisation`,
+      reinitialisation,
     );
   }
 }

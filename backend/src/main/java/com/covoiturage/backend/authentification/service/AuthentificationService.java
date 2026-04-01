@@ -1,8 +1,11 @@
 package com.covoiturage.backend.authentification.service;
 
+import com.covoiturage.backend.authentification.model.Reinitialisation;
 import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisation;
+import com.covoiturage.backend.authentification.repository.ReinitialisationRepository;
 import com.covoiturage.backend.config.SecuriteConfiguration;
 import com.covoiturage.backend.exception.CourrielExistantException;
 import com.covoiturage.backend.exception.NomUtilisateurExistantException;
@@ -10,6 +13,9 @@ import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 @Service
@@ -19,14 +25,17 @@ public class AuthentificationService {
     private final UtilisateurRepository utilisateurRepository;
     private final SecuriteConfiguration securiteConfiguration;
     private final JwtService jwtService;
+    private final ReinitialisationRepository reinitialisationRepository;
 
     public AuthentificationService(
         UtilisateurRepository utilisateurRepository,
         SecuriteConfiguration securiteConfiguration,
-        JwtService jwtService) {
+        JwtService jwtService,
+        ReinitialisationRepository reinitialisationRepository) {
         this.utilisateurRepository = utilisateurRepository;
         this.securiteConfiguration = securiteConfiguration;
         this.jwtService = jwtService;
+        this.reinitialisationRepository = reinitialisationRepository;
     }
 
     public void creerCompteUtilisateur(RequeteInscription inscription) {
@@ -77,4 +86,35 @@ public class AuthentificationService {
         String token = jwtService.genererToken(courriel);
         return new ReponseConnexion("Connexion réussie", token);
     }
+
+    public String demanderlienReinitialisation(
+        String courriel) {
+        Utilisateur utilisateur = utilisateurRepository
+            .findByEmail(courriel);
+        if (utilisateur != null) {
+            return genererTokenReinitialisationMotDePasse(courriel,
+                utilisateur);
+        }
+        return null;
+    }
+
+    /**
+     * Génère un token de réinitialisation du mot de passe pour un utilisateur.
+     * 
+     * @param courriel
+     * @param utilisateur
+     * @return le token de réinitialisation généré
+     */
+    private String genererTokenReinitialisationMotDePasse(String courriel,
+        Utilisateur utilisateur) {
+        String token = UUID.randomUUID().toString();
+        Reinitialisation jetonUtilisateur = new Reinitialisation();
+        jetonUtilisateur.setUtilisateur(utilisateur);
+        jetonUtilisateur.setToken(token);
+        jetonUtilisateur.setDateExpiration(LocalDateTime.now().plusMinutes(15));
+
+        reinitialisationRepository.save(jetonUtilisateur);
+        return token;
+    }
+
 }

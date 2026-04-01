@@ -13,6 +13,7 @@ import { GererAnnonceComponent } from './annonce/composants-presentation/gerer-a
 import { authentificationGuard } from './guards/authentification-guard';
 import { inviteGuard } from './guards/invite-guard';
 import { ProfilPageComponent } from './utilisateur/composants-intelligents/profil-page-component/profil-page-component';
+import { MdpOubliePageComponent } from './authentification/composants-intelligents/mdp-oublie-page-component/mdp-oublie-page-component';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -26,6 +27,11 @@ export const routes: Routes = [
   {
     path: 'connexion',
     component: AuthentificationPageComponent,
+    canActivate: [inviteGuard],
+  },
+  {
+    path: 'mot-de-passe-oublie',
+    component: MdpOubliePageComponent,
     canActivate: [inviteGuard],
   },
   {
