@@ -8,9 +8,8 @@ describe('ModaleConfirmationEnvoi', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ModaleConfirmationEnvoi]
-    })
-    .compileComponents();
+      imports: [ModaleConfirmationEnvoi],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ModaleConfirmationEnvoi);
     component = fixture.componentInstance;
