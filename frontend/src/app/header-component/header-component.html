@@ -7,7 +7,6 @@
   </a>
 
   <nav class="menu-navigation">
-    <!-- Menu Conducteur -->
     <div class="groupe-menu-deroulant">
       <button
         type="button"
@@ -18,27 +17,23 @@
         Mode conducteur
         <lucide-icon
           [img]="icones.chevronDown"
-          class="w-4 h-4 transition-transform duration-200"
           [class.rotate-180]="menusDeroulants.conducteur"
-        ></lucide-icon>
+        >
+        </lucide-icon>
       </button>
 
-      <div
-        *ngIf="menusDeroulants.conducteur"
-        class="menu-deroulant-contenu absolute left-0"
-      >
+      <div *ngIf="menusDeroulants.conducteur" class="menu-deroulant-contenu">
         <a routerLink="/annoncer" class="item-menu-deroulant">
-          <lucide-icon [img]="icones.circlePlus" class="w-4 h-4"></lucide-icon>
+          <lucide-icon [img]="icones.circlePlus"></lucide-icon>
           Annoncer
         </a>
         <a routerLink="/annonces" class="item-menu-deroulant">
-          <lucide-icon [img]="icones.layoutGrid" class="w-4 h-4"></lucide-icon>
+          <lucide-icon [img]="icones.layoutGrid"></lucide-icon>
           Mes annonces
         </a>
       </div>
     </div>
 
-    <!-- Menu Passager -->
     <div class="groupe-menu-deroulant">
       <button
         type="button"
@@ -49,30 +44,26 @@
         Mode passager
         <lucide-icon
           [img]="icones.chevronDown"
-          class="w-4 h-4 transition-transform duration-200"
           [class.rotate-180]="menusDeroulants.passager"
-        ></lucide-icon>
+        >
+        </lucide-icon>
       </button>
 
-      <div
-        *ngIf="menusDeroulants.passager"
-        class="menu-deroulant-contenu absolute left-0"
-      >
+      <div *ngIf="menusDeroulants.passager" class="menu-deroulant-contenu">
         <a routerLink="/rechercher" class="item-menu-deroulant">
-          <lucide-icon [img]="icones.search" class="w-4 h-4"></lucide-icon>
+          <lucide-icon [img]="icones.search"></lucide-icon>
           Rechercher
         </a>
         <a routerLink="/reservations" class="item-menu-deroulant">
-          <lucide-icon [img]="icones.history" class="w-4 h-4"></lucide-icon>
+          <lucide-icon [img]="icones.history"></lucide-icon>
           Mes réservations
         </a>
       </div>
     </div>
 
-    <!-- Historique -->
     <a
       routerLink="/historique"
-      class="lien-header-simple lien-historique hidden md:flex"
+      class="lien-header-simple lien-historique"
       [class.actif]="estHistoriqueActif()"
     >
       Historique
@@ -80,22 +71,35 @@
 
     <div class="barre-separation"></div>
 
-    <!-- Menu Profil -->
     <div class="groupe-menu-deroulant">
       <button
         type="button"
         class="bouton-profil-header"
+        [class.connecte]="utilisateurConnecte()"
         (click)="basculerMenu('utilisateur')"
       >
-        <lucide-icon
-          [img]="icones.user"
-          class="w-5 h-5 text-gray-600 hover:text-black transition-colors"
-        ></lucide-icon>
+        <ng-container *ngIf="utilisateurConnecte(); else visiteur">
+          <div class="avatar-container">
+            <span class="initiales-avatar">
+              {{ obtenirInitiales() }}
+            </span>
+            <span class="badge-online"></span>
+          </div>
+
+          <span class="prenom-utilisateur">
+            {{ utilisateurDetails?.prenom }}
+          </span>
+        </ng-container>
+
+        <ng-template #visiteur>
+          <lucide-icon [img]="icones.user"></lucide-icon>
+          <span class="label-visiteur">Se connecter</span>
+        </ng-template>
       </button>
 
       <div
         *ngIf="menusDeroulants.utilisateur"
-        class="menu-deroulant-contenu menu-deroulant-profil absolute right-0"
+        class="menu-deroulant-contenu menu-deroulant-profil"
       >
         <p class="profil-titre">Mon Compte</p>
 
@@ -107,6 +111,7 @@
           <lucide-icon [img]="icones.logIn" class="w-4 h-4"></lucide-icon>
           Connexion
         </a>
+
         <a
           *ngIf="!utilisateurConnecte()"
           routerLink="/inscription"
@@ -120,6 +125,29 @@
           *ngIf="utilisateurConnecte()"
           class="separateur-menu-deroulant"
         ></div>
+
+        <a
+          *ngIf="utilisateurConnecte()"
+          routerLink="/mon-profil"
+          class="item-menu-deroulant"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-user-icon lucide-user"
+          >
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          Mon profil
+        </a>
 
         <button
           *ngIf="utilisateurConnecte()"
@@ -135,10 +163,10 @@
   </nav>
 </header>
 
-<!-- Déconnexion -->
 <div *ngIf="afficherModaleDeconnexion" class="modale-overlay">
   <div class="modale-carte">
     <button
+      type="button"
       (click)="afficherModaleDeconnexion = false"
       class="modale-fermer"
       aria-label="Fermer"
@@ -159,12 +187,14 @@
 
       <div class="modale-actions">
         <button
+          type="button"
           (click)="afficherModaleDeconnexion = false"
           class="modale-bouton modale-bouton-secondaire"
         >
           Annuler
         </button>
         <button
+          type="button"
           (click)="validerDeconnexion()"
           class="modale-bouton modale-bouton-primaire"
         >

@@ -105,7 +105,8 @@ public class AuthentificationController {
         utilisateur.getId(),
         utilisateur.getPrenom(),
         utilisateur.getNom(),
-        utilisateur.getEmail()
+        utilisateur.getEmail(),
+        utilisateur.getNomUtilisateur()
     ));
     }
 }
