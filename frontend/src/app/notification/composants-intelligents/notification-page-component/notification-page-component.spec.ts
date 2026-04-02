@@ -10,7 +10,7 @@ describe('NotificationPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [NotificationPageComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(NotificationPageComponent);
     component = fixture.componentInstance;

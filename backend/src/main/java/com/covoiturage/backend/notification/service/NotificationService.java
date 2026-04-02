@@ -36,9 +36,9 @@ public class NotificationService {
      * Crée une notification générique pour un utilisateur.
      *
      * @param utilisateur destinataire
-     * @param titre titre de la notification
-     * @param message message de la notification
-     * @param type type de la notification
+     * @param titre       titre de la notification
+     * @param message     message de la notification
+     * @param type        type de la notification
      * @return notification sauvegardée
      */
     @Transactional
@@ -136,7 +136,7 @@ public class NotificationService {
      * modifiée.
      *
      * @param utilisateur utilisateur à notifier
-     * @param annonce annonce modifiée
+     * @param annonce     annonce modifiée
      * @return notification sauvegardée
      */
     @Transactional
@@ -163,7 +163,7 @@ public class NotificationService {
      * supprimée.
      *
      * @param utilisateur utilisateur à notifier
-     * @param annonce annonce supprimée
+     * @param annonce     annonce supprimée
      * @return notification sauvegardée
      */
     @Transactional

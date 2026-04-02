@@ -18,8 +18,7 @@ public class MessagerieService {
 
     private final EmailService emailService;
 
-    private static final DateTimeFormatter FORMAT_DATE =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
 
     /**
      * Constructeur du service de messagerie.
@@ -38,12 +37,12 @@ public class MessagerieService {
     @Async
     public void envoyerEmailTest(String email) {
         String contenu = """
-            <div style="font-family: Arial, sans-serif; padding: 20px;">
-                <h2 style="color: #ff6a00;">Test Email GoRide</h2>
-                <p>Bonjour,</p>
-                <p>Ton système d'envoi d'email fonctionne correctement.</p>
-            </div>
-            """;
+                <div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2 style="color: #ff6a00;">Test Email GoRide</h2>
+                    <p>Bonjour,</p>
+                    <p>Ton système d'envoi d'email fonctionne correctement.</p>
+                </div>
+                """;
 
         emailService.envoyerCourriel(
                 email,
@@ -144,7 +143,7 @@ public class MessagerieService {
                 "Annonce supprimée",
                 contenu);
     }
-    
+
     /**
      * Envoie un courriel lorsqu'un passager annule une reservation.
      * 
@@ -169,7 +168,7 @@ public class MessagerieService {
      * Remplace les variables d'un template HTML avec les données d'une
      * réservation.
      *
-     * @param template template HTML
+     * @param template    template HTML
      * @param reservation réservation concernée
      * @return template complété
      */
