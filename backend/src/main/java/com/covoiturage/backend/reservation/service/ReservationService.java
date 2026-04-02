@@ -13,6 +13,7 @@ import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.annonce.repository.AnnonceRepository;
 import com.covoiturage.backend.exception.DatePasseeException;
 import com.covoiturage.backend.messagerie.service.MessagerieService;
+import com.covoiturage.backend.notification.service.NotificationService;
 import com.covoiturage.backend.reservation.exception.ConducteurNonAutoriseException;
 import com.covoiturage.backend.reservation.exception.PlacesInsuffisantesException;
 import com.covoiturage.backend.reservation.exception.ReservationNotFoundException;
@@ -39,6 +40,7 @@ public class ReservationService {
     private final UtilisateurRepository utilisateurRepository;
     private final ReservationRepository reservationRepository;
     private final MessagerieService messagerieService;
+    private final NotificationService notificationService;
 
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
     private static final String STATUT_ACCEPTEE = "ACCEPTEE";
@@ -51,16 +53,19 @@ public class ReservationService {
      * @param annonceRepository repository des annonces
      * @param utilisateurRepository repository des utilisateurs
      * @param messagerieService service de messagerie
+     * @param notificationService service de notifications
      */
     public ReservationService(
             ReservationRepository reservationRepository,
             AnnonceRepository annonceRepository,
             UtilisateurRepository utilisateurRepository,
-            MessagerieService messagerieService) {
+            MessagerieService messagerieService,
+            NotificationService notificationService) {
         this.reservationRepository = reservationRepository;
         this.annonceRepository = annonceRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.messagerieService = messagerieService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -128,8 +133,8 @@ public class ReservationService {
      * suffisamment de places.
      *
      * En cas de succès, le statut de la réservation passe à ACCEPTEE,
-     * le nombre de places restantes de l'annonce est décrémenté et un
-     * courriel est envoyé au passager.
+     * le nombre de places restantes de l'annonce est décrémenté, un courriel
+     * est envoyé au passager et une notification interne est créée.
      *
      * @param reservationId identifiant de la réservation à accepter
      * @param conducteurId identifiant du conducteur qui accepte
@@ -185,6 +190,10 @@ public class ReservationService {
         messagerieService
                 .envoyerEmailReservationAcceptee(reservationSauvegardee);
 
+        notificationService
+                .creerNotificationReservationAcceptee(
+                        reservationSauvegardee);
+
         return reservationSauvegardee;
     }
 
@@ -194,8 +203,8 @@ public class ReservationService {
      * Cette méthode vérifie que le conducteur est bien le propriétaire de
      * l'annonce et que la réservation est toujours en attente.
      *
-     * En cas de succès, le statut passe à REFUSEE et un courriel est envoyé
-     * au passager.
+     * En cas de succès, le statut passe à REFUSEE, un courriel est envoyé
+     * au passager et une notification interne est créée.
      *
      * @param reservationId identifiant de la réservation à refuser
      * @param conducteurId identifiant du conducteur qui refuse
@@ -231,6 +240,10 @@ public class ReservationService {
         messagerieService
                 .envoyerEmailReservationRefusee(reservationSauvegardee);
 
+        notificationService
+                .creerNotificationReservationRefusee(
+                        reservationSauvegardee);
+
         return reservationSauvegardee;
     }
 
@@ -238,7 +251,8 @@ public class ReservationService {
      * Annule une réservation.
      *
      * Si la réservation était acceptée, les places sont restituées à l'annonce
-     * avant la suppression. Un courriel d'annulation est ensuite envoyé.
+     * avant la suppression. Un courriel d'annulation est ensuite envoyé et une
+     * notification interne est créée.
      *
      * @param reservationId identifiant de la réservation à annuler
      * @throws ReservationNotFoundException si la réservation n'existe pas
@@ -258,6 +272,9 @@ public class ReservationService {
         }
 
         messagerieService.envoyerEmailReservationAnnulee(reservation);
+
+        notificationService
+                .creerNotificationReservationAnnulee(reservation);
 
         reservationRepository.delete(reservation);
     }
