@@ -96,7 +96,7 @@ export class ProfilPageComponent implements OnInit {
     if (this.estModifiable) {
       if (!this.valider()) {
         this.afficherNotification('erreur',
-            'Veuillez corriger les champs en erreur.');
+              'Veuillez corriger les champs en erreur.');
         return;
       }
 
@@ -107,21 +107,24 @@ export class ProfilPageComponent implements OnInit {
             this.utilisateurModifie = { ...userMisAJour };
             this.estModifiable = false;
             this.erreurs = {};
-            this.afficherNotification('succes', 'Profil mis à jour avec succès.');
-        },
-      error: (err) => {
-        if (err.status === 409) {
-          const message = err.error?.message || 'Ce courriel ou nom d\'utilisateur est déjà utilisé.';
-          this.afficherNotification('erreur', message);
-        } else if (err.status === 400) {
-          const message = err.error?.message || 'Les données envoyées sont invalides.';
-          this.afficherNotification('erreur', message);
-        } else if (err.status === 401) {
-          this.afficherNotification('erreur', 'Session expirée, veuillez vous reconnecter.');
-          this.router.navigate(['/connexion']);
-        } else {
-        this.afficherNotification('erreur', 'Erreur serveur, veuillez réessayer plus tard.');
-        }
+            this.afficherNotification('succes',
+                  'Profil mis à jour avec succès.');
+          },
+          error: (err) => {
+            if (err.status === 409) {
+              const message = err.error?.message ||
+                    'Ce courriel ou nom d\'utilisateur est déjà utilisé.';
+              this.afficherNotification('erreur', message);
+            } else if (err.status === 400) {
+              const message = err.error?.message || 
+                    'Les données envoyées sont invalides.';
+              this.afficherNotification('erreur', message);
+            } else if (err.status === 401) {
+              this.afficherNotification('erreur', 'Session expirée, veuillez vous reconnecter.');
+              this.router.navigate(['/connexion']);
+            } else {
+              this.afficherNotification('erreur', 'Erreur serveur, veuillez réessayer plus tard.');
+            }
       }
       });
     } else {
