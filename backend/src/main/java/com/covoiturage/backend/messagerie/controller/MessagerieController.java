@@ -33,7 +33,7 @@ public class MessagerieController {
      * @return OK
      */
     @PostMapping("/test-email")
-    public ResponseEntity<Void> envoyerEmail(
+    public ResponseEntity<Void> envoyerEmailTest(
         @RequestParam String email) {
 
         messagerieService.envoyerEmailTest(email);

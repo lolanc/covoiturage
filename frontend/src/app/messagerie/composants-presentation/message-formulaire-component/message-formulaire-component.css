@@ -1,0 +1,26 @@
+.formulaire-message {
+  max-width: 500px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input,
+textarea,
+button {
+  padding: 10px;
+  font-size: 14px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.succes {
+  color: green;
+}
+
+.erreur {
+  color: red;
+}

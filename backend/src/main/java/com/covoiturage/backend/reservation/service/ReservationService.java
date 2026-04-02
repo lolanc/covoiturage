@@ -276,6 +276,11 @@ public class ReservationService {
         notificationService
                 .creerNotificationReservationAnnulee(reservation);
 
+        messagerieService.envoyerEmailReservationAnnuleeConducteur(reservation);
+
+        notificationService
+                .creerNotificationReservationAnnuleeConducteur(reservation);        
+
         reservationRepository.delete(reservation);
     }
 

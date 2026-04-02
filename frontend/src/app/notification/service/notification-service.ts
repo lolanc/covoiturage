@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environnement } from '../../../environnements/environnements';
+import { environnement } from '../../../environnements/environnement';
 import { Notification } from '../model/notification-model';
 
 interface CountResponse {

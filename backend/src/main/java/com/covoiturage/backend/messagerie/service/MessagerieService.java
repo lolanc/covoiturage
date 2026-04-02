@@ -1,25 +1,30 @@
 package com.covoiturage.backend.messagerie.service;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
+
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.covoiturage.backend.reservation.model.Reservation;
 
 /**
- * Service métier pour la messagerie et l'envoi des notifications par courriel.
- *
- * Cette classe centralise la génération et l'envoi des messages liés aux
- * événements importants de l'application, comme l'acceptation, le refus ou
- * l'annulation d'une réservation.
+ * Service responsable de la génération et de l'envoi des courriels.
  */
 @Service
 public class MessagerieService {
 
     private final EmailService emailService;
 
+    private static final DateTimeFormatter FORMAT_DATE =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+
     /**
      * Constructeur du service de messagerie.
      *
-     * @param emailService service responsable de l'envoi des courriels
+     * @param emailService service d'envoi des courriels
      */
     public MessagerieService(EmailService emailService) {
         this.emailService = emailService;
@@ -30,97 +35,191 @@ public class MessagerieService {
      *
      * @param email adresse du destinataire
      */
+    @Async
     public void envoyerEmailTest(String email) {
-        String sujet = "Test notification";
-        String contenu = "Bonjour, ceci est un test de notification.";
+        String contenu = """
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+                <h2 style="color: #ff6a00;">Test Email GoRide</h2>
+                <p>Bonjour,</p>
+                <p>Ton système d'envoi d'email fonctionne correctement.</p>
+            </div>
+            """;
 
-        emailService.envoyerCourriel(email, sujet, contenu);
+        emailService.envoyerCourriel(
+                email,
+                "Test Email GoRide",
+                contenu);
     }
 
     /**
      * Envoie un courriel lorsqu'une réservation est acceptée.
      *
-     * @param reservation réservation acceptée
+     * @param reservation réservation concernée
      */
+    @Async
     public void envoyerEmailReservationAcceptee(Reservation reservation) {
-        String emailDestinataire = reservation.getPassager().getEmail();
-        String sujet = "Votre réservation a été acceptée";
-        String contenu = templateReservationAcceptee(reservation);
+        String contenu = chargerTemplate(
+                "templates/courriels/gabarit-confirmation-reservation.html");
 
-        emailService.envoyerCourriel(emailDestinataire, sujet, contenu);
+        contenu = remplacerVariables(contenu, reservation);
+
+        emailService.envoyerCourriel(
+                reservation.getPassager().getEmail(),
+                "Votre réservation a été acceptée",
+                contenu);
     }
 
     /**
      * Envoie un courriel lorsqu'une réservation est refusée.
      *
-     * @param reservation réservation refusée
+     * @param reservation réservation concernée
      */
+    @Async
     public void envoyerEmailReservationRefusee(Reservation reservation) {
-        String emailDestinataire = reservation.getPassager().getEmail();
-        String sujet = "Votre réservation a été refusée";
-        String contenu = templateReservationRefusee(reservation);
+        String contenu = chargerTemplate(
+                "templates/courriels/gabarit-refus-reservation.html");
 
-        emailService.envoyerCourriel(emailDestinataire, sujet, contenu);
+        contenu = remplacerVariables(contenu, reservation);
+
+        emailService.envoyerCourriel(
+                reservation.getPassager().getEmail(),
+                "Réservation refusée",
+                contenu);
     }
 
     /**
      * Envoie un courriel lorsqu'une réservation est annulée.
      *
-     * @param reservation réservation annulée
+     * @param reservation réservation concernée
      */
+    @Async
     public void envoyerEmailReservationAnnulee(Reservation reservation) {
-        String emailDestinataire = reservation.getPassager().getEmail();
-        String sujet = "Votre réservation a été annulée";
-        String contenu = templateReservationAnnulee(reservation);
+        String contenu = chargerTemplate(
+                "templates/courriels/gabarit-annulation-reservation.html");
 
-        emailService.envoyerCourriel(emailDestinataire, sujet, contenu);
+        contenu = remplacerVariables(contenu, reservation);
+
+        emailService.envoyerCourriel(
+                reservation.getPassager().getEmail(),
+                "Réservation annulée",
+                contenu);
     }
 
     /**
-     * Génère le contenu du courriel d'acceptation d'une réservation.
+     * Envoie un courriel lorsqu'une annonce liée à une réservation est
+     * modifiée.
      *
      * @param reservation réservation concernée
-     * @return contenu du courriel
      */
-    private String templateReservationAcceptee(Reservation reservation) {
-        return "Bonjour " + reservation.getPassager().getPrenom() + ",\n\n"
-                + "Votre réservation pour le trajet "
-                + reservation.getAnnonce().getLieuDepart()
-                + " vers "
-                + reservation.getAnnonce().getLieuArrivee()
-                + " a été acceptée.\n\n"
-                + "Merci d'utiliser GoRide.";
+    @Async
+    public void envoyerEmailAnnonceModifiee(Reservation reservation) {
+        String contenu = chargerTemplate(
+                "templates/courriels/gabarit-alerte-modification.html");
+
+        contenu = remplacerVariables(contenu, reservation);
+
+        emailService.envoyerCourriel(
+                reservation.getPassager().getEmail(),
+                "Annonce modifiée",
+                contenu);
     }
 
     /**
-     * Génère le contenu du courriel de refus d'une réservation.
+     * Envoie un courriel lorsqu'une annonce liée à une réservation est
+     * supprimée.
      *
      * @param reservation réservation concernée
-     * @return contenu du courriel
      */
-    private String templateReservationRefusee(Reservation reservation) {
-        return "Bonjour " + reservation.getPassager().getPrenom() + ",\n\n"
-                + "Votre réservation pour le trajet "
-                + reservation.getAnnonce().getLieuDepart()
-                + " vers "
-                + reservation.getAnnonce().getLieuArrivee()
-                + " a été refusée.\n\n"
-                + "Veuillez consulter d'autres trajets sur GoRide.";
+    @Async
+    public void envoyerEmailAnnonceSupprimee(Reservation reservation) {
+        String contenu = chargerTemplate(
+                "templates/courriels/gabarit-alerte-suppression.html");
+
+        contenu = remplacerVariables(contenu, reservation)
+                .replace("{{lienRecherche}}",
+                        "http://localhost:4200/rechercher");
+
+        emailService.envoyerCourriel(
+                reservation.getPassager().getEmail(),
+                "Annonce supprimée",
+                contenu);
+    }
+    
+    /**
+     * Envoie un courriel lorsqu'un passager annule une reservation.
+     * 
+     *
+     * @param reservation réservation concernée
+     */
+    @Async
+    public void envoyerEmailReservationAnnuleeConducteur(Reservation reservation) {
+
+        String contenu = chargerTemplate(
+                "templates/courriels/gabarit-annulation-conducteur.html");
+
+        contenu = remplacerVariables(contenu, reservation);
+
+        emailService.envoyerCourriel(
+                reservation.getAnnonce().getConducteur().getEmail(),
+                "Un passager a annulé sa réservation",
+                contenu);
     }
 
     /**
-     * Génère le contenu du courriel d'annulation d'une réservation.
+     * Remplace les variables d'un template HTML avec les données d'une
+     * réservation.
      *
+     * @param template template HTML
      * @param reservation réservation concernée
-     * @return contenu du courriel
+     * @return template complété
      */
-    private String templateReservationAnnulee(Reservation reservation) {
-        return "Bonjour " + reservation.getPassager().getPrenom() + ",\n\n"
-                + "Votre réservation pour le trajet "
-                + reservation.getAnnonce().getLieuDepart()
-                + " vers "
-                + reservation.getAnnonce().getLieuArrivee()
-                + " a été annulée.\n\n"
-                + "Merci de votre compréhension.";
+    private String remplacerVariables(
+            String template,
+            Reservation reservation) {
+
+        return template
+                .replace("{{prenom}}",
+                        reservation.getPassager().getPrenom())
+                .replace("{{depart}}",
+                        reservation.getAnnonce().getLieuDepart())
+                .replace("{{arrivee}}",
+                        reservation.getAnnonce().getLieuArrivee())
+                .replace("{{dateDepart}}",
+                        reservation.getAnnonce().getDateHeureDepart()
+                                .format(FORMAT_DATE))
+                .replace("{{nombrePlaces}}",
+                        String.valueOf(reservation.getNombrePlaces()))
+                .replace("{{prixParPlace}}",
+                        String.valueOf(
+                                reservation.getAnnonce().getPrixParPlace()))
+                .replace("{{lienReservations}}",
+                        "http://localhost:4200/reservations");
+    }
+
+    /**
+     * Charge un template HTML depuis les ressources.
+     *
+     * @param chemin chemin du template
+     * @return contenu du template
+     */
+    private String chargerTemplate(String chemin) {
+        try (InputStream inputStream = getClass()
+                .getClassLoader()
+                .getResourceAsStream(chemin)) {
+
+            if (inputStream == null) {
+                throw new RuntimeException(
+                        "Template introuvable : " + chemin);
+            }
+
+            return new String(
+                    inputStream.readAllBytes(),
+                    StandardCharsets.UTF_8);
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Erreur lors du chargement du template : " + chemin,
+                    e);
+        }
     }
 }

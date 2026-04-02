@@ -1,7 +1,7 @@
 import { HttpClient, HttpStatusCode } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Inscription } from '../models/authentification.model';
-import { environnement } from '../../../environnements/environnements';
+import { environnement } from '../../../environnements/environnement';
 import { tap } from 'rxjs/internal/operators/tap';
 import { Observable } from 'rxjs';
 

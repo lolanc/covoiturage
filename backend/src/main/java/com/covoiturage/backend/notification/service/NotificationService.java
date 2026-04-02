@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.covoiturage.backend.annonce.model.Annonce;
 import com.covoiturage.backend.notification.model.Notification;
 import com.covoiturage.backend.notification.repository.NotificationRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
@@ -128,6 +129,84 @@ public class NotificationService {
                 titre,
                 message,
                 "RESERVATION_ANNULEE");
+    }
+
+    /**
+     * Crée une notification lorsqu'une annonce liée à une réservation est
+     * modifiée.
+     *
+     * @param utilisateur utilisateur à notifier
+     * @param annonce annonce modifiée
+     * @return notification sauvegardée
+     */
+    @Transactional
+    public Notification creerNotificationAnnonceModifiee(
+            Utilisateur utilisateur,
+            Annonce annonce) {
+
+        String titre = "Annonce modifiée";
+        String message = "Le trajet "
+                + annonce.getLieuDepart()
+                + " vers "
+                + annonce.getLieuArrivee()
+                + " a été modifié.";
+
+        return creerNotification(
+                utilisateur,
+                titre,
+                message,
+                "ANNONCE_MODIFIEE");
+    }
+
+    /**
+     * Crée une notification lorsqu'une annonce liée à une réservation est
+     * supprimée.
+     *
+     * @param utilisateur utilisateur à notifier
+     * @param annonce annonce supprimée
+     * @return notification sauvegardée
+     */
+    @Transactional
+    public Notification creerNotificationAnnonceSupprimee(
+            Utilisateur utilisateur,
+            Annonce annonce) {
+
+        String titre = "Annonce supprimée";
+        String message = "Le trajet "
+                + annonce.getLieuDepart()
+                + " vers "
+                + annonce.getLieuArrivee()
+                + " a été supprimé.";
+
+        return creerNotification(
+                utilisateur,
+                titre,
+                message,
+                "ANNONCE_SUPPRIMEE");
+    }
+
+    /**
+     * Crée une notification lorsqu'une réservation est annulée par un passager.
+     *
+     * @param reservation réservation annulée
+     * @return notification sauvegardée
+     */
+    @Transactional
+    public Notification creerNotificationReservationAnnuleeConducteur(
+            Reservation reservation) {
+
+        String titre = "Réservation annulée";
+        String message = "Un passager a annulé sa réservation pour le trajet "
+                + reservation.getAnnonce().getLieuDepart()
+                + " vers "
+                + reservation.getAnnonce().getLieuArrivee()
+                + ".";
+
+        return creerNotification(
+                reservation.getAnnonce().getConducteur(),
+                titre,
+                message,
+                "RESERVATION_ANNULEE_CONDUCTEUR");
     }
 
     /**

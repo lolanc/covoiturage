@@ -1,1 +1,34 @@
-<p>message-formulaire-component works!</p>
+<div class="formulaire-message">
+  <h2>Envoyer un message</h2>
+
+  <div *ngIf="messageSucces" class="succes">
+    {{ messageSucces }}
+  </div>
+
+  <div *ngIf="messageErreur" class="erreur">
+    {{ messageErreur }}
+  </div>
+
+  <label for="destinataire">ID du destinataire</label>
+  <input
+    id="destinataire"
+    type="number"
+    [(ngModel)]="message.destinataireId"
+    name="destinataireId"
+  />
+
+  <label for="sujet">Sujet</label>
+  <input id="sujet" type="text" [(ngModel)]="message.sujet" name="sujet" />
+
+  <label for="contenu">Contenu</label>
+  <textarea
+    id="contenu"
+    rows="5"
+    [(ngModel)]="message.contenu"
+    name="contenu"
+  ></textarea>
+
+  <button type="button" (click)="envoyerMessage()" [disabled]="enCours">
+    {{ enCours ? 'Envoi...' : 'Envoyer' }}
+  </button>
+</div>
