@@ -127,7 +127,7 @@ export class ProfilPageComponent implements OnInit {
               this.afficherNotification('erreur', 
                 'Erreur serveur, veuillez réessayer plus tard.');
             }
-      }
+          }
         });
     } else {
       this.estModifiable = true;
