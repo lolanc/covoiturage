@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { HeaderComponent } from '../../../header-component/header-component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -24,19 +24,22 @@ interface Erreurs {
   styleUrl: './profil-page-component.css',
 })
 export class ProfilPageComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly authentificationService = inject(AuthentificationService);
+
   utilisateur: Utilisateur | null = null;
   utilisateurModifie: Partial<Utilisateur> = {};
-  estModifiable: boolean = false;
+  estModifiable = false;
   notification: Notification | null = null;
   erreurs: Erreurs = {};
 
   private readonly REGEX_COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   private timeoutNotification: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(
-    private readonly router: Router,
-    private readonly authentificationService: AuthentificationService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.authentificationService.getUserDetails().subscribe({
@@ -92,17 +95,19 @@ export class ProfilPageComponent implements OnInit {
   modifierProfil() {
     if (this.estModifiable) {
       if (!this.valider()) {
-        this.afficherNotification('erreur', 'Veuillez corriger les champs en erreur.');
+        this.afficherNotification('erreur',
+            'Veuillez corriger les champs en erreur.');
         return;
       }
 
-      this.authentificationService.updateProfil(this.utilisateurModifie).subscribe({
-        next: (userMisAJour: Utilisateur) => {
-          this.utilisateur = userMisAJour;
-          this.utilisateurModifie = { ...userMisAJour };
-          this.estModifiable = false;
-          this.erreurs = {};
-          this.afficherNotification('succes', 'Profil mis à jour avec succès.');
+      this.authentificationService.updateProfil(this.utilisateurModifie)
+        .subscribe({
+          next: (userMisAJour: Utilisateur) => {
+            this.utilisateur = userMisAJour;
+            this.utilisateurModifie = { ...userMisAJour };
+            this.estModifiable = false;
+            this.erreurs = {};
+            this.afficherNotification('succes', 'Profil mis à jour avec succès.');
         },
       error: (err) => {
         if (err.status === 409) {

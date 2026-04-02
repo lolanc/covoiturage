@@ -1,5 +1,5 @@
 import { HttpClient, HttpStatusCode } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Inscription } from '../models/authentification.model';
 import { environnement } from '../../../environnements/environnements';
 import { tap } from 'rxjs/internal/operators/tap';
@@ -17,6 +17,8 @@ export interface Utilisateur {
   providedIn: 'root',
 })
 export class AuthentificationService {
+  private readonly http = inject(HttpClient);
+
   private isBrowser(): boolean {
     return typeof localStorage !== 'undefined';
   }
@@ -26,7 +28,10 @@ export class AuthentificationService {
   }
   private readonly TOKEN_KEY = 'auth_token';
 
-  constructor(private readonly http: HttpClient) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   private nettoyerTokenLocal(): void {
     if (typeof localStorage === 'undefined') {
@@ -85,10 +90,10 @@ export class AuthentificationService {
   }
 
   updateProfil(data: Partial<Utilisateur>): Observable<Utilisateur> {
-  return this.http.put<Utilisateur>(
-    `${environnement.backendUrl}/api/auth/me`,
-    data,
-    { withCredentials: true },
-  );
-}
+    return this.http.put<Utilisateur>(
+      `${environnement.backendUrl}/api/auth/me`,
+      data,
+      { withCredentials: true },
+    );
+  }
 }
