@@ -1,0 +1,17 @@
+<h2>Notifications</h2>
+
+<p>Non lues : {{ nombreNonLues }}</p>
+
+<div *ngIf="notifications.length === 0">Aucune notification.</div>
+
+<div *ngFor="let notification of notifications" class="notification-card">
+  <h4>{{ notification.titre }}</h4>
+  <p>{{ notification.message }}</p>
+  <small>{{ notification.dateHeureCreation }}</small>
+
+  <div *ngIf="!notification.lue">
+    <button (click)="marquerCommeLue(notification.id)">
+      Marquer comme lue
+    </button>
+  </div>
+</div>

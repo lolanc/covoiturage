@@ -13,6 +13,7 @@ import { GererAnnonceComponent } from './annonce/composants-presentation/gerer-a
 import { authentificationGuard } from './guards/authentification-guard';
 import { inviteGuard } from './guards/invite-guard';
 import { ProfilPageComponent } from './utilisateur/composants-intelligents/profil-page-component/profil-page-component';
+import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -36,6 +37,11 @@ export const routes: Routes = [
   {
     path: 'reservations',
     component: ReservationComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'notifications',
+    component: NotificationPageComponent,
     canActivate: [authentificationGuard],
   },
   {
