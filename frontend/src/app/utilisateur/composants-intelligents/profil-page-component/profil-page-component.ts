@@ -96,7 +96,7 @@ export class ProfilPageComponent implements OnInit {
     if (this.estModifiable) {
       if (!this.valider()) {
         this.afficherNotification('erreur',
-              'Veuillez corriger les champs en erreur.');
+          'Veuillez corriger les champs en erreur.');
         return;
       }
 
@@ -108,7 +108,7 @@ export class ProfilPageComponent implements OnInit {
             this.estModifiable = false;
             this.erreurs = {};
             this.afficherNotification('succes',
-                  'Profil mis à jour avec succès.');
+              'Profil mis à jour avec succès.');
           },
           error: (err) => {
             if (err.status === 409) {
@@ -120,13 +120,15 @@ export class ProfilPageComponent implements OnInit {
                     'Les données envoyées sont invalides.';
               this.afficherNotification('erreur', message);
             } else if (err.status === 401) {
-              this.afficherNotification('erreur', 'Session expirée, veuillez vous reconnecter.');
+              this.afficherNotification('erreur', 
+                'Session expirée, veuillez vous reconnecter.');
               this.router.navigate(['/connexion']);
             } else {
-              this.afficherNotification('erreur', 'Erreur serveur, veuillez réessayer plus tard.');
+              this.afficherNotification('erreur', 
+                'Erreur serveur, veuillez réessayer plus tard.');
             }
       }
-      });
+        });
     } else {
       this.estModifiable = true;
       this.notification = null;
