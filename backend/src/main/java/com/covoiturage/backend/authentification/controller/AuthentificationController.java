@@ -7,6 +7,7 @@ import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.ReponseUtilisateur;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
+import com.covoiturage.backend.authentification.model.RequeteModificationProfil;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
@@ -21,6 +22,7 @@ import java.security.Principal;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -100,6 +102,24 @@ public class AuthentificationController {
         String courriel = UtilitaireAuthentification
             .extraireCourrielAuthentifie(principal);
         Utilisateur utilisateur = utilisateurService.findByEmail(courriel);
+
+        return ResponseEntity.ok(new ReponseUtilisateur(
+        utilisateur.getId(),
+        utilisateur.getPrenom(),
+        utilisateur.getNom(),
+        utilisateur.getEmail(),
+        utilisateur.getNomUtilisateur()
+    ));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<ReponseUtilisateur> modifierProfil(
+        @RequestBody RequeteModificationProfil requete,
+        Principal principal) {
+        String courriel = UtilitaireAuthentification
+            .extraireCourrielAuthentifie(principal);
+
+        Utilisateur utilisateur = utilisateurService.modifierProfil(courriel, requete);
 
         return ResponseEntity.ok(new ReponseUtilisateur(
         utilisateur.getId(),

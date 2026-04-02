@@ -83,4 +83,12 @@ export class AuthentificationService {
       { withCredentials: true },
     );
   }
+
+  updateProfil(data: Partial<Utilisateur>): Observable<Utilisateur> {
+  return this.http.put<Utilisateur>(
+    `${environnement.backendUrl}/api/auth/me`,
+    data,
+    { withCredentials: true },
+  );
+}
 }
