@@ -6,7 +6,7 @@ import {
 } from '../models/authentification.model';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { environnement } from '../../../environnements/environnements';
+import { environnement } from '../../../environnements/environnement';
 import { tap } from 'rxjs/internal/operators/tap';
 import { Observable } from 'rxjs';
 export interface Utilisateur {

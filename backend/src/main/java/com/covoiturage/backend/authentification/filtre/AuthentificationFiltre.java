@@ -54,6 +54,8 @@ public class AuthentificationFiltre extends OncePerRequestFilter {
             || path.startsWith("/api/auth/recuperer-lien-reinitialisation")
             || path.startsWith("/api/auth/reinitialiser-mot-de-passe")
             || path.startsWith("/api/annonces/recherche")
+            || path.startsWith("/api/messagerie")
+            || path.startsWith("/api/reservations")
             || estListePubliqueAnnonces;
 
     }

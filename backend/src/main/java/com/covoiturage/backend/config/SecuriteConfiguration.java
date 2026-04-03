@@ -34,7 +34,8 @@ public class SecuriteConfiguration {
         HttpSecurity http,
         AuthentificationFiltre authentificationFiltre) throws Exception {
 
-        http.csrf(csrf -> csrf.disable())
+        http
+            .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(request -> {
                 var config = new CorsConfiguration();
                 config.setAllowedOrigins(List.of("http://localhost:4200"));
@@ -53,6 +54,9 @@ public class SecuriteConfiguration {
                 .requestMatchers(HttpMethod.GET,
                     "/api/annonces",
                     "/api/annonces/recherche")
+                .permitAll()
+                .requestMatchers("/api/messagerie/**").permitAll()
+                .requestMatchers("/api/reservations/**")
                 .permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(
