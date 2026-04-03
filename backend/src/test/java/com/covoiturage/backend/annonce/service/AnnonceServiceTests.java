@@ -33,11 +33,17 @@ import com.covoiturage.backend.messagerie.service.MessagerieService;
 import com.covoiturage.backend.notification.service.NotificationService;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.reservation.repository.ReservationRepository;
-import com.covoiturage.backend.reservation.service.ReservationService;
 import com.covoiturage.backend.trajet.repository.TrajetRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
+/**
+ * Tests unitaires du service des annonces.
+ *
+ * Cette classe vérifie les principales fonctionnalités du
+ * {@link AnnonceService}, notamment la création, la recherche,
+ * la suppression, la modification et la consultation des annonces.
+ */
 @ExtendWith(MockitoExtension.class)
 class AnnonceServiceTests {
 
@@ -73,6 +79,9 @@ class AnnonceServiceTests {
         private static final int QUATRE_PLACES = 4;
         private static final double PRIX_25 = 25.0;
 
+        /**
+         * Initialise les objets communs utilisés dans les tests.
+         */
         @BeforeEach
         void setUp() {
                 olivierDesjardins = new Utilisateur();
@@ -82,6 +91,9 @@ class AnnonceServiceTests {
                 olivierDesjardins.setId(1L);
         }
 
+        /**
+         * Vérifie qu'une annonce valide est créée et sauvegardée avec succès.
+         */
         @Test
         void testCreerAnnonceSucces() {
                 when(utilisateurRepositoryMock.findByEmail(EMAIL_OLIVIER))
@@ -104,6 +116,10 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock).save(annonce);
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsque le lieu de départ
+         * et le lieu d'arrivée sont identiques.
+         */
         @Test
         void testCreerAnnonceLanceExceptionSiLieuxIdentiques() {
                 Annonce annonce = new Annonce();
@@ -120,6 +136,10 @@ class AnnonceServiceTests {
                 verifyNoInteractions(annonceRepositoryMock);
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsqu'un chevauchement de trajets
+         * est détecté pour le conducteur.
+         */
         @Test
         void testCreerAnnonceLanceExceptionSiChevauchement() {
                 when(utilisateurRepositoryMock.findByEmail(EMAIL_OLIVIER))
@@ -143,6 +163,10 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock, never()).save(any(Annonce.class));
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsqu'une annonce est créée
+         * avec une date passée.
+         */
         @Test
         void testCreerAnnonceDatePassee() {
                 Annonce annonce = new Annonce();
@@ -158,6 +182,10 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock, never()).save(any());
         }
 
+        /**
+         * Vérifie à nouveau qu'une exception est levée lorsque les lieux
+         * de départ et d'arrivée sont identiques.
+         */
         @Test
         void testLieuxIdentiques() {
                 Annonce annonce = new Annonce();
@@ -173,6 +201,9 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock, never()).save(any());
         }
 
+        /**
+         * Vérifie que toutes les annonces sont correctement récupérées.
+         */
         @Test
         void testGetAll() {
                 List<Annonce> mockAnnonces = Arrays.asList(new Annonce(), new Annonce());
@@ -185,6 +216,25 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock).findAll();
         }
 
+        /**
+         * Vérifie que la récupération de toutes les annonces retourne
+         * une liste vide lorsqu'aucune annonce n'existe.
+         */
+        @Test
+        void testGetAllVide() {
+                when(annonceRepositoryMock.findAll()).thenReturn(List.of());
+
+                List<Annonce> result = annonceService.getAll();
+
+                assertNotNull(result);
+                assertEquals(0, result.size());
+                verify(annonceRepositoryMock).findAll();
+        }
+
+        /**
+         * Vérifie que les annonces d'un conducteur donné sont correctement
+         * récupérées.
+         */
         @Test
         void testGetAnnoncesDuConducteur() {
                 List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
@@ -198,6 +248,25 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock).findByConducteurId(1L);
         }
 
+        /**
+         * Vérifie que la récupération des annonces d'un conducteur retourne
+         * une liste vide lorsqu'aucune annonce n'est trouvée.
+         */
+        @Test
+        void testGetAnnoncesDuConducteurVide() {
+                when(annonceRepositoryMock.findByConducteurId(1L))
+                                .thenReturn(List.of());
+
+                List<Annonce> result = annonceService.getAnnoncesDuConducteur(1L);
+
+                assertNotNull(result);
+                assertEquals(0, result.size());
+                verify(annonceRepositoryMock).findByConducteurId(1L);
+        }
+
+        /**
+         * Vérifie que la recherche d'annonces retourne les résultats attendus.
+         */
         @Test
         void testRechercherAnnonces() {
                 List<Annonce> mockAnnonces = Arrays.asList(new Annonce());
@@ -218,6 +287,31 @@ class AnnonceServiceTests {
                 assertEquals(1, result.size());
         }
 
+        /**
+         * Vérifie que la recherche d'annonces retourne une liste vide
+         * lorsqu'aucun résultat n'est trouvé.
+         */
+        @Test
+        void testRechercherAnnoncesVide() {
+                when(annonceRepositoryMock.rechercherFlexible(
+                                any(String.class),
+                                any(String.class),
+                                any(LocalDateTime.class),
+                                any(LocalDateTime.class)))
+                                .thenReturn(List.of());
+
+                List<Annonce> result = annonceService.rechercherAnnonces(
+                                MONTREAL,
+                                QUEBEC,
+                                LocalDate.now().plusDays(1));
+
+                assertNotNull(result);
+                assertEquals(0, result.size());
+        }
+
+        /**
+         * Vérifie qu'une annonce existante peut être récupérée par son identifiant.
+         */
         @Test
         void testGetAnnonceByIdExiste() {
                 Annonce annonce = new Annonce();
@@ -231,6 +325,10 @@ class AnnonceServiceTests {
                 assertEquals(1L, result.getId());
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsqu'une annonce recherchée
+         * par identifiant n'existe pas.
+         */
         @Test
         void testGetAnnonceByIdNonTrouvee() {
                 when(annonceRepositoryMock.findById(999L)).thenReturn(Optional.empty());
@@ -239,6 +337,10 @@ class AnnonceServiceTests {
                                 () -> annonceService.getAnnonceById(999L));
         }
 
+        /**
+         * Vérifie que la suppression d'une annonce supprime aussi
+         * ses réservations associées.
+         */
         @Test
         void supprimerAnnonceSupprimeReservationsEtAnnonce() {
                 Utilisateur passager = new Utilisateur();
@@ -265,6 +367,22 @@ class AnnonceServiceTests {
                 verify(annonceRepositoryMock).delete(annonce);
         }
 
+        /**
+         * Vérifie qu'une exception est levée lorsque l'annonce à supprimer
+         * n'existe pas.
+         */
+        @Test
+        void supprimerAnnonceLanceExceptionSiAnnonceIntrouvable() {
+                when(annonceRepositoryMock.findById(999L))
+                                .thenReturn(Optional.empty());
+
+                assertThrows(RuntimeException.class,
+                                () -> annonceService.supprimerAnnonce(999L));
+        }
+
+        /**
+         * Vérifie qu'une annonce existante peut être modifiée avec succès.
+         */
         @Test
         void modifierAnnonceSucces() {
                 Annonce annonceExistante = new Annonce();
@@ -290,5 +408,25 @@ class AnnonceServiceTests {
                 annonceService.modifierAnnonce(1L, annonceModifiee);
 
                 verify(annonceRepositoryMock).save(any(Annonce.class));
+        }
+
+        /**
+         * Vérifie qu'une exception est levée lorsque l'annonce à modifier
+         * n'existe pas.
+         */
+        @Test
+        void modifierAnnonceLanceExceptionSiAnnonceIntrouvable() {
+                Annonce annonceModifiee = new Annonce();
+                annonceModifiee.setLieuDepart("Montreal");
+                annonceModifiee.setLieuArrivee("Toronto");
+                annonceModifiee.setDateHeureDepart(LocalDateTime.now().plusDays(6));
+                annonceModifiee.setNombrePlacesTotal(4);
+                annonceModifiee.setPrixParPlace(20);
+
+                when(annonceRepositoryMock.findById(999L))
+                                .thenReturn(Optional.empty());
+
+                assertThrows(RuntimeException.class,
+                                () -> annonceService.modifierAnnonce(999L, annonceModifiee));
         }
 }
