@@ -47,7 +47,7 @@ class ReservationRepositoryTest {
     void testFindReservationsEnAttenteParConducteur() {
         // Test avec les données de data.sql
         var result = reservationRepository
-            .findReservationsEnAttenteParConducteur(1L);
+                .findReservationsEnAttenteParConducteur(1L);
         assertThat(result).isNotNull();
     }
 
@@ -59,7 +59,7 @@ class ReservationRepositoryTest {
     @Test
     void testFindReservationsAccepteesParConducteur() {
         var result = reservationRepository
-            .findReservationsAccepteesParConducteur(1L);
+                .findReservationsAccepteesParConducteur(1L);
         assertThat(result).isNotNull();
     }
 
@@ -71,7 +71,7 @@ class ReservationRepositoryTest {
     @Test
     void testCountReservationsEnAttenteParConducteur() {
         long count = reservationRepository
-            .countReservationsEnAttenteParConducteur(1L);
+                .countReservationsEnAttenteParConducteur(1L);
         assertThat(count).isGreaterThanOrEqualTo(0);
     }
 
@@ -83,7 +83,7 @@ class ReservationRepositoryTest {
     @Test
     void testFindReservationsEnAttenteParPassager() {
         var result = reservationRepository
-            .findReservationsEnAttenteParPassager(2L);
+                .findReservationsEnAttenteParPassager(2L);
         assertThat(result).isNotNull();
     }
 
@@ -95,7 +95,7 @@ class ReservationRepositoryTest {
     @Test
     void testFindReservationsAccepteesParPassager() {
         var result = reservationRepository
-            .findReservationsAccepteesParPassager(2L);
+                .findReservationsAccepteesParPassager(2L);
         assertThat(result).isNotNull();
     }
 }
