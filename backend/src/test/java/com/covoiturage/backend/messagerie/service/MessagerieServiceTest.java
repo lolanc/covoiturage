@@ -159,4 +159,17 @@ class MessagerieServiceTest {
 
         assertThrows(RuntimeException.class, () -> messagerieService.envoyerEmailReservationAcceptee(reservationVide));
     }
+
+    /**
+     * Vérifie qu'une exception est levée lorsque le passager
+     * est absent de la réservation.
+     */
+    @Test
+    void testEnvoyerEmailReservationAccepteeSansPassager() {
+        Reservation reservationSansPassager = new Reservation();
+        reservationSansPassager.setAnnonce(annonce);
+
+        assertThrows(RuntimeException.class, () -> messagerieService
+                .envoyerEmailReservationAcceptee(reservationSansPassager));
+    }
 }
