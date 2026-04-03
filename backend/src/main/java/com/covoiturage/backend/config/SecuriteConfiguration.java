@@ -44,12 +44,15 @@ public class SecuriteConfiguration {
                     return config;
                 }))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/auth/inscrire",
+                        "/api/auth/connexion", "/api/auth/deconnexion").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+                    .requestMatchers(HttpMethod.PUT, "/api/auth/me").authenticated()
                     .requestMatchers(HttpMethod.GET,
-                        "/api/annonces",
-                        "/api/annonces/recherche").permitAll()
-                        .anyRequest().authenticated())
+                    "/api/annonces",
+                    "/api/annonces/recherche").permitAll()
+                    .anyRequest().authenticated())
                 .addFilterBefore(
                         authentificationFiltre,
                         UsernamePasswordAuthenticationFilter.class);

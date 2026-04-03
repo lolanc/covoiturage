@@ -19,6 +19,7 @@ export interface Utilisateur {
 })
 export class AuthentificationService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
 
   private isBrowser(): boolean {
     return isPlatformBrowser(this.platformId);
@@ -31,7 +32,10 @@ export class AuthentificationService {
 
   private readonly TOKEN_KEY = 'auth_token';
 
-  constructor(private readonly http: HttpClient) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   private nettoyerTokenLocal(): void {
     if (!this.isBrowser()) {
@@ -85,6 +89,14 @@ export class AuthentificationService {
   getUserDetails(): Observable<Utilisateur> {
     return this.http.get<Utilisateur>(
       `${environnement.backendUrl}/api/auth/me`,
+      { withCredentials: true },
+    );
+  }
+
+  updateProfil(data: Partial<Utilisateur>): Observable<Utilisateur> {
+    return this.http.put<Utilisateur>(
+      `${environnement.backendUrl}/api/auth/me`,
+      data,
       { withCredentials: true },
     );
   }

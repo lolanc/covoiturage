@@ -2,99 +2,107 @@
 
 <div class="profil-page-container">
   <a href="/" class="lien-retour">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="m12 19-7-7 7-7" />
       <path d="M19 12H5" />
     </svg>
     Retour à l'accueil
   </a>
 
+
+
   <div class="profile-header-card">
     <div class="profile-banner"></div>
-
     <div class="profile-identity">
-        <!--Avatar / Photo de profil-->
       <div class="profile-avatar">
-        <span
-          >{{ utilisateur?.prenom?.charAt(0)
-          }}{{ utilisateur?.nom?.charAt(0) }}</span
-        >
+        <span>{{ utilisateur?.prenom?.charAt(0) }}{{ utilisateur?.nom?.charAt(0) }}</span>
       </div>
       <div class="profile-main-info">
         <h2>Mon profil</h2>
         <p>Vos informations personnelles</p>
       </div>
 
-      <button
-        class="modify-btn main-btn"
-        type="button"
-        (click)="modifierProfil()"
-      ><svg class="modify-btn-icon" width="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1l1-4l9.5-9.5z"/></g></svg>
+      <button *ngIf="estModifiable" class="cancel-btn" type="button" (click)="annuler()">
+        Annuler
+      </button>
+
+      <button class="modify-btn main-btn" type="button" (click)="modifierProfil()">
+        <svg class="modify-btn-icon" width="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1l1-4l9.5-9.5z"/>
+          </g>
+        </svg>
         {{ estModifiable ? 'Sauvegarder' : 'Modifier mes informations' }}
       </button>
+
+      <!-- Notifications -->
+  <div *ngIf="notification" class="notification" [ngClass]="notification.type">
+    <svg *ngIf="notification.type === 'erreur'" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <svg *ngIf="notification.type === 'succes'" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+    {{ notification.message }}
+  </div>
     </div>
   </div>
-    <!--Nom d'utilisateur-->
+
   <div class="profile-sections">
-    <div class="profile-field">
+    <!-- Nom d'utilisateur -->
+    <div class="profile-field" [class.champ-erreur]="erreurs.nomUtilisateur">
       <div class="field-left">
         <label for="utilisateur_id">Nom d'utilisateur</label>
         <input
           id="utilisateur_id"
           type="text"
           name="utilisateur_id"
-          [value]="utilisateur?.nomUtilisateur"
+          [(ngModel)]="utilisateurModifie.nomUtilisateur"
           [disabled]="!estModifiable"
         />
+        <span *ngIf="erreurs.nomUtilisateur" class="message-erreur">{{ erreurs.nomUtilisateur }}</span>
       </div>
     </div>
-    <!--Prenom-->
-    <div class="profile-field">
+
+    <!-- Prénom -->
+    <div class="profile-field" [class.champ-erreur]="erreurs.prenom">
       <div class="field-left">
         <label for="prenom">Prénom</label>
         <input
           id="prenom"
           type="text"
           name="prenom"
-          [value]="utilisateur?.prenom"
+          [(ngModel)]="utilisateurModifie.prenom"
           [disabled]="!estModifiable"
         />
+        <span *ngIf="erreurs.prenom" class="message-erreur">{{ erreurs.prenom }}</span>
       </div>
     </div>
-    <!--Nom-->
-    <div class="profile-field">
+
+    <!-- Nom -->
+    <div class="profile-field" [class.champ-erreur]="erreurs.nom">
       <div class="field-left">
         <label for="nom">Nom</label>
         <input
           id="nom"
           type="text"
           name="nom"
-          [value]="utilisateur?.nom"
+          [(ngModel)]="utilisateurModifie.nom"
           [disabled]="!estModifiable"
         />
+        <span *ngIf="erreurs.nom" class="message-erreur">{{ erreurs.nom }}</span>
       </div>
     </div>
-    <!--Courriel-->
-    <div class="profile-field">
+
+    <!-- Courriel -->
+    <div class="profile-field" [class.champ-erreur]="erreurs.courriel">
       <div class="field-left">
         <label for="courriel">Adresse courriel</label>
         <input
           id="courriel"
           type="email"
           name="courriel"
-          [value]="utilisateur?.courriel"
+          [(ngModel)]="utilisateurModifie.courriel"
           [disabled]="!estModifiable"
         />
+        <span *ngIf="erreurs.courriel" class="message-erreur">{{ erreurs.courriel }}</span>
       </div>
     </div>
   </div>
