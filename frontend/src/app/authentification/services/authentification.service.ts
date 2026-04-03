@@ -2,13 +2,13 @@ import { HttpClient, HttpStatusCode } from '@angular/common/http';
 import {
   Inscription,
   Reinitialisation,
+  ReinitialisationMdp,
 } from '../models/authentification.model';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environnement } from '../../../environnements/environnements';
 import { tap } from 'rxjs/internal/operators/tap';
 import { Observable } from 'rxjs';
-
 export interface Utilisateur {
   id: number;
   prenom: string;
@@ -107,6 +107,17 @@ export class AuthentificationService {
       `${environnement.backendUrl}/api/auth/me`,
       data,
       { withCredentials: true },
+    );
+  }
+
+  reinitialiserMotDePasse(
+    donneesReinitialisation: ReinitialisationMdp,
+    token: string | null,
+  ): any {
+    return this.http.post<HttpStatusCode>(
+      `${environnement.backendUrl}/api/auth/reinitialiser-mot-de-passe` +
+        `?token=${token}`,
+      donneesReinitialisation,
     );
   }
 }

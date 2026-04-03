@@ -13,3 +13,8 @@ export interface Connexion {
 export interface Reinitialisation {
   courriel: string;
 }
+
+export interface ReinitialisationMdp {
+  nouveauMotDePasse: string;
+  confirmationMotDePasse: string;
+}

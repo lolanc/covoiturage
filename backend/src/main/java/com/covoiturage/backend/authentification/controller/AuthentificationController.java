@@ -13,6 +13,7 @@ import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -140,5 +142,17 @@ public class AuthentificationController {
             utilisateur.getNom(),
             utilisateur.getEmail(),
             utilisateur.getNomUtilisateur()));
+    }
+
+    @PostMapping("/reinitialiser-mot-de-passe")
+    public ResponseEntity<Void> reinitialiserMotDePasse(
+        @RequestBody
+        RequeteReinitialisationMdp requete,
+        @RequestParam("token")
+        String token) {
+        System.out.println("Token de réinitialisation:" + token);
+        authentificationService
+            .reinitialiserMotDePasse(requete, token);
+        return ResponseEntity.ok().build();
     }
 }

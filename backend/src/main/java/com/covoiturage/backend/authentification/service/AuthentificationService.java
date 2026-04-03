@@ -5,12 +5,17 @@ import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
 import com.covoiturage.backend.authentification.model.RequeteReinitialisation;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp;
 import com.covoiturage.backend.authentification.repository.ReinitialisationRepository;
 import com.covoiturage.backend.config.SecuriteConfiguration;
+import com.covoiturage.backend.exception.ConfirmationMotDePasseException;
 import com.covoiturage.backend.exception.CourrielExistantException;
 import com.covoiturage.backend.exception.NomUtilisateurExistantException;
+import com.covoiturage.backend.exception.TokenInvalideException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
+
+import ch.qos.logback.core.subst.Token;
 
 import org.springframework.stereotype.Service;
 
@@ -115,6 +120,32 @@ public class AuthentificationService {
 
         reinitialisationRepository.save(jetonUtilisateur);
         return token;
+    }
+
+    public void reinitialiserMotDePasse(RequeteReinitialisationMdp requete,
+        String token) {
+
+        Reinitialisation reinitialisation = reinitialisationRepository
+            .findByToken(token);
+        if (reinitialisation == null) {
+            throw new TokenInvalideException();
+        } else if (reinitialisation.getDateExpiration()
+            .isBefore(LocalDateTime.now())) {
+            reinitialisationRepository.delete(reinitialisation);
+            throw new TokenInvalideException();
+        }
+
+        if (!requete.getMotDePasse()
+            .equals(requete.getConfirmationMotDePasse())) {
+            throw new ConfirmationMotDePasseException();
+        }
+
+        Utilisateur utilisateur = reinitialisation.getUtilisateur();
+        utilisateur.setMotDePasse(
+            securiteConfiguration.encoderMotDePasse()
+                .encode(requete.getMotDePasse()));
+        utilisateurRepository.save(utilisateur);
+        reinitialisationRepository.delete(reinitialisation);
     }
 
 }

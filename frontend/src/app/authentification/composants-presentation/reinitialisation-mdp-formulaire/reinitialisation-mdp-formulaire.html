@@ -1,1 +1,72 @@
-<p>reinitialisation-mdp-formulaire works!</p>
+<div class="conteneur-reinitialisation">
+  <div class="carte-formulaire">
+    <div class="entete">
+      <h1 class="titre">Nouveau mot de passe</h1>
+      <p class="sous-titre">
+        Choisissez un mot de passe robuste pour sécuriser votre accès GoRide.
+      </p>
+    </div>
+
+    <form (submit)="reinitialiser($event)" class="formulaire">
+      <div class="groupe-champ">
+        <label for="nouveauMotDePasse" class="etiquette"
+          >Nouveau mot de passe</label
+        >
+        <div class="entree-avec-icone">
+          <lucide-icon name="lock" class="icone"></lucide-icon>
+          <input
+            type="password"
+            id="nouveauMotDePasse"
+            name="nouveauMotDePasse"
+            [(ngModel)]="nouveauMotDePasse"
+            placeholder="••••••••"
+            required
+            class="entree-texte"
+          />
+        </div>
+      </div>
+
+      <div class="groupe-champ">
+        <label for="confirmationMotDePasse" class="etiquette"
+          >Confirmez le mot de passe</label
+        >
+        <div class="entree-avec-icone">
+          <lucide-icon name="lock" class="icone"></lucide-icon>
+          <input
+            type="password"
+            id="confirmationMotDePasse"
+            name="confirmationMotDePasse"
+            [(ngModel)]="confirmationMotDePasse"
+            placeholder="••••••••"
+            required
+            class="entree-texte"
+            s
+          />
+        </div>
+      </div>
+
+      <div
+        *ngIf="
+          nouveauMotDePasse &&
+          confirmationMotDePasse &&
+          nouveauMotDePasse !== confirmationMotDePasse
+        "
+        class="message-erreur"
+      >
+        Les mots de passe ne correspondent pas.
+      </div>
+
+      <button
+        type="submit"
+        class="bouton-principal"
+        [disabled]="
+          !nouveauMotDePasse ||
+          !confirmationMotDePasse ||
+          nouveauMotDePasse !== confirmationMotDePasse
+        "
+      >
+        Mettre à jour le mot de passe
+      </button>
+    </form>
+  </div>
+</div>

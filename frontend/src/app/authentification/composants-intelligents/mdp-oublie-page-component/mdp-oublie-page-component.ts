@@ -17,11 +17,6 @@ export class MdpOubliePageComponent {
   @Input() recuperation: Reinitialisation = { courriel: '' };
 
   recupererMotDePasse(reinitialisation: Reinitialisation) {
-    console.log(
-      'dans le composant mdp-oublie-page-component, courriel reçu :',
-      reinitialisation.courriel,
-    );
-
     this.authentificationService
       .demanderLienRecuperation(reinitialisation)
       .subscribe();

@@ -35,6 +35,7 @@ import {
   X,
   Send,
   Mail,
+  Lock,
 } from 'lucide-angular';
 import {
   provideClientHydration,
@@ -81,6 +82,7 @@ export const appConfig: ApplicationConfig = {
         X,
         Send,
         Mail,
+        Lock,
       }),
     ),
   ],
