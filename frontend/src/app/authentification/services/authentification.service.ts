@@ -1,5 +1,6 @@
 import { HttpClient, HttpStatusCode } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Inscription } from '../models/authentification.model';
 import { environnement } from '../../../environnements/environnements';
 import { tap } from 'rxjs/internal/operators/tap';
@@ -17,15 +18,18 @@ export interface Utilisateur {
   providedIn: 'root',
 })
 export class AuthentificationService {
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly http = inject(HttpClient);
 
   private isBrowser(): boolean {
-    return typeof localStorage !== 'undefined';
+    return isPlatformBrowser(this.platformId);
   }
+
   estConnecte(): boolean {
     if (!this.isBrowser()) return false;
     return !!localStorage.getItem(this.TOKEN_KEY);
   }
+
   private readonly TOKEN_KEY = 'auth_token';
 
   /** Inserted by Angular inject() migration for backwards compatibility */
@@ -34,7 +38,7 @@ export class AuthentificationService {
   constructor() {}
 
   private nettoyerTokenLocal(): void {
-    if (typeof localStorage === 'undefined') {
+    if (!this.isBrowser()) {
       return;
     }
 

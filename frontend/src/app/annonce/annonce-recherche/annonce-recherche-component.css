@@ -299,7 +299,7 @@ button:active {
   cursor: pointer;
   background: var(--color-primary-hover);
   transition: var(--transition);
-  transform: var(--btn-hover-lift); 
+  transform: var(--btn-hover-lift);
   transform: translateY(0);
 }
 

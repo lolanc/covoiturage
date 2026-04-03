@@ -5,6 +5,36 @@
   border-bottom: 1px solid #e5e7eb;
 }
 
+:host.visiteur {
+  background: #ea580c;
+  border-bottom-color: #c2410c;
+}
+
+:host.visiteur .bouton-menu-header,
+:host.visiteur .lien-header-simple {
+  color: #1a1a1a;
+}
+
+:host.visiteur .bouton-menu-header:hover,
+:host.visiteur .lien-header-simple:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+:host.visiteur .label-visiteur {
+  color: #000;
+}
+
+:host.visiteur .bouton-menu-header.actif,
+:host.visiteur .lien-header-simple.actif {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+:host.visiteur .bouton-profil-header {
+  background: rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
 .en-tete-principal {
   display: flex;
   align-items: center;
@@ -115,7 +145,6 @@
 }
 
 .bouton-profil-header {
-  width: 3.5rem;
   height: 3.5rem;
   display: flex;
   align-items: center;
@@ -124,12 +153,26 @@
   background: #f3f4f6;
   border: 1px solid #e5e7eb;
   cursor: pointer;
-  padding: 0;
+  padding: 0 0.6rem;
+  width: auto;
+  min-width: 3.5rem;
+  gap: 0.5rem;
   transition: background-color 0.2s ease;
 }
 
-.bouton-profil-header:hover {
-  background: #e5e7eb;
+.initiales-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  user-select: none;
 }
 
 .barre-separation {
@@ -166,6 +209,8 @@
   border-radius: 1.35rem;
   border: 1px solid #e9edf2;
   box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.25);
+  left: auto;
+  right: 0;
 }
 
 .profil-titre {
@@ -433,4 +478,54 @@
   .modale-actions {
     flex-direction: column;
   }
+}
+
+/* ===== PROFIL CONNECTÉ ===== */
+
+.bouton-profil-header.connecte {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+}
+
+.prenom-utilisateur {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.label-visiteur {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+/* Avatar avec badge */
+.avatar-container {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.badge-online {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  background: #22c55e;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+/* Message dans dropdown */
+.profil-bienvenue {
+  font-size: 0.85rem;
+  color: #6b7280;
+  padding: 0.5rem 0.75rem;
+}
+
+/* Hover plus vivant */
+.bouton-profil-header.connecte:hover {
+  background: #dbeafe;
+  transform: scale(1.03);
 }

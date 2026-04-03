@@ -47,7 +47,6 @@ export class AnnonceRechercheComponent implements OnInit {
 
   utilisateurConnecte: Utilisateur | null = null;
   afficherPopupProprietaire: boolean = false;
-
   private readonly recherche$ = new Subject<{
     type: string;
     requete: string;
