@@ -62,6 +62,16 @@ class ReservationServiceTest {
     private Annonce annonce;
     private Reservation reservation;
 
+    @BeforeEach
+    void init() {
+        reservationService = new ReservationService(
+                reservationRepository,
+                annonceRepository,
+                utilisateurRepository,
+                messagerieService,
+                notificationService);
+    }
+
     private static final String MONTREAL = "Montréal";
     private static final String QUEBEC = "Québec";
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
