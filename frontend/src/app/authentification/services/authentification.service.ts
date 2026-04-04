@@ -1,4 +1,4 @@
-import { HttpClient, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpStatusCode } from '@angular/common/http';
 import {
   Inscription,
   Reinitialisation,
@@ -114,10 +114,11 @@ export class AuthentificationService {
     donneesReinitialisation: ReinitialisationMdp,
     token: string | null,
   ): any {
+    const params = new HttpParams().set('token', token || '');
     return this.http.post<HttpStatusCode>(
-      `${environnement.backendUrl}/api/auth/reinitialiser-mot-de-passe` +
-        `?token=${token}`,
+      `${environnement.backendUrl}/api/auth/reinitialiser-mot-de-passe`,
       donneesReinitialisation,
+      { params },
     );
   }
 }

@@ -37,7 +37,7 @@ export const routes: Routes = [
     canActivate: [inviteGuard],
   },
   {
-    path: 'reinitialisation-mot-de-passe',
+    path: 'reinitialiser-mot-de-passe',
     component: ReinitialisationMdpPageComponent,
     canActivate: [inviteGuard],
   },

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Réinitialisation de votre mot de passe - GoRide</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f8f8f8;
+        font-family:
+          system-ui,
+          apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          sans-serif;
+        color: #1a1a1a;
+      }
+      .fond-courriel {
+        width: 100%;
+        background-color: #f8f8f8;
+        padding: 40px 0;
+      }
+      .conteneur {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #eeeeee;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+      .en-tete {
+        padding: 40px 30px 20px 30px;
+        text-align: center;
+      }
+      .logo {
+        font-size: 32px;
+        font-weight: 900;
+        color: #000000;
+        letter-spacing: -1.5px;
+      }
+      .logo span {
+        color: #f24e1e;
+      }
+      .contenu {
+        padding: 0 40px 40px 40px;
+        text-align: center;
+      }
+      .titre {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 24px;
+        color: #000000;
+        letter-spacing: -0.5px;
+      }
+      .message {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #444444;
+        margin-bottom: 30px;
+      }
+      .bouton-conteneur {
+        margin: 35px 0;
+      }
+      .bouton-action {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        padding: 16px 32px;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 800;
+        display: inline-block;
+        letter-spacing: 1px;
+        font-size: 14px;
+      }
+      .pied-de-page {
+        padding: 30px;
+        background-color: #fcfcfc;
+        text-align: center;
+        font-size: 12px;
+        color: #999999;
+        border-top: 1px solid #f0f0f0;
+      }
+      .avertissement {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eeeeee;
+        font-size: 13px;
+        color: #888888;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fond-courriel">
+      <div class="conteneur">
+        <div class="en-tete">
+          <div class="logo">Go<span>Ride</span></div>
+        </div>
+        <div class="contenu">
+          <h1 class="titre">Réinitialisez votre mot de passe</h1>
+          <p class="message">
+            Bonjour {{prenom}},<br /><br />
+            Nous avons reçu une demande de réinitialisation de mot de passe pour
+            votre compte GoRide. Cliquez sur le bouton ci-dessous pour choisir
+            un nouveau mot de passe.
+          </p>
+          <div class="bouton-conteneur">
+            <a href="{{lienReinitialisation}}" class="bouton-action"
+              >Réinitialiser mon mot de passe</a
+            >
+          </div>
+          <div class="avertissement">
+            Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer
+            ce message en toute sécurité. Aucune modification ne sera apportée à
+            votre compte.
+          </div>
+        </div>
+        <div class="pied-de-page">
+          &copy; GoRide - Plateforme de covoiturage
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

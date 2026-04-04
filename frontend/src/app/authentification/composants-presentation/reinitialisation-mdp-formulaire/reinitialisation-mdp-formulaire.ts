@@ -23,7 +23,7 @@ export class ReinitialisationMdpFormulaire {
       this.confirmationMotDePasse === this.nouveauMotDePasse
     ) {
       this.donneesReinitialisation.emit({
-        nouveauMotDePasse: this.nouveauMotDePasse,
+        motDePasse: this.nouveauMotDePasse,
         confirmationMotDePasse: this.confirmationMotDePasse,
       });
     }

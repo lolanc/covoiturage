@@ -12,7 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class ReinitialisationMdpPageComponent {
   @Input() donneesReinitialisation: ReinitialisationMdp = {
-    nouveauMotDePasse: '',
+    motDePasse: '',
     confirmationMotDePasse: '',
   };
 
@@ -24,7 +24,6 @@ export class ReinitialisationMdpPageComponent {
 
   reinitialiserMotDePasse(donneesReinitialisation: ReinitialisationMdp) {
     const token = this.route.snapshot.queryParamMap.get('token');
-    console.log('Token de réinitialisation:', token);
     this.authentificationService
       .reinitialiserMotDePasse(donneesReinitialisation, token)
       .subscribe({
@@ -37,6 +36,7 @@ export class ReinitialisationMdpPageComponent {
         },
         error: (error: any) => {
           alert(error.error.message);
+          this.router.navigate(['/connexion']);
         },
       });
   }

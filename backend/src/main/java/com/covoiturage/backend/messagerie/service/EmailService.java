@@ -27,19 +27,19 @@ public class EmailService {
      * Envoie un courriel HTML.
      *
      * @param destinataire adresse du destinataire
-     * @param sujet sujet du courriel
-     * @param contenuHtml contenu HTML du courriel
+     * @param sujet        sujet du courriel
+     * @param contenuHtml  contenu HTML du courriel
      */
     public void envoyerCourriel(
-            String destinataire,
-            String sujet,
-            String contenuHtml) {
+        String destinataire,
+        String sujet,
+        String contenuHtml) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(
-                    message,
-                    true,
-                    "UTF-8");
+                message,
+                true,
+                "UTF-8");
 
             helper.setTo(destinataire);
             helper.setSubject(sujet);
@@ -49,8 +49,8 @@ public class EmailService {
             mailSender.send(message);
         } catch (Exception e) {
             throw new RuntimeException(
-                    "Erreur lors de l'envoi du courriel.",
-                    e);
+                "Erreur lors de l'envoi du courriel.",
+                e);
         }
     }
 }

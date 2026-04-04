@@ -47,7 +47,9 @@ public class SecuriteConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/inscrire",
-                    "/api/auth/connexion", "/api/auth/deconnexion")
+                    "/api/auth/connexion", "/api/auth/deconnexion",
+                    "/api/auth/recuperer-lien-reinitialisation",
+                    "/api/auth/reinitialiser-mot-de-passe")
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/auth/me").authenticated()

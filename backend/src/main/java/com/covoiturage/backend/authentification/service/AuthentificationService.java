@@ -4,7 +4,6 @@ import com.covoiturage.backend.authentification.model.Reinitialisation;
 import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
-import com.covoiturage.backend.authentification.model.RequeteReinitialisation;
 import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp;
 import com.covoiturage.backend.authentification.repository.ReinitialisationRepository;
 import com.covoiturage.backend.config.SecuriteConfiguration;
@@ -12,10 +11,9 @@ import com.covoiturage.backend.exception.ConfirmationMotDePasseException;
 import com.covoiturage.backend.exception.CourrielExistantException;
 import com.covoiturage.backend.exception.NomUtilisateurExistantException;
 import com.covoiturage.backend.exception.TokenInvalideException;
+import com.covoiturage.backend.messagerie.service.MessagerieService;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
-
-import ch.qos.logback.core.subst.Token;
 
 import org.springframework.stereotype.Service;
 
@@ -31,16 +29,19 @@ public class AuthentificationService {
     private final SecuriteConfiguration securiteConfiguration;
     private final JwtService jwtService;
     private final ReinitialisationRepository reinitialisationRepository;
+    private final MessagerieService messagerieService;
 
     public AuthentificationService(
         UtilisateurRepository utilisateurRepository,
         SecuriteConfiguration securiteConfiguration,
         JwtService jwtService,
-        ReinitialisationRepository reinitialisationRepository) {
+        ReinitialisationRepository reinitialisationRepository,
+        MessagerieService messagerieService) {
         this.utilisateurRepository = utilisateurRepository;
         this.securiteConfiguration = securiteConfiguration;
         this.jwtService = jwtService;
         this.reinitialisationRepository = reinitialisationRepository;
+        this.messagerieService = messagerieService;
     }
 
     public void creerCompteUtilisateur(RequeteInscription inscription) {
@@ -92,15 +93,17 @@ public class AuthentificationService {
         return new ReponseConnexion("Connexion réussie", token);
     }
 
-    public String demanderlienReinitialisation(
+    public void demanderlienReinitialisation(
         String courriel) {
         Utilisateur utilisateur = utilisateurRepository
             .findByEmail(courriel);
         if (utilisateur != null) {
-            return genererTokenReinitialisationMotDePasse(courriel,
+            String token = genererTokenReinitialisationMotDePasse(
                 utilisateur);
+            messagerieService.envoyerEmailReinitialisationMotDePasse(
+                utilisateur,
+                token);
         }
-        return null;
     }
 
     /**
@@ -110,7 +113,7 @@ public class AuthentificationService {
      * @param utilisateur
      * @return le token de réinitialisation généré
      */
-    private String genererTokenReinitialisationMotDePasse(String courriel,
+    private String genererTokenReinitialisationMotDePasse(
         Utilisateur utilisateur) {
         String token = UUID.randomUUID().toString();
         Reinitialisation jetonUtilisateur = new Reinitialisation();

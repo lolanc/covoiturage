@@ -148,9 +148,9 @@ public class AuthentificationController {
     public ResponseEntity<Void> reinitialiserMotDePasse(
         @RequestBody
         RequeteReinitialisationMdp requete,
-        @RequestParam("token")
+        @RequestParam
         String token) {
-        System.out.println("Token de réinitialisation:" + token);
+
         authentificationService
             .reinitialiserMotDePasse(requete, token);
         return ResponseEntity.ok().build();

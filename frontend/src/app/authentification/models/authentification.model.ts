@@ -15,6 +15,6 @@ export interface Reinitialisation {
 }
 
 export interface ReinitialisationMdp {
-  nouveauMotDePasse: string;
+  motDePasse: string;
   confirmationMotDePasse: string;
 }
