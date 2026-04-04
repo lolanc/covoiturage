@@ -3,6 +3,7 @@ package com.covoiturage.backend.messagerie.service;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 
 import java.time.LocalDateTime;
@@ -20,8 +21,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 /**
  * Tests unitaires du service de messagerie.
  *
- * Cette classe vérifie le bon fonctionnement des méthodes d'envoi
- * de courriels dans différents scénarios liés aux réservations.
+ * Cette classe vérifie le bon fonctionnement des méthodes d'envoi de courriels
+ * dans différents scénarios liés aux réservations.
  */
 @ExtendWith(MockitoExtension.class)
 class MessagerieServiceTest {
@@ -66,9 +67,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailTest("test@email.com");
 
         verify(emailService).envoyerCourriel(
-                eq("test@email.com"),
-                eq("Test Email GoRide"),
-                anyString());
+            eq("test@email.com"),
+            eq("Test Email GoRide"),
+            anyString());
     }
 
     /**
@@ -79,9 +80,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAcceptee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Votre réservation a été acceptée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Votre réservation a été acceptée"),
+            anyString());
     }
 
     /**
@@ -92,9 +93,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationRefusee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Réservation refusée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Réservation refusée"),
+            anyString());
     }
 
     /**
@@ -105,9 +106,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAnnulee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Réservation annulée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Réservation annulée"),
+            anyString());
     }
 
     /**
@@ -118,9 +119,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailAnnonceModifiee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Annonce modifiée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Annonce modifiée"),
+            anyString());
     }
 
     /**
@@ -131,9 +132,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailAnnonceSupprimee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Annonce supprimée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Annonce supprimée"),
+            anyString());
     }
 
     /**
@@ -144,25 +145,26 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAnnuleeConducteur(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(conducteur.getEmail()),
-                eq("Un passager a annulé sa réservation"),
-                anyString());
+            eq(conducteur.getEmail()),
+            eq("Un passager a annulé sa réservation"),
+            anyString());
     }
 
     /**
-     * Vérifie qu'une exception est levée si les données de réservation
-     * sont incomplètes.
+     * Vérifie qu'une exception est levée si les données de réservation sont
+     * incomplètes.
      */
     @Test
     void testReservationInvalide() {
         Reservation reservationVide = new Reservation();
 
-        assertThrows(RuntimeException.class, () -> messagerieService.envoyerEmailReservationAcceptee(reservationVide));
+        assertThrows(RuntimeException.class, () -> messagerieService
+            .envoyerEmailReservationAcceptee(reservationVide));
     }
 
     /**
-     * Vérifie qu'une exception est levée lorsque le passager
-     * est absent de la réservation.
+     * Vérifie qu'une exception est levée lorsque le passager est absent de la
+     * réservation.
      */
     @Test
     void testEnvoyerEmailReservationAccepteeSansPassager() {
@@ -170,6 +172,26 @@ class MessagerieServiceTest {
         reservationSansPassager.setAnnonce(annonce);
 
         assertThrows(RuntimeException.class, () -> messagerieService
-                .envoyerEmailReservationAcceptee(reservationSansPassager));
+            .envoyerEmailReservationAcceptee(reservationSansPassager));
+    }
+
+    @Test
+    void testEnvoyerEmailReinitialisationMotDePasse() {
+        Utilisateur utilisateur = new Utilisateur("GoRide", "Test",
+            "GoRideTest@test.com");
+
+        doNothing().when(emailService).envoyerCourriel(
+            eq(utilisateur.getEmail()),
+            eq("Réinitialisation de votre mot de passe"),
+            anyString());
+
+        messagerieService.envoyerEmailReinitialisationMotDePasse(
+            utilisateur,
+            "token-de-test");
+
+        verify(emailService).envoyerCourriel(
+            eq(utilisateur.getEmail()),
+            eq("Réinitialisation de votre mot de passe"),
+            anyString());
     }
 }

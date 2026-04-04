@@ -125,4 +125,29 @@ class GestionnaireExceptionGlobalTest {
                         reponse.getBody().message());
         }
 
+        @Test
+        void testTokenInvalideExceptionDoitRetournerBadRequest() {
+                TokenInvalideException exception = new TokenInvalideException();
+
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererTokenInvalide(exception);
+                assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "Erreur: le token de réinitialisation est invalide ou a expiré.",
+                        reponse.getBody().message());
+        }
+
+        @Test
+        void testConfirmationMotDePasseExceptionDoitRetournerBadRequest() {
+                ConfirmationMotDePasseException exception = new ConfirmationMotDePasseException();
+                ResponseEntity<ErreurReponse> reponse = gestionnaireExceptionGlobal
+                        .gererConfirmationMotDePasse(exception);
+                assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
+                assertNotNull(reponse.getBody());
+                assertEquals(
+                        "Erreur: les mots de passe saisis ne correspondent pas.",
+                        reponse.getBody().message());
+        }
+
 }

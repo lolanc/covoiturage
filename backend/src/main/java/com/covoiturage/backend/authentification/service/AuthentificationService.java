@@ -113,7 +113,7 @@ public class AuthentificationService {
      * @param utilisateur
      * @return le token de réinitialisation généré
      */
-    private String genererTokenReinitialisationMotDePasse(
+    public String genererTokenReinitialisationMotDePasse(
         Utilisateur utilisateur) {
         String token = UUID.randomUUID().toString();
         Reinitialisation jetonUtilisateur = new Reinitialisation();

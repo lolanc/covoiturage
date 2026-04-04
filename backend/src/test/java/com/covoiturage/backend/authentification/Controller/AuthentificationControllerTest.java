@@ -36,6 +36,8 @@ import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.ReponseUtilisateur;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisation;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
@@ -378,4 +380,31 @@ class AuthentificationControllerTest {
         }
     }
 
+    // -- Récupération du lien et Réinitialisation du mot de passe ---
+
+    @Test
+    void recupererLienReinitialisation_retourne200() throws Exception {
+        RequeteReinitialisation requete = new RequeteReinitialisation(
+            "Goride@test.com");
+
+        doNothing().when(authentificationService)
+            .demanderlienReinitialisation(requete.getCourriel());
+
+        mockMvc.perform(post("/api/auth/recuperer-lien-reinitialisation")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mappeurObjet.writeValueAsString(requete)))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void reinitialiserMotDePasse_retourne200() throws Exception {
+        RequeteReinitialisationMdp requete = new RequeteReinitialisationMdp(
+            "Test1234", "Test1234");
+
+        mockMvc.perform(post("/api/auth/reinitialiser-mot-de-passe")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mappeurObjet.writeValueAsString(requete))
+            .param("token", "token-de-test"))
+            .andExpect(status().isOk());
+    }
 }

@@ -45,6 +45,26 @@ class ExceptionsTest {
         assertEquals(MESSAGE_CHEVAUCHEMENT, ex.getMessage());
     }
 
+    // ========== TESTS TokenInvalideException ==========
+
+    @Test
+    void testTokenInvalideException() {
+        TokenInvalideException ex = new TokenInvalideException();
+        assertEquals(
+            "Erreur: le token de réinitialisation est invalide ou a expiré.",
+            ex.getMessage());
+    }
+
+    // ========== TESTS ConfirmationMotDePasseException ==========
+
+    @Test
+    void testConfirmationMotDePasseException() {
+        ConfirmationMotDePasseException ex = new ConfirmationMotDePasseException();
+        assertEquals(
+            "Erreur: les mots de passe saisis ne correspondent pas.",
+            ex.getMessage());
+    }
+
     // ========== TESTS ErreurReponse ==========
 
     @Test
