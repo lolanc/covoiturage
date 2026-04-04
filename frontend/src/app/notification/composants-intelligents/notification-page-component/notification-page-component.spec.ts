@@ -1,4 +1,7 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { NotificationPageComponent } from './notification-page-component';
 
@@ -8,9 +11,9 @@ describe('NotificationPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NotificationPageComponent]
-    })
-      .compileComponents();
+      imports: [NotificationPageComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(NotificationPageComponent);
     component = fixture.componentInstance;
