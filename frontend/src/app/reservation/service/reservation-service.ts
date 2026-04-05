@@ -19,7 +19,13 @@ export class ReservationService {
     return this.http.post(url, request);
   }
 
-  getReservationDetails(idReservation: number): Observable<any> {
-    return this.http.get(`${this.baseUrl}/reservation/${idReservation}`);
+  obtenirReservationDetails(idReservation: number): Observable<any> {
+    const url = `${this.baseUrl}/reservations/${idReservation}`;
+    return this.http.get(url);
+  }
+
+  obtenirReservationsAccepteesConducteur(conducteurId: number): Observable<any[]> {
+    const url = `${this.baseUrl}/reservations/conducteurs/${conducteurId}/acceptees`;
+    return this.http.get<any[]>(url);
   }
 }

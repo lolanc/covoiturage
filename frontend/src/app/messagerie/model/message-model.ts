@@ -1,8 +1,7 @@
 export interface Message {
   id?: number;
-  expediteurId?: number;
-  destinataireId: number;
-  sujet: string;
+  messagerieId?: number;
+  expediteurId: number;
   contenu: string;
   dateHeureEnvoi?: string;
   lu?: boolean;

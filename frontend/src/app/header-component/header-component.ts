@@ -17,6 +17,7 @@ import {
 } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 import { AuthentificationService } from '../authentification/services/authentification.service';
+import { MessageCircle } from 'lucide-angular';
 
 @Component({
   selector: 'app-header-component',
@@ -38,8 +39,10 @@ export class HeaderComponent implements OnInit {
     user: User,
     userPlus: UserPlus,
     x: X,
+    messageCircle: MessageCircle
+   
   };
-
+   unreadMessagesCount =0;
   menusDeroulants = {
     conducteur: false,
     passager: false,

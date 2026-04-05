@@ -35,6 +35,13 @@
           <lucide-icon [img]="icones.layoutGrid" class="w-4 h-4"></lucide-icon>
           Mes annonces
         </a>
+        <a routerLink="/conducteur/messages" class="item-menu-deroulant">
+          <lucide-icon [img]="icones.messageCircle" class="w-4 h-4"></lucide-icon>
+          Messagerie
+          <span *ngIf="unreadMessagesCount > 0" class="badge">
+         {{ unreadMessagesCount }}
+          </span>
+        </a>
       </div>
     </div>
 

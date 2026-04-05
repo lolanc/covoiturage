@@ -14,7 +14,7 @@ import { authentificationGuard } from './guards/authentification-guard';
 import { inviteGuard } from './guards/invite-guard';
 import { ProfilPageComponent } from './utilisateur/composants-intelligents/profil-page-component/profil-page-component';
 import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
-
+import { MessagePageComponent } from './messagerie/composants-intelligents/message-page-component/message-page-component';
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
@@ -29,6 +29,7 @@ export const routes: Routes = [
     component: AuthentificationPageComponent,
     canActivate: [inviteGuard],
   },
+
   {
     path: 'annonces',
     component: AnnonceComponent,
@@ -81,5 +82,16 @@ export const routes: Routes = [
     component: ProfilPageComponent,
     canActivate: [authentificationGuard],
   },
+  {
+  path: 'messagerie/reservation/:reservationId',
+  component: MessagePageComponent,
+  canActivate: [authentificationGuard],
+},
+{
+  path: 'conducteur/messages',
+  loadComponent: () =>
+    import('./pages/conducteur-messages/conducteur-messages')
+      .then(m => m.ConducteurMessagesComponent)
+},
   { path: '**', redirectTo: '' },
 ];

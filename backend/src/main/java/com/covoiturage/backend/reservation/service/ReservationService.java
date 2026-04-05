@@ -45,15 +45,16 @@ public class ReservationService {
     private static final String STATUT_EN_ATTENTE = "EN ATTENTE";
     private static final String STATUT_ACCEPTEE = "ACCEPTEE";
     private static final String STATUT_REFUSEE = "REFUSEE";
+    private static final String STATUT_ANNULEE = "ANNULEE";
 
     /**
      * Constructeur du service avec injection des dépendances.
      *
      * @param reservationRepository repository des réservations
-     * @param annonceRepository repository des annonces
+     * @param annonceRepository     repository des annonces
      * @param utilisateurRepository repository des utilisateurs
-     * @param messagerieService service de messagerie
-     * @param notificationService service de notifications
+     * @param messagerieService     service de messagerie
+     * @param notificationService   service de notifications
      */
     public ReservationService(
             ReservationRepository reservationRepository,
@@ -137,15 +138,15 @@ public class ReservationService {
      * est envoyé au passager et une notification interne est créée.
      *
      * @param reservationId identifiant de la réservation à accepter
-     * @param conducteurId identifiant du conducteur qui accepte
+     * @param conducteurId  identifiant du conducteur qui accepte
      * @return réservation mise à jour avec le statut ACCEPTEE
-     * @throws ReservationNotFoundException si la réservation n'existe pas
-     * @throws ConducteurNonAutoriseException si l'utilisateur n'est pas
-     *         le conducteur
+     * @throws ReservationNotFoundException       si la réservation n'existe pas
+     * @throws ConducteurNonAutoriseException     si l'utilisateur n'est pas
+     *                                            le conducteur
      * @throws ReservationStatutInvalideException si la réservation n'est
-     *         plus en attente
-     * @throws PlacesInsuffisantesException s'il n'y a pas assez de places
-     *         disponibles
+     *                                            plus en attente
+     * @throws PlacesInsuffisantesException       s'il n'y a pas assez de places
+     *                                            disponibles
      */
     @Transactional
     public Reservation accepterReservation(Long reservationId,
@@ -170,8 +171,7 @@ public class ReservationService {
                     "Impossible d'accepter une réservation pour un trajet passé.");
         }
 
-        if (annonce.getNombrePlacesRestantes()
-                < reservation.getNombrePlaces()) {
+        if (annonce.getNombrePlacesRestantes() < reservation.getNombrePlaces()) {
             throw new PlacesInsuffisantesException();
         }
 
@@ -180,12 +180,14 @@ public class ReservationService {
 
         annonce.setNombrePlacesRestantes(
                 annonce.getNombrePlacesRestantes()
-                - reservation.getNombrePlaces());
+                        - reservation.getNombrePlaces());
 
         annonceRepository.save(annonce);
 
         Reservation reservationSauvegardee = reservationRepository
                 .save(reservation);
+        messagerieService
+                .creerMessageriePourReservation(reservationSauvegardee);
 
         messagerieService
                 .envoyerEmailReservationAcceptee(reservationSauvegardee);
@@ -207,13 +209,13 @@ public class ReservationService {
      * au passager et une notification interne est créée.
      *
      * @param reservationId identifiant de la réservation à refuser
-     * @param conducteurId identifiant du conducteur qui refuse
+     * @param conducteurId  identifiant du conducteur qui refuse
      * @return réservation mise à jour avec le statut REFUSEE
-     * @throws ReservationNotFoundException si la réservation n'existe pas
-     * @throws ConducteurNonAutoriseException si l'utilisateur n'est pas
-     *         le conducteur
+     * @throws ReservationNotFoundException       si la réservation n'existe pas
+     * @throws ConducteurNonAutoriseException     si l'utilisateur n'est pas
+     *                                            le conducteur
      * @throws ReservationStatutInvalideException si la réservation n'est
-     *         plus en attente
+     *                                            plus en attente
      */
     @Transactional
     public Reservation refuserReservation(Long reservationId,
@@ -267,9 +269,15 @@ public class ReservationService {
             Annonce annonce = reservation.getAnnonce();
             annonce.setNombrePlacesRestantes(
                     annonce.getNombrePlacesRestantes()
-                    + reservation.getNombrePlaces());
+                            + reservation.getNombrePlaces());
             annonceRepository.save(annonce);
+
+            messagerieService
+                    .desactiverMessageriePourReservation(reservation);
+
         }
+        reservation.setStatut(STATUT_ANNULEE);
+        reservation.setDateHeureDecision(LocalDateTime.now());
 
         messagerieService.envoyerEmailReservationAnnulee(reservation);
 
@@ -279,9 +287,9 @@ public class ReservationService {
         messagerieService.envoyerEmailReservationAnnuleeConducteur(reservation);
 
         notificationService
-                .creerNotificationReservationAnnuleeConducteur(reservation);        
+                .creerNotificationReservationAnnuleeConducteur(reservation);
 
-        reservationRepository.delete(reservation);
+        reservationRepository.save(reservation);
     }
 
     /**
@@ -298,12 +306,13 @@ public class ReservationService {
      * Crée une réservation pour une annonce de covoiturage.
      *
      * @param utilisateurId identifiant de l'utilisateur
-     * @param nombrePlaces nombre de places à réserver
-     * @param annonceId identifiant de l'annonce
+     * @param nombrePlaces  nombre de places à réserver
+     * @param annonceId     identifiant de l'annonce
      * @return réservation créée
      * @throws ResponseStatusException si l'annonce n'existe pas, si
-     *         l'utilisateur est introuvable ou si le nombre de places est
-     *         insuffisant
+     *                                 l'utilisateur est introuvable ou si le nombre
+     *                                 de places est
+     *                                 insuffisant
      */
     @Transactional
     public Reservation reserver(Long utilisateurId, int nombrePlaces,

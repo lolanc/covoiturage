@@ -433,4 +433,18 @@
   .modale-actions {
     flex-direction: column;
   }
+  .item-menu-deroulant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badge {
+  background-color: red;
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
 }

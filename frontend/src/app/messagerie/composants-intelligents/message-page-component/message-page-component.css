@@ -1,0 +1,130 @@
+.page-messagerie {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.carte-messagerie {
+  width: 100%;
+  max-width: 800px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.entete-messagerie {
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 12px;
+}
+
+.entete-messagerie h2 {
+  margin: 0 0 6px 0;
+  font-size: 24px;
+}
+
+.entete-messagerie p {
+  margin: 0;
+  color: #6b7280;
+}
+
+.etat-message,
+.etat-erreur,
+.aucun-message,
+.messagerie-inactive {
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.etat-message {
+  background: #f3f4f6;
+}
+
+.etat-erreur {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.aucun-message {
+  background: #f9fafb;
+  color: #6b7280;
+}
+
+.messagerie-inactive {
+  background: #fff7ed;
+  color: #9a3412;
+  margin-top: 16px;
+}
+
+.contenu-messagerie {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.liste-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bulle-message {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.contenu-message {
+  font-size: 15px;
+  margin-bottom: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.infos-message {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.zone-saisie {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.zone-saisie textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 90px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.zone-saisie button {
+  align-self: flex-end;
+  border: none;
+  background: #111827;
+  color: white;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.zone-saisie button:hover {
+  opacity: 0.92;
+}
