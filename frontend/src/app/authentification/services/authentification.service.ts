@@ -8,7 +8,7 @@ import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environnement } from '../../../environnements/environnement';
 import { tap } from 'rxjs/internal/operators/tap';
-import { Observable } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 export interface Utilisateur {
   id: number;
   prenom: string;
@@ -120,5 +120,24 @@ export class AuthentificationService {
       donneesReinitialisation,
       { params },
     );
+  }
+
+  verifierValiditeTokenReinitialisation(
+    token: string | null,
+  ): Observable<boolean> {
+    const params = new HttpParams().set('token', token || '');
+
+    return this.http
+      .post<any>(
+        `${environnement.backendUrl}/api/auth/verifier-token-reinitialisation`,
+        {},
+        { params },
+      )
+      .pipe(
+        map(() => true),
+        catchError(() => {
+          return of(false);
+        }),
+      );
   }
 }

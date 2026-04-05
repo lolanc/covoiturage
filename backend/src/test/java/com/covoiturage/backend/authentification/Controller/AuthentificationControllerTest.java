@@ -1,7 +1,9 @@
 package com.covoiturage.backend.authentification.Controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -41,6 +43,7 @@ import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
+import com.covoiturage.backend.exception.TokenInvalideException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
@@ -407,4 +410,26 @@ class AuthentificationControllerTest {
             .param("token", "token-de-test"))
             .andExpect(status().isOk());
     }
+
+    @Test
+    void testVerifierValiditeTokenReinitialisation_tokenValide()
+        throws Exception {
+        doNothing().when(authentificationService)
+            .verifierTokenReinitialisation(anyString());
+
+        mockMvc.perform(post("/api/auth/verifier-token-reinitialisation")
+            .param("token", "token-de-test"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void testVerifierValiditeTokenReinitialisation_tokenInvalide()
+        throws Exception {
+        doThrow(new TokenInvalideException()).when(authentificationService)
+            .verifierTokenReinitialisation(anyString());
+        mockMvc.perform(post("/api/auth/verifier-token-reinitialisation")
+            .param("token", "token-invalide"))
+            .andExpect(status().isBadRequest());
+    }
+
 }

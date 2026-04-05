@@ -21,6 +21,7 @@ import jakarta.validation.Valid;
 
 import java.security.Principal;
 
+import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -155,4 +156,13 @@ public class AuthentificationController {
             .reinitialiserMotDePasse(requete, token);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/verifier-token-reinitialisation")
+    public ResponseEntity<Void> verifierValiditeTokenReinitialisation(
+        @RequestParam
+        String token) {
+        authentificationService.verifierTokenReinitialisation(token);
+        return ResponseEntity.ok().build();
+    }
+
 }

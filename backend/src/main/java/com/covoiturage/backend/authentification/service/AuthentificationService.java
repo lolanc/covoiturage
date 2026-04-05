@@ -128,6 +128,23 @@ public class AuthentificationService {
     public void reinitialiserMotDePasse(RequeteReinitialisationMdp requete,
         String token) {
 
+        if (!requete.getMotDePasse()
+            .equals(requete.getConfirmationMotDePasse())) {
+            throw new ConfirmationMotDePasseException();
+        }
+        Reinitialisation reinitialisation = reinitialisationRepository
+            .findByToken(token);
+        verifierTokenReinitialisation(token);
+        Utilisateur utilisateur = reinitialisation.getUtilisateur();
+        utilisateur.setMotDePasse(
+            securiteConfiguration.encoderMotDePasse()
+                .encode(requete.getMotDePasse()));
+        utilisateurRepository.save(utilisateur);
+        reinitialisationRepository.delete(reinitialisation);
+    }
+
+    public void verifierTokenReinitialisation(
+        String token) {
         Reinitialisation reinitialisation = reinitialisationRepository
             .findByToken(token);
         if (reinitialisation == null) {
@@ -137,18 +154,5 @@ public class AuthentificationService {
             reinitialisationRepository.delete(reinitialisation);
             throw new TokenInvalideException();
         }
-
-        if (!requete.getMotDePasse()
-            .equals(requete.getConfirmationMotDePasse())) {
-            throw new ConfirmationMotDePasseException();
-        }
-
-        Utilisateur utilisateur = reinitialisation.getUtilisateur();
-        utilisateur.setMotDePasse(
-            securiteConfiguration.encoderMotDePasse()
-                .encode(requete.getMotDePasse()));
-        utilisateurRepository.save(utilisateur);
-        reinitialisationRepository.delete(reinitialisation);
     }
-
 }

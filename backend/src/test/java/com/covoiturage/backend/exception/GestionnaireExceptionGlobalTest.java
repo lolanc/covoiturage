@@ -134,7 +134,7 @@ class GestionnaireExceptionGlobalTest {
                 assertEquals(HttpStatus.BAD_REQUEST, reponse.getStatusCode());
                 assertNotNull(reponse.getBody());
                 assertEquals(
-                        "Erreur: le token de réinitialisation est invalide ou a expiré.",
+                        "Erreur: le lien de réinitialisation est invalide ou a expiré. Veuillez demander un nouveau lien.",
                         reponse.getBody().message());
         }
 

@@ -2,6 +2,7 @@ package com.covoiturage.backend.exception;
 
 public class TokenInvalideException extends RuntimeException {
     public TokenInvalideException() {
-        super("Erreur: le token de réinitialisation est invalide ou a expiré.");
+        super(
+            "Erreur: le lien de réinitialisation est invalide ou a expiré. Veuillez demander un nouveau lien.");
     }
 }

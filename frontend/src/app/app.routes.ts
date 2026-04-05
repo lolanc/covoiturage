@@ -16,6 +16,8 @@ import { ProfilPageComponent } from './utilisateur/composants-intelligents/profi
 import { MdpOubliePageComponent } from './authentification/composants-intelligents/mdp-oublie-page-component/mdp-oublie-page-component';
 import { ReinitialisationMdpPageComponent } from './authentification/composants-intelligents/reinitialisation-mdp-page-component/reinitialisation-mdp-page-component';
 import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
+import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
+import { reinitialisationGuard } from './guards/reinitialisation-guard';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -39,6 +41,11 @@ export const routes: Routes = [
   {
     path: 'reinitialiser-mot-de-passe',
     component: ReinitialisationMdpPageComponent,
+    canActivate: [reinitialisationGuard],
+  },
+  {
+    path: 'lien-invalide',
+    component: LienInvalideComponent,
     canActivate: [inviteGuard],
   },
   {

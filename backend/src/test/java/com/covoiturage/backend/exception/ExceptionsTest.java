@@ -51,7 +51,7 @@ class ExceptionsTest {
     void testTokenInvalideException() {
         TokenInvalideException ex = new TokenInvalideException();
         assertEquals(
-            "Erreur: le token de réinitialisation est invalide ou a expiré.",
+            "Erreur: le lien de réinitialisation est invalide ou a expiré. Veuillez demander un nouveau lien.",
             ex.getMessage());
     }
 

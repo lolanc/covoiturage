@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -341,7 +342,8 @@ class AuthentificationServiceTest {
             authentificationService.reinitialiserMotDePasse(
                 requete, "tokenInvalide");
         });
-        verify(reinitialisationRepositoryMock).findByToken(anyString());
+        verify(reinitialisationRepositoryMock, times(2))
+            .findByToken(anyString());
     }
 
     @Test
@@ -357,7 +359,8 @@ class AuthentificationServiceTest {
             authentificationService.reinitialiserMotDePasse(
                 requete, "tokenExpire");
         });
-        verify(reinitialisationRepositoryMock).findByToken(anyString());
+        verify(reinitialisationRepositoryMock, times(2))
+            .findByToken(anyString());
         verify(reinitialisationRepositoryMock).delete(reinitialisation);
     }
 
@@ -367,13 +370,10 @@ class AuthentificationServiceTest {
             "test1234", "test5678");
         Reinitialisation reinitialisation = new Reinitialisation();
         reinitialisation.setDateExpiration(LocalDateTime.now().plusMinutes(15));
-        when(reinitialisationRepositoryMock.findByToken(anyString()))
-            .thenReturn(reinitialisation);
         assertThrows(ConfirmationMotDePasseException.class, () -> {
             authentificationService.reinitialiserMotDePasse(
                 requete, "tokenValide");
         });
-        verify(reinitialisationRepositoryMock).findByToken(anyString());
     }
 
     @Test
@@ -394,7 +394,8 @@ class AuthentificationServiceTest {
         authentificationService.reinitialiserMotDePasse(
             requete, "tokenValide");
 
-        verify(reinitialisationRepositoryMock).findByToken(anyString());
+        verify(reinitialisationRepositoryMock, times(2))
+            .findByToken(anyString());
         verify(securiteConfigurationMock.encoderMotDePasse())
             .encode(requete.getMotDePasse());
         verify(utilisateurRepositoryMock).save(utilisateur);

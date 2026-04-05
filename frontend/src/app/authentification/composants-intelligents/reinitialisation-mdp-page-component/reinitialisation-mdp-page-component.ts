@@ -36,7 +36,7 @@ export class ReinitialisationMdpPageComponent {
         },
         error: (error: any) => {
           alert(error.error.message);
-          this.router.navigate(['/connexion']);
+          this.router.navigate(['/mot-de-passe-oublie']);
         },
       });
   }
