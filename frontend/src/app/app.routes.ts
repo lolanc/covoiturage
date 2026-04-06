@@ -18,6 +18,7 @@ import { ReinitialisationMdpPageComponent } from './authentification/composants-
 import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
 import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
 import { reinitialisationGuard } from './guards/reinitialisation-guard';
+import { provenanceGuard } from './guards/provenance-guard';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -41,12 +42,12 @@ export const routes: Routes = [
   {
     path: 'reinitialiser-mot-de-passe',
     component: ReinitialisationMdpPageComponent,
-    canActivate: [reinitialisationGuard],
+    canActivate: [inviteGuard, reinitialisationGuard],
   },
   {
     path: 'lien-invalide',
     component: LienInvalideComponent,
-    canActivate: [inviteGuard],
+    canActivate: [inviteGuard, provenanceGuard],
   },
   {
     path: 'annonces',
