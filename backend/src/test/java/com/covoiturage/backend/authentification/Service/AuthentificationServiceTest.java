@@ -3,8 +3,12 @@ package com.covoiturage.backend.authentification.Service;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,12 +18,18 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.covoiturage.backend.authentification.model.Reinitialisation;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp;
+import com.covoiturage.backend.authentification.repository.ReinitialisationRepository;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
 import com.covoiturage.backend.config.SecuriteConfiguration;
+import com.covoiturage.backend.exception.ConfirmationMotDePasseException;
 import com.covoiturage.backend.exception.CourrielExistantException;
 import com.covoiturage.backend.exception.NomUtilisateurExistantException;
+import com.covoiturage.backend.exception.TokenInvalideException;
+import com.covoiturage.backend.messagerie.service.MessagerieService;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.repository.UtilisateurRepository;
 
@@ -31,6 +41,12 @@ class AuthentificationServiceTest {
 
     @Mock
     private UtilisateurRepository utilisateurRepositoryMock;
+
+    @Mock
+    private ReinitialisationRepository reinitialisationRepositoryMock;
+
+    @Mock
+    private MessagerieService messageServiceMock;
 
     @Mock
     private PasswordEncoder passwordEncoderMock;
@@ -280,6 +296,110 @@ class AuthentificationServiceTest {
                     inscriptionAlbert.getMotDePasse()));
         });
         verify(utilisateurRepositoryMock).findByEmail(anyString());
+    }
+
+    @Test
+    void testDemanderLienReinitialisationMotDePasse_utilisateurInexistant() {
+        when(utilisateurRepositoryMock.findByEmail(anyString()))
+            .thenReturn(null);
+
+        authentificationService.demanderlienReinitialisation(
+            "GoRide.test@test.com");
+
+        verify(utilisateurRepositoryMock).findByEmail(anyString());
+    }
+
+    @Test
+    void testDemanderLienReinitialisationMotDePasse_utilisateurExistant() {
+        Utilisateur utilisateur = new Utilisateur("AnnaTest", "Test",
+            "AnnaTest.test@test.com");
+        when(utilisateurRepositoryMock.findByEmail(anyString()))
+            .thenReturn(utilisateur);
+        when(reinitialisationRepositoryMock.save(any(Reinitialisation.class)))
+            .thenReturn(new Reinitialisation());
+
+        doNothing().when(messageServiceMock)
+            .envoyerEmailReinitialisationMotDePasse(any(Utilisateur.class),
+                anyString());
+
+        authentificationService.demanderlienReinitialisation(
+            "AnnaTest.test@test.com");
+        verify(utilisateurRepositoryMock).findByEmail(anyString());
+        verify(reinitialisationRepositoryMock)
+            .save(any(Reinitialisation.class));
+        verify(messageServiceMock).envoyerEmailReinitialisationMotDePasse(
+            any(Utilisateur.class), anyString());
+    }
+
+    @Test
+    void testReinitialiserMotDePasse_tokenInvalide() {
+        RequeteReinitialisationMdp requete = new RequeteReinitialisationMdp(
+            "test1234", "test1234");
+        when(reinitialisationRepositoryMock.findByToken(anyString()))
+            .thenReturn(null);
+
+        assertThrows(TokenInvalideException.class, () -> {
+            authentificationService.reinitialiserMotDePasse(
+                requete, "tokenInvalide");
+        });
+        verify(reinitialisationRepositoryMock, times(2))
+            .findByToken(anyString());
+    }
+
+    @Test
+    void testReinitialiserMotDePasse_tokenExpire() {
+        RequeteReinitialisationMdp requete = new RequeteReinitialisationMdp(
+            "test1234", "test1234");
+        Reinitialisation reinitialisation = new Reinitialisation();
+        reinitialisation.setDateExpiration(LocalDateTime.now().minusMinutes(1));
+        when(reinitialisationRepositoryMock.findByToken(anyString()))
+            .thenReturn(reinitialisation);
+
+        assertThrows(TokenInvalideException.class, () -> {
+            authentificationService.reinitialiserMotDePasse(
+                requete, "tokenExpire");
+        });
+        verify(reinitialisationRepositoryMock, times(2))
+            .findByToken(anyString());
+        verify(reinitialisationRepositoryMock).delete(reinitialisation);
+    }
+
+    @Test
+    void testReinitialiserMotDePasse_confirmationMotDePasseInvalide() {
+        RequeteReinitialisationMdp requete = new RequeteReinitialisationMdp(
+            "test1234", "test5678");
+        Reinitialisation reinitialisation = new Reinitialisation();
+        reinitialisation.setDateExpiration(LocalDateTime.now().plusMinutes(15));
+        assertThrows(ConfirmationMotDePasseException.class, () -> {
+            authentificationService.reinitialiserMotDePasse(
+                requete, "tokenValide");
+        });
+    }
+
+    @Test
+    void testReinitialisationMotDePasse_Succes() {
+        RequeteReinitialisationMdp requete = new RequeteReinitialisationMdp(
+            "test1234", "test1234");
+        Utilisateur utilisateur = new Utilisateur();
+        Reinitialisation reinitialisation = new Reinitialisation();
+        reinitialisation.setUtilisateur(utilisateur);
+        reinitialisation.setDateExpiration(LocalDateTime.now().plusMinutes(15));
+        when(reinitialisationRepositoryMock.findByToken(anyString()))
+            .thenReturn(reinitialisation);
+        when(securiteConfigurationMock.encoderMotDePasse())
+            .thenReturn(passwordEncoderMock);
+        when(passwordEncoderMock.encode(anyString()))
+            .thenReturn("hashDuNouveauMotDePasse");
+
+        authentificationService.reinitialiserMotDePasse(
+            requete, "tokenValide");
+
+        verify(reinitialisationRepositoryMock, times(2))
+            .findByToken(anyString());
+        verify(securiteConfigurationMock.encoderMotDePasse())
+            .encode(requete.getMotDePasse());
+        verify(utilisateurRepositoryMock).save(utilisateur);
+        verify(reinitialisationRepositoryMock).delete(reinitialisation);
     }
 
 }

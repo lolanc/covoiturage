@@ -13,6 +13,12 @@ import { GererAnnonceComponent } from './annonce/composants-presentation/gerer-a
 import { authentificationGuard } from './guards/authentification-guard';
 import { inviteGuard } from './guards/invite-guard';
 import { ProfilPageComponent } from './utilisateur/composants-intelligents/profil-page-component/profil-page-component';
+import { MdpOubliePageComponent } from './authentification/composants-intelligents/mdp-oublie-page-component/mdp-oublie-page-component';
+import { ReinitialisationMdpPageComponent } from './authentification/composants-intelligents/reinitialisation-mdp-page-component/reinitialisation-mdp-page-component';
+import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
+import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
+import { reinitialisationGuard } from './guards/reinitialisation-guard';
+import { provenanceGuard } from './guards/provenance-guard';
 import { PolitiqueConfidentialite } from './politiques/composants-presentation/politique-confidentialite/politique-confidentialite';
 
 export const routes: Routes = [
@@ -30,6 +36,21 @@ export const routes: Routes = [
     canActivate: [inviteGuard],
   },
   {
+    path: 'mot-de-passe-oublie',
+    component: MdpOubliePageComponent,
+    canActivate: [inviteGuard],
+  },
+  {
+    path: 'reinitialiser-mot-de-passe',
+    component: ReinitialisationMdpPageComponent,
+    canActivate: [inviteGuard, reinitialisationGuard],
+  },
+  {
+    path: 'lien-invalide',
+    component: LienInvalideComponent,
+    canActivate: [inviteGuard, provenanceGuard],
+  },
+  {
     path: 'annonces',
     component: AnnonceComponent,
     canActivate: [authentificationGuard],
@@ -37,6 +58,11 @@ export const routes: Routes = [
   {
     path: 'reservations',
     component: ReservationComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'notifications',
+    component: NotificationPageComponent,
     canActivate: [authentificationGuard],
   },
   {
