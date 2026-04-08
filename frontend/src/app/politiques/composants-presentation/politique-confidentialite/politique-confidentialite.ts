@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../../header-component/header-component';
 
 @Component({
   selector: 'app-politique-confidentialite',
-  imports: [],
+  imports: [RouterLink, HeaderComponent],
   templateUrl: './politique-confidentialite.html',
   styleUrl: './politique-confidentialite.css',
 })

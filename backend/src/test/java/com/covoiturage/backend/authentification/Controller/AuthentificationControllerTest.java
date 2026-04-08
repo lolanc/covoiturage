@@ -1,7 +1,9 @@
 package com.covoiturage.backend.authentification.Controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -36,9 +38,12 @@ import com.covoiturage.backend.authentification.model.ReponseConnexion;
 import com.covoiturage.backend.authentification.model.ReponseUtilisateur;
 import com.covoiturage.backend.authentification.model.RequeteConnexion;
 import com.covoiturage.backend.authentification.model.RequeteInscription;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisation;
+import com.covoiturage.backend.authentification.model.RequeteReinitialisationMdp;
 import com.covoiturage.backend.authentification.service.AuthentificationService;
 import com.covoiturage.backend.authentification.service.JwtService;
 import com.covoiturage.backend.authentification.util.UtilitaireAuthentification;
+import com.covoiturage.backend.exception.TokenInvalideException;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 import com.covoiturage.backend.utilisateur.service.UtilisateurService;
 
@@ -376,6 +381,55 @@ class AuthentificationControllerTest {
             assertThat(corps.getNom()).isEqualTo(utilisateur.getNom());
             assertThat(corps.getCourriel()).isEqualTo(utilisateur.getEmail());
         }
+    }
+
+    // -- Récupération du lien et Réinitialisation du mot de passe ---
+
+    @Test
+    void recupererLienReinitialisation_retourne200() throws Exception {
+        RequeteReinitialisation requete = new RequeteReinitialisation(
+            "Goride@test.com");
+
+        doNothing().when(authentificationService)
+            .demanderlienReinitialisation(requete.getCourriel());
+
+        mockMvc.perform(post("/api/auth/recuperer-lien-reinitialisation")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mappeurObjet.writeValueAsString(requete)))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void reinitialiserMotDePasse_retourne200() throws Exception {
+        RequeteReinitialisationMdp requete = new RequeteReinitialisationMdp(
+            "Test1234", "Test1234");
+
+        mockMvc.perform(post("/api/auth/reinitialiser-mot-de-passe")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mappeurObjet.writeValueAsString(requete))
+            .param("token", "token-de-test"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void testVerifierValiditeTokenReinitialisation_tokenValide()
+        throws Exception {
+        doNothing().when(authentificationService)
+            .verifierTokenReinitialisation(anyString());
+
+        mockMvc.perform(post("/api/auth/verifier-token-reinitialisation")
+            .param("token", "token-de-test"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void testVerifierValiditeTokenReinitialisation_tokenInvalide()
+        throws Exception {
+        doThrow(new TokenInvalideException()).when(authentificationService)
+            .verifierTokenReinitialisation(anyString());
+        mockMvc.perform(post("/api/auth/verifier-token-reinitialisation")
+            .param("token", "token-invalide"))
+            .andExpect(status().isBadRequest());
     }
 
 }

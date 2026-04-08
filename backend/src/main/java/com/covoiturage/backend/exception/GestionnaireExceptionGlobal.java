@@ -79,4 +79,18 @@ public class GestionnaireExceptionGlobal {
         return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
             HttpStatus.CONFLICT);
     }
+
+    @ExceptionHandler(TokenInvalideException.class)
+    public ResponseEntity<ErreurReponse> gererTokenInvalide(
+        TokenInvalideException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ConfirmationMotDePasseException.class)
+    public ResponseEntity<ErreurReponse> gererConfirmationMotDePasse(
+        ConfirmationMotDePasseException ex) {
+        return new ResponseEntity<>(new ErreurReponse(ex.getMessage()),
+            HttpStatus.BAD_REQUEST);
+    }
 }

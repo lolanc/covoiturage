@@ -30,7 +30,8 @@ public class MessagerieService {
     private final MessagerieRepository messagerieRepository;
     private final MessageRepository messageRepository;
 
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
+        .ofPattern("dd/MM/yyyy à HH:mm");
 
     /**
      * Constructeur du service de messagerie.
@@ -56,17 +57,17 @@ public class MessagerieService {
     @Async
     public void envoyerEmailTest(String email) {
         String contenu = """
-                <div style="font-family: Arial, sans-serif; padding: 20px;">
-                    <h2 style="color: #ff6a00;">Test Email GoRide</h2>
-                    <p>Bonjour,</p>
-                    <p>Ton système d'envoi d'email fonctionne correctement.</p>
-                </div>
-                """;
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+                <h2 style="color: #ff6a00;">Test Email GoRide</h2>
+                <p>Bonjour,</p>
+                <p>Ton système d'envoi d'email fonctionne correctement.</p>
+            </div>
+            """;
 
         emailService.envoyerCourriel(
-                email,
-                "Test Email GoRide",
-                contenu);
+            email,
+            "Test Email GoRide",
+            contenu);
     }
 
     /**
@@ -77,14 +78,14 @@ public class MessagerieService {
     @Async
     public void envoyerEmailReservationAcceptee(Reservation reservation) {
         String contenu = chargerTemplate(
-                "templates/courriels/gabarit-confirmation-reservation.html");
+            "templates/courriels/gabarit-confirmation-reservation.html");
 
         contenu = remplacerVariables(contenu, reservation);
 
         emailService.envoyerCourriel(
-                reservation.getPassager().getEmail(),
-                "Votre réservation a été acceptée",
-                contenu);
+            reservation.getPassager().getEmail(),
+            "Votre réservation a été acceptée",
+            contenu);
     }
 
     /**
@@ -95,14 +96,14 @@ public class MessagerieService {
     @Async
     public void envoyerEmailReservationRefusee(Reservation reservation) {
         String contenu = chargerTemplate(
-                "templates/courriels/gabarit-refus-reservation.html");
+            "templates/courriels/gabarit-refus-reservation.html");
 
         contenu = remplacerVariables(contenu, reservation);
 
         emailService.envoyerCourriel(
-                reservation.getPassager().getEmail(),
-                "Réservation refusée",
-                contenu);
+            reservation.getPassager().getEmail(),
+            "Réservation refusée",
+            contenu);
     }
 
     /**
@@ -113,14 +114,14 @@ public class MessagerieService {
     @Async
     public void envoyerEmailReservationAnnulee(Reservation reservation) {
         String contenu = chargerTemplate(
-                "templates/courriels/gabarit-annulation-reservation.html");
+            "templates/courriels/gabarit-annulation-reservation.html");
 
         contenu = remplacerVariables(contenu, reservation);
 
         emailService.envoyerCourriel(
-                reservation.getPassager().getEmail(),
-                "Réservation annulée",
-                contenu);
+            reservation.getPassager().getEmail(),
+            "Réservation annulée",
+            contenu);
     }
 
     /**
@@ -132,14 +133,14 @@ public class MessagerieService {
     @Async
     public void envoyerEmailAnnonceModifiee(Reservation reservation) {
         String contenu = chargerTemplate(
-                "templates/courriels/gabarit-alerte-modification.html");
+            "templates/courriels/gabarit-alerte-modification.html");
 
         contenu = remplacerVariables(contenu, reservation);
 
         emailService.envoyerCourriel(
-                reservation.getPassager().getEmail(),
-                "Annonce modifiée",
-                contenu);
+            reservation.getPassager().getEmail(),
+            "Annonce modifiée",
+            contenu);
     }
 
     /**
@@ -151,16 +152,16 @@ public class MessagerieService {
     @Async
     public void envoyerEmailAnnonceSupprimee(Reservation reservation) {
         String contenu = chargerTemplate(
-                "templates/courriels/gabarit-alerte-suppression.html");
+            "templates/courriels/gabarit-alerte-suppression.html");
 
         contenu = remplacerVariables(contenu, reservation)
-                .replace("{{lienRecherche}}",
-                        "http://localhost:4200/rechercher");
+            .replace("{{lienRecherche}}",
+                "http://localhost:4200/rechercher");
 
         emailService.envoyerCourriel(
-                reservation.getPassager().getEmail(),
-                "Annonce supprimée",
-                contenu);
+            reservation.getPassager().getEmail(),
+            "Annonce supprimée",
+            contenu);
     }
 
     /**
@@ -173,14 +174,41 @@ public class MessagerieService {
             Reservation reservation) {
 
         String contenu = chargerTemplate(
-                "templates/courriels/gabarit-annulation-conducteur.html");
+            "templates/courriels/gabarit-annulation-conducteur.html");
 
         contenu = remplacerVariables(contenu, reservation);
 
         emailService.envoyerCourriel(
-                reservation.getAnnonce().getConducteur().getEmail(),
-                "Un passager a annulé sa réservation",
-                contenu);
+            reservation.getAnnonce().getConducteur().getEmail(),
+            "Un passager a annulé sa réservation",
+            contenu);
+    }
+
+    /**
+     * Envoie un courriel de réinitialisation de mot de passe.
+     *
+     * @param utilisateur utilisateur concerné
+     * @param token       token de réinitialisation
+     */
+    @Async
+    public void envoyerEmailReinitialisationMotDePasse(
+        Utilisateur utilisateur,
+        String token) {
+
+        String lienReinitialisation = "http://localhost:4200/reinitialiser-mot-de-passe?token="
+            + token;
+
+        String contenu = chargerTemplate(
+            "templates/courriels/gabarit-reinitialisation-mdp.html");
+
+        contenu = contenu.replace("{{lienReinitialisation}}",
+            lienReinitialisation);
+        contenu = contenu.replace("{{prenom}}", utilisateur.getPrenom());
+
+        emailService.envoyerCourriel(
+            utilisateur.getEmail(),
+            "Réinitialisation de votre mot de passe",
+            contenu);
     }
 
     /**
@@ -379,26 +407,26 @@ public class MessagerieService {
      * @return template complété
      */
     private String remplacerVariables(
-            String template,
-            Reservation reservation) {
+        String template,
+        Reservation reservation) {
 
         return template
-                .replace("{{prenom}}",
-                        reservation.getPassager().getPrenom())
-                .replace("{{depart}}",
-                        reservation.getAnnonce().getLieuDepart())
-                .replace("{{arrivee}}",
-                        reservation.getAnnonce().getLieuArrivee())
-                .replace("{{dateDepart}}",
-                        reservation.getAnnonce().getDateHeureDepart()
-                                .format(FORMAT_DATE))
-                .replace("{{nombrePlaces}}",
-                        String.valueOf(reservation.getNombrePlaces()))
-                .replace("{{prixParPlace}}",
-                        String.valueOf(
-                                reservation.getAnnonce().getPrixParPlace()))
-                .replace("{{lienReservations}}",
-                        "http://localhost:4200/reservations");
+            .replace("{{prenom}}",
+                reservation.getPassager().getPrenom())
+            .replace("{{depart}}",
+                reservation.getAnnonce().getLieuDepart())
+            .replace("{{arrivee}}",
+                reservation.getAnnonce().getLieuArrivee())
+            .replace("{{dateDepart}}",
+                reservation.getAnnonce().getDateHeureDepart()
+                    .format(FORMAT_DATE))
+            .replace("{{nombrePlaces}}",
+                String.valueOf(reservation.getNombrePlaces()))
+            .replace("{{prixParPlace}}",
+                String.valueOf(
+                    reservation.getAnnonce().getPrixParPlace()))
+            .replace("{{lienReservations}}",
+                "http://localhost:4200/reservations");
     }
 
     /**
@@ -409,22 +437,23 @@ public class MessagerieService {
      */
     private String chargerTemplate(String chemin) {
         try (InputStream inputStream = getClass()
-                .getClassLoader()
-                .getResourceAsStream(chemin)) {
+            .getClassLoader()
+            .getResourceAsStream(chemin)) {
 
             if (inputStream == null) {
                 throw new RuntimeException(
-                        "Template introuvable : " + chemin);
+                    "Template introuvable : " + chemin);
             }
 
             return new String(
-                    inputStream.readAllBytes(),
-                    StandardCharsets.UTF_8);
+                inputStream.readAllBytes(),
+                StandardCharsets.UTF_8);
 
         } catch (IOException e) {
             throw new RuntimeException(
-                    "Erreur lors du chargement du template : " + chemin,
-                    e);
+                "Erreur lors du chargement du template : " + chemin,
+                e);
         }
     }
+
 }

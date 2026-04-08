@@ -1,6 +1,13 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  HostBinding,
+  OnDestroy,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { Router, NavigationEnd, RouterLink } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { filter, Subscription } from 'rxjs';
 import {
   Car,
   ChevronDown,
@@ -16,10 +23,10 @@ import {
   X,
 } from 'lucide-angular';
 import { CommonModule } from '@angular/common';
-import { AuthentificationService } from '../authentification/services/authentification.service';
-import { MessageCircle } from 'lucide-angular';
-import { MessageNotificationService } from '../messagerie/service/message-notification-service';
-import { count } from 'console';
+import {
+  AuthentificationService,
+  Utilisateur,
+} from '../authentification/services/authentification.service';
 
 @Component({
   selector: 'app-header-component',
@@ -28,7 +35,7 @@ import { count } from 'console';
   styleUrls: ['./header-component.css'],
   imports: [LucideAngularModule, CommonModule, RouterLink],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   readonly icones = {
     car: Car,
     chevronDown: ChevronDown,
@@ -53,16 +60,30 @@ export class HeaderComponent implements OnInit {
 
   afficherModaleDeconnexion = false;
   urlActuelle = '';
+  utilisateurDetails: Utilisateur | null = null;
+
+  @HostBinding('class.visiteur')
+  get estVisiteur(): boolean {
+    return !this.authentificationService.estConnecte();
+  }
+
   @Output() deconnexionConfirmee = new EventEmitter<void>();
+
+  private readonly navigationSubscription: Subscription;
 
   constructor(
     private readonly routeur: Router,
     private readonly authentificationService: AuthentificationService,
     private readonly MessageNotificationService: MessageNotificationService,
   ) {
-    this.routeur.events
-      .pipe(filter((evenement) => evenement instanceof NavigationEnd))
-      .subscribe((evenement: any) => {
+    this.navigationSubscription = this.routeur.events
+      .pipe(
+        filter(
+          (evenement): evenement is NavigationEnd =>
+            evenement instanceof NavigationEnd,
+        ),
+      )
+      .subscribe((evenement) => {
         this.urlActuelle = evenement.urlAfterRedirects;
       });
   }

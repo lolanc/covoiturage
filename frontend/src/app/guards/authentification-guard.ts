@@ -34,7 +34,7 @@ export const authentificationGuard: CanActivateFn = (
       dialog.open(MessageAccesRefuseComponent, {
         disableClose: false,
         autoFocus: false,
-        panelClass: 'acces-refuse-panneau',
+        panelClass: 'modale-panneau',
         backdropClass: 'acces-refuse-fond',
       });
     }

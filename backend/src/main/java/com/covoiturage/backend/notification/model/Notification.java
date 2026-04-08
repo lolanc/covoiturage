@@ -2,8 +2,10 @@ package com.covoiturage.backend.notification.model;
 
 import java.time.LocalDateTime;
 
+import com.covoiturage.backend.config.ConvertisseurDateHeureLocaleEnTexte;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,8 +16,8 @@ import jakarta.persistence.ManyToOne;
 /**
  * Représente une notification interne envoyée à un utilisateur.
  *
- * Une notification contient un titre, un message, un type, une date de
- * création et un indicateur permettant de savoir si elle a été lue.
+ * Une notification contient un titre, un message, un type, une date de création
+ * et un indicateur permettant de savoir si elle a été lue.
  */
 @Entity
 public class Notification {
@@ -30,6 +32,7 @@ public class Notification {
 
     private String type;
 
+    @Convert(converter = ConvertisseurDateHeureLocaleEnTexte.class)
     private LocalDateTime dateHeureCreation;
 
     private boolean lue;

@@ -88,9 +88,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailTest("test@email.com");
 
         verify(emailService).envoyerCourriel(
-                eq("test@email.com"),
-                eq("Test Email GoRide"),
-                anyString());
+            eq("test@email.com"),
+            eq("Test Email GoRide"),
+            anyString());
     }
 
     /**
@@ -101,9 +101,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAcceptee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Votre réservation a été acceptée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Votre réservation a été acceptée"),
+            anyString());
     }
 
     /**
@@ -114,9 +114,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationRefusee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Réservation refusée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Réservation refusée"),
+            anyString());
     }
 
     /**
@@ -127,9 +127,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAnnulee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Réservation annulée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Réservation annulée"),
+            anyString());
     }
 
     /**
@@ -140,9 +140,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailAnnonceModifiee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Annonce modifiée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Annonce modifiée"),
+            anyString());
     }
 
     /**
@@ -153,9 +153,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailAnnonceSupprimee(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(passager.getEmail()),
-                eq("Annonce supprimée"),
-                anyString());
+            eq(passager.getEmail()),
+            eq("Annonce supprimée"),
+            anyString());
     }
 
     /**
@@ -166,14 +166,14 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAnnuleeConducteur(reservation);
 
         verify(emailService).envoyerCourriel(
-                eq(conducteur.getEmail()),
-                eq("Un passager a annulé sa réservation"),
-                anyString());
+            eq(conducteur.getEmail()),
+            eq("Un passager a annulé sa réservation"),
+            anyString());
     }
 
     /**
-     * Vérifie qu'une exception est levée si les données de réservation
-     * sont incomplètes.
+     * Vérifie qu'une exception est levée si les données de réservation sont
+     * incomplètes.
      */
     @Test
     void testReservationInvalide() {
@@ -185,8 +185,8 @@ class MessagerieServiceTest {
     }
 
     /**
-     * Vérifie qu'une exception est levée lorsque le passager
-     * est absent de la réservation.
+     * Vérifie qu'une exception est levée lorsque le passager est absent de la
+     * réservation.
      */
     @Test
     void testEnvoyerEmailReservationAccepteeSansPassager() {
