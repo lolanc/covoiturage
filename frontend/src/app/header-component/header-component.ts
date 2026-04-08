@@ -42,7 +42,7 @@ export class HeaderComponent implements OnInit {
     messageCircle: MessageCircle
    
   };
-   unreadMessagesCount =0;
+  unreadMessagesCount = 0;
   menusDeroulants = {
     conducteur: false,
     passager: false,

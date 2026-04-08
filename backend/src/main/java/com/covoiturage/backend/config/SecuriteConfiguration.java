@@ -46,10 +46,11 @@ public class SecuriteConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                    .requestMatchers(HttpMethod.GET,
-                        "/api/annonces",
-                        "/api/annonces/recherche").permitAll()
-                        .requestMatchers("/api/messagerie/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/annonces",
+                                "/api/annonces/recherche")
+                        .permitAll()
+                        .requestMatchers("/api/messageries/**").permitAll()
                         .requestMatchers("/api/reservations/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(

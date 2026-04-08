@@ -24,8 +24,12 @@ export class ReservationService {
     return this.http.get(url);
   }
 
-  obtenirReservationsAccepteesConducteur(conducteurId: number): Observable<any[]> {
-    const url = `${this.baseUrl}/reservations/conducteurs/${conducteurId}/acceptees`;
+  obtenirReservationsAccepteesConducteur(
+    conducteurId: number
+  ): Observable<any[]> {
+    const url = 
+        `${this.baseUrl}/reservations/conducteurs/${
+          conducteurId}/acceptees`;
     return this.http.get<any[]>(url);
   }
 }

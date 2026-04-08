@@ -12,13 +12,17 @@ export class MessageService {
 
   constructor(private readonly http: HttpClient) {}
 
-  obtenirMessagerieParReservation(reservationId: number): Observable<Messagerie> {
+  obtenirMessagerieParReservation(
+    reservationId: number
+  ): Observable<Messagerie> {
     return this.http.get<Messagerie>(
       `${this.apiUrl}/reservation/${reservationId}`,
     );
   }
 
-  obtenirMessagesParMessagerie(messagerieId: number): Observable<Message[]> {
+  obtenirMessagesParMessagerie(
+    messagerieId: number
+  ): Observable<Message[]> {
     return this.http.get<Message[]>(
       `${this.apiUrl}/${messagerieId}/messages`,
     );

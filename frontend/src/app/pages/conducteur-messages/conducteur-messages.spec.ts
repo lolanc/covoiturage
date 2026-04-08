@@ -10,7 +10,7 @@ describe('ConducteurMessages', () => {
     await TestBed.configureTestingModule({
       imports: [ConducteurMessages]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(ConducteurMessages);
     component = fixture.componentInstance;

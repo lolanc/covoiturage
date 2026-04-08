@@ -83,15 +83,15 @@ export const routes: Routes = [
     canActivate: [authentificationGuard],
   },
   {
-  path: 'messagerie/reservation/:reservationId',
-  component: MessagePageComponent,
-  canActivate: [authentificationGuard],
-},
-{
-  path: 'conducteur/messages',
-  loadComponent: () =>
-    import('./pages/conducteur-messages/conducteur-messages')
-      .then(m => m.ConducteurMessagesComponent)
-},
+    path: 'messagerie/reservation/:reservationId',
+    component: MessagePageComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'conducteur/messages',
+    loadComponent: () =>
+      import('./pages/conducteur-messages/conducteur-messages')
+        .then(m => m.ConducteurMessagesComponent)
+  },
   { path: '**', redirectTo: '' },
 ];

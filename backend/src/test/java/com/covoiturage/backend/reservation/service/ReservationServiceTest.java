@@ -522,4 +522,51 @@ class ReservationServiceTest {
                 ReservationNotFoundException.class,
                 () -> reservationService.annulerReservation(ID_INEXISTANT));
     }
+ @Test
+void testRefuserReservationConducteurNonAutorise() {
+    when(reservationRepository.findById(ID_RESERVATION))
+            .thenReturn(Optional.of(reservation));
+
+    assertThrows(
+            ConducteurNonAutoriseException.class,
+            () -> reservationService.refuserReservation(
+                    ID_RESERVATION,
+                    ID_INEXISTANT));
+}
+ @Test
+void testRefuserReservationStatutInvalide() {
+    reservation.setStatut(STATUT_ACCEPTEE);
+
+    when(reservationRepository.findById(ID_RESERVATION))
+            .thenReturn(Optional.of(reservation));
+
+    assertThrows(
+            ReservationStatutInvalideException.class,
+            () -> reservationService.refuserReservation(
+                    ID_RESERVATION,
+                    ID_CONDUCTEUR));
+}
+ @Test
+void testGetReservationsEnAttenteVide() {
+    when(reservationRepository
+            .findReservationsEnAttenteParConducteur(ID_CONDUCTEUR))
+            .thenReturn(List.of());
+
+    List<Reservation> result = reservationService
+            .getReservationsEnAttente(ID_CONDUCTEUR);
+
+    assertNotNull(result);
+    assertTrue(result.isEmpty());
+}
+ @Test
+void testCountReservationsEnAttenteZero() {
+    when(reservationRepository
+            .countReservationsEnAttenteParConducteur(ID_CONDUCTEUR))
+            .thenReturn(0L);
+
+    long count = reservationService
+            .countReservationsEnAttente(ID_CONDUCTEUR);
+
+    assertEquals(0L, count);
+}
 }

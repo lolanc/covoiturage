@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReservationService } from '../../reservation/service/reservation-service';
+import { MessageService } from '../../messagerie/service/message-service';
 import {
   AuthentificationService,
   Utilisateur,
@@ -23,6 +24,7 @@ export class ConducteurMessagesComponent implements OnInit {
   constructor(
     private readonly reservationService: ReservationService,
     private readonly authentificationService: AuthentificationService,
+    private readonly messageService: MessageService,
   ) {}
 
   ngOnInit(): void {
@@ -55,14 +57,16 @@ export class ConducteurMessagesComponent implements OnInit {
         next: (reservations: any[]) => {
           this.conversations = reservations.map((reservation: any) => ({
             id: reservation.idReservation,
+            reservationId: reservation.idReservation,
             passagerNom: this.getNomPassager(reservation),
             trajet: this.getTrajet(reservation),
             nonLus: 0,
-            messages: this.getMessages(reservation),
+            messages: [],
+            messagerieId: null,
           }));
 
           if (this.conversations.length > 0) {
-            this.conversationSelectionnee = this.conversations[0];
+            this.selectionnerConversation(this.conversations[0]);
           } else {
             this.conversationSelectionnee = null;
           }
@@ -79,23 +83,78 @@ export class ConducteurMessagesComponent implements OnInit {
   selectionnerConversation(conversation: any): void {
     this.conversationSelectionnee = conversation;
     conversation.nonLus = 0;
+    this.chargerMessagerieEtMessages(conversation);
+  }
+
+  chargerMessagerieEtMessages(conversation: any): void {
+    this.messageService
+      .obtenirMessagerieParReservation(conversation.reservationId)
+      .subscribe({
+        next: (messagerie) => {
+          if (!messagerie.id) {
+            console.error('Messagerie sans ID');
+            return;
+          }
+          conversation.messagerieId = messagerie.id;
+          this.messageService
+            .obtenirMessagesParMessagerie(messagerie.id)
+            .subscribe({
+              next: (messages) => {
+                conversation.messages = messages.map((message: any) => ({
+                  auteur:
+                    message.expediteur?.id === this.conducteurId
+                      ? 'conducteur'
+                      : 'passager',
+                  contenu: message.contenu,
+                  heure: message.dateHeureEnvoi ?? '',
+                }));
+
+                if (this.conversationSelectionnee?.id === conversation.id) {
+                  this.conversationSelectionnee = { ...conversation };
+                }
+              },
+              error: (error) => {
+                console.error(
+                  'Erreur lors du chargement des messages',
+                  error,
+                );
+              },
+            });
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement de la messagerie',
+            error,
+          );
+        },
+      });
   }
 
   envoyerMessage(): void {
-    if (!this.nouveauMessage.trim() || !this.conversationSelectionnee) {
+    if (
+      !this.nouveauMessage.trim() ||
+      !this.conversationSelectionnee ||
+      !this.conducteurId ||
+      !this.conversationSelectionnee.messagerieId
+    ) {
       return;
     }
 
-    this.conversationSelectionnee.messages.push({
-      auteur: 'conducteur',
-      contenu: this.nouveauMessage.trim(),
-      heure: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    });
-
-    this.nouveauMessage = '';
+    this.messageService
+      .envoyerMessage(
+        this.conversationSelectionnee.messagerieId,
+        this.conducteurId,
+        this.nouveauMessage.trim(),
+      )
+      .subscribe({
+        next: () => {
+          this.nouveauMessage = '';
+          this.chargerMessagerieEtMessages(this.conversationSelectionnee);
+        },
+        error: (error) => {
+          console.error("Erreur lors de l'envoi du message", error);
+        },
+      });
   }
 
   private getNomPassager(reservation: any): string {
@@ -123,23 +182,5 @@ export class ConducteurMessagesComponent implements OnInit {
     }
 
     return 'Trajet';
-  }
-
-  private getMessages(reservation: any): any[] {
-    if (
-      reservation.messagerie &&
-      Array.isArray(reservation.messagerie.messages)
-    ) {
-      return reservation.messagerie.messages.map((message: any) => ({
-        auteur:
-          message.expediteur?.id === this.conducteurId
-            ? 'conducteur'
-            : 'passager',
-        contenu: message.contenu,
-        heure: message.dateHeureEnvoi ?? '',
-      }));
-    }
-
-    return [];
   }
 }

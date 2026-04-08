@@ -5,7 +5,10 @@ import { ActivatedRoute } from '@angular/router';
 import { MessageService } from '../../service/message-service';
 import { Message } from '../../model/message-model';
 import { Messagerie } from '../../model/messagerie-model';
-import { MessageFormulaireComponent } from '../../composants-presentation/message-formulaire-component/message-formulaire-component';
+import { 
+  MessageFormulaireComponent 
+} from 
+'../../composants-presentation/message-formulaire-component/message-formulaire-component';
 import {
   AuthentificationService,
   Utilisateur,
@@ -21,7 +24,8 @@ import {
 export class MessagePageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly messageService = inject(MessageService);
-  private readonly authentificationService = inject(AuthentificationService);
+  private readonly authentificationService = 
+    inject(AuthentificationService);
 
   messagerie?: Messagerie;
   messages: Message[] = [];
@@ -32,7 +36,10 @@ export class MessagePageComponent implements OnInit {
   erreur = '';
 
   ngOnInit(): void {
-    const reservationIdParam = this.route.snapshot.paramMap.get('reservationId');
+    const reservationIdParam =
+        this.route.snapshot.paramMap.get(
+          'reservationId'
+        );
 
     if (!reservationIdParam) {
       this.erreur = 'Aucune messagerie à afficher.';
@@ -44,12 +51,15 @@ export class MessagePageComponent implements OnInit {
     this.authentificationService.getUserDetails().subscribe({
       next: (utilisateur: Utilisateur) => {
         this.utilisateurConnecte = utilisateur;
-        this.chargerMessagerieParReservation(Number(reservationIdParam));
+        this.chargerMessagerieParReservation(Number(
+          reservationIdParam
+        ));
       },
       error: (err) => {
         console.log('erreur utilisateur connecté :', err);
         this.chargement = false;
-        this.erreur = "Impossible de récupérer l'utilisateur connecté.";
+        this.erreur =
+             "Impossible de récupérer l'utilisateur connecté.";
       },
     });
   }
@@ -57,7 +67,9 @@ export class MessagePageComponent implements OnInit {
   chargerMessagerieParReservation(reservationId: number): void {
     this.erreur = '';
 
-    this.messageService.obtenirMessagerieParReservation(reservationId).subscribe({
+    this.messageService.obtenirMessagerieParReservation(
+      reservationId
+    ).subscribe({
       next: (messagerie: Messagerie) => {
         this.messagerie = messagerie;
         this.messagerieId = messagerie.id;
@@ -78,7 +90,9 @@ export class MessagePageComponent implements OnInit {
       return;
     }
 
-    this.messageService.obtenirMessagesParMessagerie(this.messagerieId).subscribe({
+    this.messageService.obtenirMessagesParMessagerie(
+      this.messagerieId
+    ).subscribe({
       next: (messages: Message[]) => {
         this.messages = messages;
         this.chargement = false;
