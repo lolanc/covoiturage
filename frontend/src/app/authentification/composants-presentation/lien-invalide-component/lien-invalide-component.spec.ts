@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Car, Info, LucideAngularModule } from 'lucide-angular';
 
 import { LienInvalideComponent } from './lien-invalide-component';
 
@@ -8,7 +10,8 @@ describe('LienInvalideComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LienInvalideComponent],
+      imports: [LienInvalideComponent, LucideAngularModule.pick({ Car, Info })],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LienInvalideComponent);
