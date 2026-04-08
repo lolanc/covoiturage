@@ -7,6 +7,7 @@ import {
   AuthentificationService,
   Utilisateur,
 } from '../../authentification/services/authentification.service';
+import { MessageNotificationService } from '../../messagerie/service/message-notification-service';
 
 @Component({
   selector: 'app-conducteur-messages',
@@ -25,6 +26,7 @@ export class ConducteurMessagesComponent implements OnInit {
     private readonly reservationService: ReservationService,
     private readonly authentificationService: AuthentificationService,
     private readonly messageService: MessageService,
+    private readonly messageNotificationService: MessageNotificationService,
   ) {}
 
   ngOnInit(): void {
@@ -66,9 +68,12 @@ export class ConducteurMessagesComponent implements OnInit {
           }));
 
           if (this.conversations.length > 0) {
-            this.selectionnerConversation(this.conversations[0]);
+            this.conversations.forEach((conversation) => {
+              this.chargerMessagerieEtMessages(conversation);
+            });
           } else {
             this.conversationSelectionnee = null;
+            this.mettreAJourCompteurGlobal();
           }
         },
         error: (error) => {
@@ -82,11 +87,13 @@ export class ConducteurMessagesComponent implements OnInit {
 
   selectionnerConversation(conversation: any): void {
     this.conversationSelectionnee = conversation;
-    conversation.nonLus = 0;
-    this.chargerMessagerieEtMessages(conversation);
+    this.chargerMessagerieEtMessages(conversation, true);
   }
 
-  chargerMessagerieEtMessages(conversation: any): void {
+  chargerMessagerieEtMessages(
+    conversation: any,
+    marquerCommeLue: boolean = false,
+  ): void {
     this.messageService
       .obtenirMessagerieParReservation(conversation.reservationId)
       .subscribe({
@@ -95,7 +102,9 @@ export class ConducteurMessagesComponent implements OnInit {
             console.error('Messagerie sans ID');
             return;
           }
+
           conversation.messagerieId = messagerie.id;
+
           this.messageService
             .obtenirMessagesParMessagerie(messagerie.id)
             .subscribe({
@@ -109,9 +118,41 @@ export class ConducteurMessagesComponent implements OnInit {
                   heure: message.dateHeureEnvoi ?? '',
                 }));
 
+                const derniereLecture = this.recupererDerniereLecture(
+                  conversation.id,
+                );
+
+                conversation.nonLus = conversation.messages.filter(
+                  (message: any) =>
+                    message.auteur === 'passager' &&
+                    message.heure &&
+                    (!derniereLecture || message.heure > derniereLecture),
+                ).length;
+
+                if (marquerCommeLue) {
+                  const messagesPassager = conversation.messages.filter(
+                    (message: any) =>
+                      message.auteur === 'passager' && message.heure,
+                  );
+
+                  if (messagesPassager.length > 0) {
+                    const dernierMessagePassager =
+                      messagesPassager[messagesPassager.length - 1];
+
+                    this.enregistrerDerniereLecture(
+                      conversation.id,
+                      dernierMessagePassager.heure,
+                    );
+                  }
+
+                  conversation.nonLus = 0;
+                }
+
                 if (this.conversationSelectionnee?.id === conversation.id) {
                   this.conversationSelectionnee = { ...conversation };
                 }
+
+                this.mettreAJourCompteurGlobal();
               },
               error: (error) => {
                 console.error(
@@ -149,7 +190,7 @@ export class ConducteurMessagesComponent implements OnInit {
       .subscribe({
         next: () => {
           this.nouveauMessage = '';
-          this.chargerMessagerieEtMessages(this.conversationSelectionnee);
+          this.chargerMessagerieEtMessages(this.conversationSelectionnee, true);
         },
         error: (error) => {
           console.error("Erreur lors de l'envoi du message", error);
@@ -182,5 +223,29 @@ export class ConducteurMessagesComponent implements OnInit {
     }
 
     return 'Trajet';
+  }
+
+  mettreAJourCompteurGlobal(): void {
+    const total = this.conversations.reduce(
+      (somme, conversation) => somme + (conversation.nonLus || 0),
+      0,
+    );
+
+    this.messageNotificationService.setUnreadMessagesCount(total);
+  }
+
+  private getCleLecture(conversationId: number): string {
+    return `conversation_lue_${conversationId}`;
+  }
+
+  private recupererDerniereLecture(conversationId: number): string | null {
+    return localStorage.getItem(this.getCleLecture(conversationId));
+  }
+
+  private enregistrerDerniereLecture(
+    conversationId: number,
+    dateMessage: string,
+  ): void {
+    localStorage.setItem(this.getCleLecture(conversationId), dateMessage);
   }
 }

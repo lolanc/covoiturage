@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ConducteurMessages } from './conducteur-messages';
+import { ConducteurMessagesComponent } from './conducteur-messages';
 
-describe('ConducteurMessages', () => {
-  let component: ConducteurMessages;
-  let fixture: ComponentFixture<ConducteurMessages>;
+describe('ConducteurMessagesComponent', () => {
+  let component: ConducteurMessagesComponent;
+  let fixture: ComponentFixture<ConducteurMessagesComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConducteurMessages]
+      imports: [ConducteurMessagesComponent]
     })
       .compileComponents();
 
-    fixture = TestBed.createComponent(ConducteurMessages);
+    fixture = TestBed.createComponent(ConducteurMessagesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

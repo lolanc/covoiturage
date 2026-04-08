@@ -18,6 +18,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { AuthentificationService } from '../authentification/services/authentification.service';
 import { MessageCircle } from 'lucide-angular';
+import { MessageNotificationService } from '../messagerie/service/message-notification-service';
+import { count } from 'console';
 
 @Component({
   selector: 'app-header-component',
@@ -56,6 +58,7 @@ export class HeaderComponent implements OnInit {
   constructor(
     private readonly routeur: Router,
     private readonly authentificationService: AuthentificationService,
+    private readonly MessageNotificationService: MessageNotificationService,
   ) {
     this.routeur.events
       .pipe(filter((evenement) => evenement instanceof NavigationEnd))
@@ -66,7 +69,12 @@ export class HeaderComponent implements OnInit {
 
   ngOnInit(): void {
     this.urlActuelle = this.routeur.url;
+
+    this.MessageNotificationService.unreadMessages$.subscribe((count) =>{
+      this.unreadMessagesCount = count;
+    });
   }
+  
 
   private routeNormalisee(): string {
     return this.urlActuelle.split('?')[0].split('#')[0];
