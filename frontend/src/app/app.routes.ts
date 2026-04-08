@@ -19,6 +19,7 @@ import { NotificationPageComponent } from './notification/composants-intelligent
 import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
 import { reinitialisationGuard } from './guards/reinitialisation-guard';
 import { provenanceGuard } from './guards/provenance-guard';
+import { PolitiqueConfidentialite } from './politiques/composants-presentation/politique-confidentialite/politique-confidentialite';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -101,5 +102,6 @@ export const routes: Routes = [
     component: ProfilPageComponent,
     canActivate: [authentificationGuard],
   },
+  { path: 'politique-confidentialite', component: PolitiqueConfidentialite },
   { path: '**', redirectTo: '' },
 ];
