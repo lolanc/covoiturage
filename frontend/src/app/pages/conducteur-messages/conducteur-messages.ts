@@ -68,6 +68,7 @@ export class ConducteurMessagesComponent implements OnInit {
           }));
 
           if (this.conversations.length > 0) {
+            this.messageNotificationService.setUnreadMessagesCount(0);
             this.conversations.forEach((conversation) => {
               this.chargerMessagerieEtMessages(conversation);
             });
@@ -247,5 +248,42 @@ export class ConducteurMessagesComponent implements OnInit {
     dateMessage: string,
   ): void {
     localStorage.setItem(this.getCleLecture(conversationId), dateMessage);
+  }
+
+  formatterDateMessage(date: string): string {
+    const d = new Date(date);
+    const maintenant = new Date();
+
+    const memeJour =
+    d.getDate() === maintenant.getDate() &&
+    d.getMonth() === maintenant.getMonth() &&
+    d.getFullYear() === maintenant.getFullYear();
+
+    const hier = new Date();
+    hier.setDate(maintenant.getDate() - 1);
+
+    const estHier =
+    d.getDate() === hier.getDate() &&
+    d.getMonth() === hier.getMonth() &&
+    d.getFullYear() === hier.getFullYear();
+
+    const heure = d.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+
+    if (memeJour) {
+      return heure;
+    }
+
+    if (estHier) {
+      return `Hier ${heure}`;
+    }
+
+    return d.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: 'short',
+    }) + ' ' + heure;
   }
 }

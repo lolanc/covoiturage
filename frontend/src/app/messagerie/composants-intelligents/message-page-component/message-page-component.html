@@ -2,10 +2,7 @@
   <div class="carte-messagerie">
     <div class="entete-messagerie">
       <h2>Messagerie</h2>
-
-      <p *ngIf="messagerie">
-        Réservation #{{ messagerie.reservation.idReservation }}
-      </p>
+      <p class="sous-titre">Discutez avec votre conducteur en toute simplicité.</p>
     </div>
 
     <div *ngIf="chargement" class="etat-message">
@@ -16,25 +13,33 @@
       {{ erreur }}
     </div>
 
-    <div *ngIf="!chargement && !erreur && messagerie" class="contenu-messagerie">
-      <div class="liste-messages">
+    <div
+      *ngIf="!chargement && !erreur && messagerie"
+      class="contenu-messagerie"
+    >
+      <div class="liste-messages" #ZoneMessages>
         <div *ngIf="messages.length === 0" class="aucun-message">
           Aucun message pour le moment.
         </div>
 
-        <div *ngFor="let message of messages" class="bulle-message">
-          <div class="contenu-message">
-            {{ message.contenu }}
-          </div>
+        <div
+  *ngFor="let message of messages"
+  class="message-wrapper"
+  [class.message-moi]="message.estMoi"
+  [class.message-autre]="!message.estMoi"
+>
+  <div
+    class="message-bubble"
+    [style.margin-left]="message.estMoi ? 'auto' : '0'"
+    [style.margin-right]="message.estMoi ? '0' : 'auto'"
+  >
+    <p>{{ message.contenu }}</p>
 
-          <div class="infos-message">
-            <span>Expéditeur : {{ message.expediteurId }}</span>
-            <span *ngIf="message.dateHeureEnvoi">
-              {{ message.dateHeureEnvoi }}
-            </span>
-          </div>
-        </div>
-      </div>
+    <span *ngIf="message.dateHeureEnvoi">
+      {{ formatterDateMessage(message.dateHeureEnvoi) }}
+    </span>
+  </div>
+</div>
 
       <div class="zone-saisie" *ngIf="messagerie.active">
         <app-message-formulaire-component
