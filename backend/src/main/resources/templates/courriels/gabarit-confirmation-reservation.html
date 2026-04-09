@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Réservation acceptée</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f3f4f6;
+      font-family: Arial, sans-serif;
+    "
+  >
+    <div
+      style="
+        max-width: 680px;
+        margin: 30px auto;
+        background-color: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      "
+    >
+      <div
+        style="
+          background: linear-gradient(135deg, #ff6a00, #ff8c42);
+          padding: 28px 36px;
+        "
+      >
+        <h1
+          style="margin: 0; color: #ffffff; font-size: 34px; font-weight: bold"
+        >
+          GoRide
+        </h1>
+        <p style="margin: 10px 0 0 0; color: #fff4eb; font-size: 15px">
+          Notification concernant votre réservation
+        </p>
+      </div>
+
+      <div style="padding: 36px">
+        <p style="margin-top: 0; font-size: 16px; color: #374151">
+          Salut <strong>{{prenom}}</strong>,
+        </p>
+
+        <h2 style="margin: 0 0 18px 0; font-size: 28px; color: #16a34a">
+          Ta réservation a été acceptée 🎉
+        </h2>
+
+        <p
+          style="
+            font-size: 16px;
+            color: #4b5563;
+            line-height: 1.7;
+            margin-bottom: 28px;
+          "
+        >
+          Bonne nouvelle, votre réservation a été approuvée par le conducteur.
+        </p>
+
+        <div
+          style="
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            background-color: #fafafa;
+          "
+        >
+          <div
+            style="
+              padding: 18px 22px;
+              background-color: #f9fafb;
+              border-bottom: 1px solid #e5e7eb;
+            "
+          >
+            <h3 style="margin: 0; color: #111827; font-size: 22px">
+              {{depart}} → {{arrivee}}
+            </h3>
+          </div>
+
+          <div style="padding: 22px">
+            <p style="margin: 0 0 12px 0; color: #374151; font-size: 15px">
+              <strong>Date du départ :</strong> {{dateDepart}}
+            </p>
+            <p style="margin: 0 0 12px 0; color: #374151; font-size: 15px">
+              <strong>Nombre de places :</strong> {{nombrePlaces}}
+            </p>
+            <p style="margin: 0; color: #374151; font-size: 15px">
+              <strong>Prix par place :</strong> {{prixParPlace}} $
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center">
+          <a
+            href="{{lienReservations}}"
+            style="
+              display: inline-block;
+              padding: 14px 24px;
+              background-color: #ff6a00;
+              color: #ffffff;
+              text-decoration: none;
+              border-radius: 10px;
+              font-weight: bold;
+              font-size: 15px;
+            "
+          >
+            Voir mes réservations
+          </a>
+        </div>
+
+        <p
+          style="
+            margin-top: 32px;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.7;
+          "
+        >
+          Merci d'utiliser <strong>GoRide</strong>. Vous pouvez consulter votre
+          espace personnel pour suivre vos réservations et vos notifications.
+        </p>
+      </div>
+
+      <div
+        style="
+          padding: 20px 36px;
+          background-color: #111827;
+          text-align: center;
+        "
+      >
+        <p style="margin: 0; color: #d1d5db; font-size: 13px">
+          © GoRide - Plateforme de covoiturage
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

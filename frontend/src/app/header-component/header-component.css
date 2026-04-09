@@ -272,6 +272,42 @@
   height: 1.1rem;
   color: #9ca3af;
 }
+.item-avec-badge {
+  display: flex;
+  align-items: center;
+}
+
+.contenu-item-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icone-avec-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-icone {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
+}
 
 .bouton-menu-header lucide-icon {
   width: 1.15rem;
@@ -478,6 +514,20 @@
   .modale-actions {
     flex-direction: column;
   }
+  .item-menu-deroulant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badge {
+  background-color: red;
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
 }
 
 /* ===== PROFIL CONNECTÉ ===== */

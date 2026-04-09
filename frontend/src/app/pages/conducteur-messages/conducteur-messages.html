@@ -1,0 +1,75 @@
+<div class="page-messagerie">
+  <aside class="liste-conversations">
+    <div class="entete-liste">
+      <h2>Messagerie</h2>
+      <p>Consultez les échanges avec les passagers acceptés.</p>
+    </div>
+
+    <div
+      class="conversation-card"
+      *ngFor="let conversation of conversations"
+      [class.active]="conversationSelectionnee?.id === conversation.id"
+      (click)="selectionnerConversation(conversation)"
+    >
+      <div class="conversation-card-top">
+        <h3>{{ conversation.passagerNom }}</h3>
+
+        <span class="badge" *ngIf="conversation.nonLus > 0">
+          {{ conversation.nonLus }}
+        </span>
+      </div>
+
+      <p class="trajet">{{ conversation.trajet }}</p>
+
+      <p class="apercu-message" *ngIf="conversation.messages.length > 0">
+        {{ conversation.messages[conversation.messages.length - 1].contenu }}
+      </p>
+
+      <p class="apercu-message" *ngIf="conversation.messages.length === 0">
+        Aucun message pour le moment
+      </p>
+    </div>
+
+    <p *ngIf="conversations.length === 0" class="aucun-message">
+      Aucune réservation acceptée.
+    </p>
+  </aside>
+
+  <section class="zone-conversation" *ngIf="conversationSelectionnee">
+    <div class="conversation-header">
+      <div>
+        <h3>{{ conversationSelectionnee.passagerNom }}</h3>
+        <p>{{ conversationSelectionnee.trajet }}</p>
+      </div>
+    </div>
+
+    <div class="messages-container"  #messageConainer>
+      <div
+        *ngFor="let message of conversationSelectionnee.messages"
+        class="message-wrapper"
+        [class.message-conducteur]="message.auteur === 'conducteur'"
+        [class.message-passager]="message.auteur === 'passager'"
+      >
+        <div class="message-bubble">
+          <p>{{ message.contenu }}</p>
+          <span>{{formatterDateMessage (message.heure) }}</span>
+        </div>
+      </div>
+
+      <p *ngIf="conversationSelectionnee.messages.length === 0" class="aucun-message">
+        Aucun message dans cette conversation.
+      </p>
+      <div #ancre></div>
+    </div>
+
+    <form class="barre-envoi" (ngSubmit)="envoyerMessage()">
+      <input
+        type="text"
+        name="nouveauMessage"
+        [(ngModel)]="nouveauMessage"
+        placeholder="Écrire un message..."
+      />
+      <button type="submit">Envoyer</button>
+    </form>
+  </section>
+</div>

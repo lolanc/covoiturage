@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReservationService, Reservation } from '../reservation-module';
 import { HeaderComponent } from '../../header-component/header-component';
 import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
+import { RouterModule } from '@angular/router';
 
 /**
  * Composant responsable de l'affichage et de la gestion
@@ -17,7 +18,7 @@ import { AuthentificationService, Utilisateur } from '../../authentification/ser
 @Component({
   selector: 'app-reservation-component',
   standalone: true,
-  imports: [CommonModule, HeaderComponent],
+  imports: [CommonModule, HeaderComponent,RouterModule],
   templateUrl: './reservation-component.html',
   styleUrl: './reservation-component.css',
 })

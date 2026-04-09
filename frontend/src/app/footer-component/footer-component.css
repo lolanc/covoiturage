@@ -4,4 +4,24 @@
   text-align: center;
   font-size: 0.875rem;
   color: #6b7280;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.separateur {
+  color: #d1d5db;
+}
+
+.lien-politique {
+  color: #6b7280;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.lien-politique:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
 }

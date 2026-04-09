@@ -1,0 +1,30 @@
+<div class="modale-confirmation-envoi">
+  <div class="header-blanc">
+    <button class="bouton-fermer" (click)="fermer()">
+      <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
+    </button>
+
+    <div class="icone-conteneur">
+      <lucide-icon name="send" class="w-8 h-8" [color]="'white'"></lucide-icon>
+    </div>
+
+    <h2 class="titre-modale">Courriel Envoyé</h2>
+  </div>
+
+  <div class="corps-modale">
+    <p class="description">
+      Si l'adresse <strong>{{ data.courriel }}</strong> est lié à un compte
+      GoRide, un lien de réinitialisation temporaire vous parviendra dans
+      quelques instants. Veuillez noter que ce lien sera valide pendant 15
+      minutes seulement.
+    </p>
+
+    <div class="actions">
+      <button class="bouton-noir" (click)="fermer()">
+        <a href="/connexion">J'ai compris</a>
+      </button>
+    </div>
+
+    <p class="signature">GoRide — Sécurisation de Compte</p>
+  </div>
+</div>

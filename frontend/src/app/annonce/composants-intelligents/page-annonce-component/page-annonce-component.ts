@@ -2,7 +2,6 @@ import { Component, ViewChild, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AnnonceService } from '../../services/annonce.service';
 import { AnnonceFormulaireComponent } from '../../composants-presentation/annonce-formulaire-component/annonce-formulaire-component';
-import { FooterComponent } from '../../../footer-component/footer-component';
 import { HeaderComponent } from '../../../header-component/header-component';
 import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
@@ -18,7 +17,7 @@ import { Annonce } from '../../models/annonce.model';
 @Component({
   selector: 'app-page-annonce',
   standalone: true,
-  imports: [AnnonceFormulaireComponent, FooterComponent, HeaderComponent],
+  imports: [AnnonceFormulaireComponent, HeaderComponent],
   templateUrl: './page-annonce-component.html',
   styleUrls: ['./page-annonce-component.css'],
 })

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Réservation refusée</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+      font-family: Arial, sans-serif;
+    "
+  >
+    <div
+      style="
+        max-width: 680px;
+        margin: 30px auto;
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+      "
+    >
+      <div style="background: #dc2626; padding: 25px">
+        <h1 style="color: white; margin: 0">GoRide</h1>
+        <p style="color: #fecaca">Notification de réservation</p>
+      </div>
+
+      <div style="padding: 30px">
+        <p>Bonjour <strong>{{prenom}}</strong>,</p>
+
+        <h2 style="color: #dc2626">Votre réservation a été refusée ❌</h2>
+
+        <p>Le conducteur n’a pas pu accepter votre demande pour ce trajet :</p>
+
+        <div
+          style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 15px"
+        >
+          <strong>{{depart}} → {{arrivee}}</strong><br />
+          Date : {{dateDepart}}
+        </div>
+
+        <p style="margin-top: 20px">
+          Vous pouvez rechercher un autre trajet disponible.
+        </p>
+      </div>
+
+      <div
+        style="
+          background: #111827;
+          padding: 15px;
+          text-align: center;
+          color: #d1d5db;
+        "
+      >
+        © GoRide
+      </div>
+    </div>
+  </body>
+</html>

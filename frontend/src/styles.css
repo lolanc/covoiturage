@@ -131,7 +131,10 @@ body {
   -webkit-backdrop-filter: blur(8px);
 }
 
-.acces-refuse-panneau .mat-mdc-dialog-surface {
+.modale-panneau .mat-mdc-dialog-surface {
   border-radius: 2.5rem !important;
   overflow: hidden;
 }
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
