@@ -153,16 +153,16 @@ export class HeaderComponent implements OnInit {
   }
 
   obtenirInitiales(): string {
-  if (!this.utilisateurDetails) {
-    return 'U';
+    if (!this.utilisateurDetails) {
+      return 'U';
+    }
+
+    const prenom = this.utilisateurDetails.prenom || '';
+    const nom = this.utilisateurDetails.nom || '';
+
+    const initialePrenom = prenom.charAt(0).toUpperCase();
+    const initialeNom = nom.charAt(0).toUpperCase();
+
+    return (initialePrenom + initialeNom) || 'U';
   }
-
-  const prenom = this.utilisateurDetails.prenom || '';
-  const nom = this.utilisateurDetails.nom || '';
-
-  const initialePrenom = prenom.charAt(0).toUpperCase();
-  const initialeNom = nom.charAt(0).toUpperCase();
-
-  return (initialePrenom + initialeNom) || 'U';
-}
 }
