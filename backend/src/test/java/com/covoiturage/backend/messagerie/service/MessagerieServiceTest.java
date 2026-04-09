@@ -761,4 +761,5 @@ class MessagerieServiceTest {
         Message message = captor.getValue();
         assertEquals("Bonjour test", message.getContenu());
     }
+
 }
