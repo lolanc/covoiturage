@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -13,6 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +28,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.covoiturage.backend.annonce.model.Annonce;
+import com.covoiturage.backend.messagerie.model.Message;
 import com.covoiturage.backend.messagerie.model.Messagerie;
+import com.covoiturage.backend.messagerie.repository.MessageRepository;
 import com.covoiturage.backend.messagerie.repository.MessagerieRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
@@ -46,6 +50,9 @@ class MessagerieServiceTest {
 
     @Mock
     private MessagerieRepository messagerieRepository;
+
+    @Mock
+    private MessageRepository messageRepository;
 
     @InjectMocks
     private MessagerieService messagerieService;
@@ -104,6 +111,27 @@ class MessagerieServiceTest {
             eq(passager.getEmail()),
             eq("Votre réservation a été acceptée"),
             anyString());
+    }
+
+    /**
+     * Vérifie qu'un email accepté contient des informations utiles.
+     */
+    @Test
+    void testEnvoyerEmailReservationAccepteeContientInfosReservation() {
+        ArgumentCaptor<String> contenuCaptor = ArgumentCaptor.forClass(
+                String.class);
+
+        messagerieService.envoyerEmailReservationAcceptee(reservation);
+
+        verify(emailService).envoyerCourriel(
+                eq(passager.getEmail()),
+                eq("Votre réservation a été acceptée"),
+                contenuCaptor.capture());
+
+        String contenu = contenuCaptor.getValue();
+        assertNotNull(contenu);
+        assertTrue(contenu.contains("Montréal"));
+        assertTrue(contenu.contains("Québec"));
     }
 
     /**
@@ -210,7 +238,8 @@ class MessagerieServiceTest {
 
         messagerieService.creerMessageriePourReservation(reservation);
 
-        ArgumentCaptor<Messagerie> captor = ArgumentCaptor.forClass(Messagerie.class);
+        ArgumentCaptor<Messagerie> captor = ArgumentCaptor.forClass(
+                Messagerie.class);
 
         verify(messagerieRepository).save(captor.capture());
 
@@ -219,7 +248,7 @@ class MessagerieServiceTest {
         assertSame(reservation, messagerieSauvegardee.getReservation());
         assertSame(conducteur, messagerieSauvegardee.getConducteur());
         assertSame(passager, messagerieSauvegardee.getPassager());
-        assertEquals(true, messagerieSauvegardee.isActive());
+        assertTrue(messagerieSauvegardee.isActive());
     }
 
     /**
@@ -234,6 +263,15 @@ class MessagerieServiceTest {
         messagerieService.creerMessageriePourReservation(reservation);
 
         verify(messagerieRepository, never()).save(any(Messagerie.class));
+    }
+
+    /**
+     * Vérifie qu'une exception est levée si la réservation est nulle.
+     */
+    @Test
+    void testCreerMessageriePourReservationNulle() {
+        assertThrows(RuntimeException.class,
+                () -> messagerieService.creerMessageriePourReservation(null));
     }
 
     /**
@@ -267,6 +305,78 @@ class MessagerieServiceTest {
         messagerieService.desactiverMessageriePourReservation(reservation);
 
         verify(messagerieRepository, never()).save(any(Messagerie.class));
+    }
+
+    /**
+     * Vérifie qu'une exception est levée si la réservation est nulle.
+     */
+    @Test
+    void testDesactiverMessageriePourReservationNulle() {
+        assertThrows(RuntimeException.class,
+                () -> messagerieService
+                        .desactiverMessageriePourReservation(null));
+    }
+
+    /**
+     * Vérifie la récupération d'une messagerie par réservation.
+     */
+    @Test
+    void testObtenirMessagerieParReservation() {
+        Messagerie messagerie = new Messagerie();
+
+        when(messagerieRepository.findByReservationId(10L))
+                .thenReturn(Optional.of(messagerie));
+
+        Messagerie resultat = messagerieService
+                .obtenirMessagerieParReservation(10L);
+
+        assertSame(messagerie, resultat);
+    }
+
+    /**
+     * Vérifie qu'une exception est levée si la messagerie n'existe pas
+     * pour une réservation donnée.
+     */
+    @Test
+    void testObtenirMessagerieParReservationIntrouvable() {
+        when(messagerieRepository.findByReservationId(10L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.obtenirMessagerieParReservation(10L));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
+
+    /**
+     * Vérifie la récupération d'une messagerie par son identifiant.
+     */
+    @Test
+    void testObtenirMessagerieParId() {
+        Messagerie messagerie = new Messagerie();
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        Messagerie resultat = messagerieService.obtenirMessagerieParId(1L);
+
+        assertSame(messagerie, resultat);
+    }
+
+    /**
+     * Vérifie qu'une exception est levée si la messagerie est introuvable.
+     */
+    @Test
+    void testObtenirMessagerieParIdIntrouvable() {
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.obtenirMessagerieParId(1L));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
 
     /**
@@ -312,6 +422,23 @@ class MessagerieServiceTest {
     }
 
     /**
+     * Vérifie qu'une exception est levée si la messagerie accessible
+     * est introuvable.
+     */
+    @Test
+    void testObtenirMessagerieAccessibleMessagerieIntrouvable() {
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService
+                        .obtenirMessagerieAccessible(1L, passager.getId()));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
+
+    /**
      * Vérifie qu'une messagerie active et accessible
      * peut être récupérée.
      */
@@ -353,5 +480,243 @@ class MessagerieServiceTest {
                                 conducteur.getId()));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+    /**
+     * Vérifie qu'une exception est levée si la messagerie active
+     * est introuvable.
+     */
+    @Test
+    void testObtenirMessagerieActiveAccessibleMessagerieIntrouvable() {
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService
+                        .obtenirMessagerieActiveAccessible(
+                                1L,
+                                conducteur.getId()));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
+
+    /**
+     * Vérifie qu'un utilisateur non autorisé ne peut pas accéder
+     * à une messagerie active.
+     */
+    @Test
+    void testObtenirMessagerieActiveAccessibleUtilisateurNonAutorise() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService
+                        .obtenirMessagerieActiveAccessible(1L, 999L));
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+    }
+
+    /**
+     * Vérifie la récupération des messages d'une messagerie.
+     */
+    @Test
+    void testObtenirMessagesParMessagerie() {
+        Messagerie messagerie = new Messagerie();
+        Message message = new Message();
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+        when(messageRepository.findByMessagerieIdOrderByDateHeureEnvoiAsc(1L))
+                .thenReturn(List.of(message));
+
+        List<Message> resultats = messagerieService
+                .obtenirMessagesParMessagerie(1L);
+
+        assertEquals(1, resultats.size());
+        assertSame(message, resultats.get(0));
+    }
+
+    /**
+     * Vérifie qu'une exception est levée si la messagerie est introuvable
+     * lors de la récupération des messages.
+     */
+    @Test
+    void testObtenirMessagesParMessagerieMessagerieIntrouvable() {
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.obtenirMessagesParMessagerie(1L));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
+
+    /**
+     * Vérifie l'envoi d'un message par le conducteur.
+     */
+    @Test
+    void testEnvoyerMessageParConducteur() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        Message messageSauvegarde = new Message();
+        when(messageRepository.save(any(Message.class)))
+                .thenReturn(messageSauvegarde);
+
+        Message resultat = messagerieService.envoyerMessage(
+                1L,
+                conducteur.getId(),
+                "Bonjour");
+
+        assertSame(messageSauvegarde, resultat);
+
+        ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
+        verify(messageRepository).save(captor.capture());
+
+        Message message = captor.getValue();
+        assertSame(messagerie, message.getMessagerie());
+        assertSame(conducteur, message.getExpediteur());
+        assertEquals("Bonjour", message.getContenu());
+        assertFalse(message.isLu());
+        assertNotNull(message.getDateHeureEnvoi());
+    }
+
+    /**
+     * Vérifie l'envoi d'un message par le passager.
+     */
+    @Test
+    void testEnvoyerMessageParPassager() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        Message messageSauvegarde = new Message();
+        when(messageRepository.save(any(Message.class)))
+                .thenReturn(messageSauvegarde);
+
+        messagerieService.envoyerMessage(
+                1L,
+                passager.getId(),
+                "Salut");
+
+        ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
+        verify(messageRepository).save(captor.capture());
+
+        Message message = captor.getValue();
+        assertSame(passager, message.getExpediteur());
+        assertEquals("Salut", message.getContenu());
+    }
+
+    /**
+     * Vérifie qu'un contenu vide est refusé.
+     */
+    @Test
+    void testEnvoyerMessageContenuVide() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.envoyerMessage(
+                        1L,
+                        conducteur.getId(),
+                        "   "));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    /**
+     * Vérifie qu'un contenu null est refusé.
+     */
+    @Test
+    void testEnvoyerMessageContenuNull() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.envoyerMessage(
+                        1L,
+                        conducteur.getId(),
+                        null));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    /**
+     * Vérifie qu'une messagerie inactive ne permet pas l'envoi.
+     */
+    @Test
+    void testEnvoyerMessageMessagerieInactive() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(false);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.envoyerMessage(
+                        1L,
+                        conducteur.getId(),
+                        "Bonjour"));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    /**
+     * Vérifie qu'un utilisateur non autorisé ne peut pas envoyer de message.
+     */
+    @Test
+    void testEnvoyerMessageUtilisateurNonAutorise() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.envoyerMessage(
+                        1L,
+                        999L,
+                        "Bonjour"));
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+        verify(messageRepository, never()).save(any(Message.class));
     }
 }
