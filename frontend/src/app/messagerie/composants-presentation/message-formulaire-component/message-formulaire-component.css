@@ -1,26 +1,42 @@
 .formulaire-message {
-  max-width: 500px;
-  margin: 0 auto;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
 }
 
-input,
-textarea,
-button {
-  padding: 10px;
+.champ-message {
+  flex: 1;
+  height: 42px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  padding: 0 14px;
   font-size: 14px;
+  outline: none;
+  background: #ffffff;
 }
 
-button {
+.champ-message:focus {
+  border-color: #9ca3af;
+}
+
+.bouton-envoyer {
+  height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: #4b5563;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.succes {
-  color: green;
+.bouton-envoyer:hover {
+  background: #374151;
 }
 
-.erreur {
-  color: red;
+.message-erreur {
+  margin-top: 8px;
+  color: #b91c1c;
+  font-size: 13px;
 }

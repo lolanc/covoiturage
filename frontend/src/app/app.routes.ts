@@ -16,10 +16,10 @@ import { ProfilPageComponent } from './utilisateur/composants-intelligents/profi
 import { MdpOubliePageComponent } from './authentification/composants-intelligents/mdp-oublie-page-component/mdp-oublie-page-component';
 import { ReinitialisationMdpPageComponent } from './authentification/composants-intelligents/reinitialisation-mdp-page-component/reinitialisation-mdp-page-component';
 import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
+import { MessagePageComponent } from './messagerie/composants-intelligents/message-page-component/message-page-component';
 import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
-import { reinitialisationGuard } from './guards/reinitialisation-guard';
 import { provenanceGuard } from './guards/provenance-guard';
-import { PolitiqueConfidentialite } from './politiques/composants-presentation/politique-confidentialite/politique-confidentialite';
+import { reinitialisationGuard } from './guards/reinitialisation-guard';
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -35,6 +35,7 @@ export const routes: Routes = [
     component: AuthentificationPageComponent,
     canActivate: [inviteGuard],
   },
+
   {
     path: 'mot-de-passe-oublie',
     component: MdpOubliePageComponent,
@@ -102,6 +103,16 @@ export const routes: Routes = [
     component: ProfilPageComponent,
     canActivate: [authentificationGuard],
   },
-  { path: 'politique-confidentialite', component: PolitiqueConfidentialite },
+  {
+    path: 'messagerie/reservation/:reservationId',
+    component: MessagePageComponent,
+    canActivate: [authentificationGuard],
+  },
+  {
+    path: 'conducteur/messages',
+    loadComponent: () =>
+      import('./pages/conducteur-messages/conducteur-messages')
+        .then(m => m.ConducteurMessagesComponent)
+  },
   { path: '**', redirectTo: '' },
 ];

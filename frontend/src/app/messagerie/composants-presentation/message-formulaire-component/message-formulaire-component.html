@@ -1,34 +1,17 @@
-<div class="formulaire-message">
-  <h2>Envoyer un message</h2>
-
-  <div *ngIf="messageSucces" class="succes">
-    {{ messageSucces }}
-  </div>
-
-  <div *ngIf="messageErreur" class="erreur">
-    {{ messageErreur }}
-  </div>
-
-  <label for="destinataire">ID du destinataire</label>
+<form class="formulaire-message" (ngSubmit)="envoyerMessage()">
   <input
-    id="destinataire"
-    type="number"
-    [(ngModel)]="message.destinataireId"
-    name="destinataireId"
+    type="text"
+    [(ngModel)]="contenu"
+    name="contenu"
+    placeholder="Écrire un message..."
+    class="champ-message"
   />
 
-  <label for="sujet">Sujet</label>
-  <input id="sujet" type="text" [(ngModel)]="message.sujet" name="sujet" />
-
-  <label for="contenu">Contenu</label>
-  <textarea
-    id="contenu"
-    rows="5"
-    [(ngModel)]="message.contenu"
-    name="contenu"
-  ></textarea>
-
-  <button type="button" (click)="envoyerMessage()" [disabled]="enCours">
-    {{ enCours ? 'Envoi...' : 'Envoyer' }}
+  <button type="submit" class="bouton-envoyer">
+    Envoyer
   </button>
-</div>
+</form>
+
+<p *ngIf="messageErreur" class="message-erreur">
+  {{ messageErreur }}
+</p>
