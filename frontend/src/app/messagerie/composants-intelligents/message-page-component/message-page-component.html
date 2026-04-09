@@ -1,1 +1,55 @@
-<p>message-page-component works!</p>
+<div class="page-messagerie">
+  <div class="carte-messagerie">
+    <div class="entete-messagerie">
+      <h2>Messagerie</h2>
+      <p class="sous-titre">Discutez avec votre conducteur en toute simplicité.</p>
+    </div>
+
+    <div *ngIf="chargement" class="etat-message">
+      Chargement...
+    </div>
+
+    <div *ngIf="erreur && !chargement" class="etat-erreur">
+      {{ erreur }}
+    </div>
+
+    <div
+      *ngIf="!chargement && !erreur && messagerie"
+      class="contenu-messagerie"
+    >
+      <div class="liste-messages" #ZoneMessages>
+        <div *ngIf="messages.length === 0" class="aucun-message">
+          Aucun message pour le moment.
+        </div>
+
+        <div
+  *ngFor="let message of messages"
+  class="message-wrapper"
+  [class.message-moi]="message.estMoi"
+  [class.message-autre]="!message.estMoi"
+>
+  <div
+    class="message-bubble"
+    [style.margin-left]="message.estMoi ? 'auto' : '0'"
+    [style.margin-right]="message.estMoi ? '0' : 'auto'"
+  >
+    <p>{{ message.contenu }}</p>
+
+    <span *ngIf="message.dateHeureEnvoi">
+      {{ formatterDateMessage(message.dateHeureEnvoi) }}
+    </span>
+  </div>
+</div>
+
+      <div class="zone-saisie" *ngIf="messagerie.active">
+        <app-message-formulaire-component
+          (messageEnvoye)="envoyerDepuisFormulaire($event)">
+        </app-message-formulaire-component>
+      </div>
+
+      <div *ngIf="!messagerie.active" class="messagerie-inactive">
+        Cette messagerie est inactive.
+      </div>
+    </div>
+  </div>
+</div>

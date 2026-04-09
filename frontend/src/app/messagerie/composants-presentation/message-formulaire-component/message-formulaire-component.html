@@ -1,1 +1,17 @@
-<p>message-formulaire-component works!</p>
+<form class="formulaire-message" (ngSubmit)="envoyerMessage()">
+  <input
+    type="text"
+    [(ngModel)]="contenu"
+    name="contenu"
+    placeholder="Écrire un message..."
+    class="champ-message"
+  />
+
+  <button type="submit" class="bouton-envoyer">
+    Envoyer
+  </button>
+</form>
+
+<p *ngIf="messageErreur" class="message-erreur">
+  {{ messageErreur }}
+</p>

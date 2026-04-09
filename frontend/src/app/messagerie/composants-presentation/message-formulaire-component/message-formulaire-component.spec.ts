@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MessageFormulaireComponent } from './message-formulaire-component';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('MessageFormulaireComponent', () => {
   let component: MessageFormulaireComponent;
@@ -9,6 +11,7 @@ describe('MessageFormulaireComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MessageFormulaireComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MessageFormulaireComponent);

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environnement } from '../../../environnements/environnements';
+import { environnement } from '../../../environnements/environnement';
 import { Annonce } from '../models/annonce.model';
 
 export interface Utilisateur {
@@ -26,7 +26,6 @@ export class AnnonceService {
   getAnnoncesDuConducteur(conducteurId: number): Observable<Annonce[]> {
     return this.http.get<Annonce[]>(
       `${this.apiUrl}/conducteurs/${conducteurId}`,
-      
     );
   }
 

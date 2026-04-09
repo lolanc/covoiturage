@@ -228,24 +228,33 @@
       </div>
 
       <!-- Actions -->
-      <div class="actions">
-        <button
-          class="btnPrimary"
-          (click)="toggleDetails(reservation.idReservation)"
-        >
-          {{
-            isDetailsOpen(reservation.idReservation)
-              ? 'Masquer les détails'
-              : 'Voir les détails'
-          }}
-        </button>
-        <button
-          class="btnSecondary"
-          (click)="annulerReservation(reservation.idReservation)"
-        >
-          Annuler
-        </button>
-      </div>
+<div class="actions">
+  <button
+    class="btnPrimary"
+    (click)="toggleDetails(reservation.idReservation)"
+  >
+    {{
+      isDetailsOpen(reservation.idReservation)
+        ? 'Masquer les détails'
+        : 'Voir les détails'
+    }}
+  </button>
+
+  <button
+    class="btnSecondary"
+    [routerLink]="['/messagerie/reservation', reservation.idReservation]"
+  >
+    Message
+  </button>
+
+  <button
+    class="btnSecondary"
+    (click)="annulerReservation(reservation.idReservation)"
+  >
+    Annuler
+  </button>
+</div>
+          
 
       <!-- Détails -->
       <div

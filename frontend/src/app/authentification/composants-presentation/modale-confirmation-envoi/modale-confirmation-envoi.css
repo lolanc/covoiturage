@@ -1,0 +1,81 @@
+.modale-confirmation-envoi {
+  background: white;
+  border-radius: 2rem;
+  overflow: hidden;
+  text-align: center;
+}
+
+.header-blanc {
+  background: white;
+  padding: 2.5rem;
+  position: relative;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.icone-conteneur {
+  width: 4rem;
+  height: 4rem;
+  background: black;
+  border-radius: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.titre-modale {
+  color: black;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.corps-modale {
+  padding: 2.5rem;
+}
+
+.description {
+  color: #6b7280;
+  line-height: 1.6;
+  font-weight: 500;
+  margin-bottom: 2rem;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.bouton-noir,
+.bouton-noir a {
+  background: black;
+  color: white;
+  border: none;
+  padding: 1rem;
+  border-radius: 1rem;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 100%;
+  text-decoration: none;
+}
+
+.signature {
+  margin-top: 2rem;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.bouton-fermer {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+}

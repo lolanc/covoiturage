@@ -6,7 +6,7 @@ import {
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environnement } from '../../../environnements/environnements';
+import { environnement } from '../../../environnements/environnement';
 
 @Injectable()
 export class IntercepteurRequete implements HttpInterceptor {

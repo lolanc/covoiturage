@@ -27,6 +27,8 @@ import {
   AuthentificationService,
   Utilisateur,
 } from '../authentification/services/authentification.service';
+import { MessageCircle } from 'lucide-angular';
+import { MessageNotificationService } from '../messagerie/service/message-notification-service';
 
 @Component({
   selector: 'app-header-component',
@@ -35,7 +37,7 @@ import {
   styleUrls: ['./header-component.css'],
   imports: [LucideAngularModule, CommonModule, RouterLink],
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent implements OnInit {
   readonly icones = {
     car: Car,
     chevronDown: ChevronDown,
@@ -48,8 +50,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     user: User,
     userPlus: UserPlus,
     x: X,
+    messageCircle: MessageCircle
+   
   };
-
+  unreadMessagesCount = 0;
   menusDeroulants = {
     conducteur: false,
     passager: false,
@@ -72,6 +76,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   constructor(
     private readonly routeur: Router,
     private readonly authentificationService: AuthentificationService,
+    private readonly messageNotificationService: MessageNotificationService,
   ) {
     this.navigationSubscription = this.routeur.events
       .pipe(
@@ -87,29 +92,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.urlActuelle = this.routeur.url;
-    if (this.authentificationService.estConnecte()) {
-      this.authentificationService.getUserDetails().subscribe({
-        next: (utilisateur) => {
-          this.utilisateurDetails = utilisateur;
-        },
-        error: () => {
-          this.utilisateurDetails = null;
-        },
-      });
-    }
-  }
 
-  ngOnDestroy(): void {
-    this.navigationSubscription.unsubscribe();
+    this.messageNotificationService.unreadMessages$.subscribe((count) =>{
+      this.unreadMessagesCount = count;
+    });
   }
-
-  obtenirInitiales(): string {
-    if (!this.utilisateurDetails) return '';
-    return (
-      this.utilisateurDetails.prenom.charAt(0) +
-      this.utilisateurDetails.nom.charAt(0)
-    ).toUpperCase();
-  }
+  
 
   private routeNormalisee(): string {
     return this.urlActuelle.split('?')[0].split('#')[0];
@@ -162,5 +150,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
       next: () => this.routeur.navigate(['/connexion']),
       error: () => this.routeur.navigate(['/connexion']),
     });
+  }
+
+  obtenirInitiales(): string {
+    if (!this.utilisateurDetails) {
+      return 'U';
+    }
+
+    const prenom = this.utilisateurDetails.prenom || '';
+    const nom = this.utilisateurDetails.nom || '';
+
+    const initialePrenom = prenom.charAt(0).toUpperCase();
+    const initialeNom = nom.charAt(0).toUpperCase();
+
+    return (initialePrenom + initialeNom) || 'U';
   }
 }
