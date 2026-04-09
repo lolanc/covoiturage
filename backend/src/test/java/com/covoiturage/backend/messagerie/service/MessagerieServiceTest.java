@@ -95,9 +95,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailTest("test@email.com");
 
         verify(emailService).envoyerCourriel(
-            eq("test@email.com"),
-            eq("Test Email GoRide"),
-            anyString());
+                eq("test@email.com"),
+                eq("Test Email GoRide"),
+                anyString());
     }
 
     /**
@@ -108,9 +108,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAcceptee(reservation);
 
         verify(emailService).envoyerCourriel(
-            eq(passager.getEmail()),
-            eq("Votre réservation a été acceptée"),
-            anyString());
+                eq(passager.getEmail()),
+                eq("Votre réservation a été acceptée"),
+                anyString());
     }
 
     /**
@@ -142,9 +142,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationRefusee(reservation);
 
         verify(emailService).envoyerCourriel(
-            eq(passager.getEmail()),
-            eq("Réservation refusée"),
-            anyString());
+                eq(passager.getEmail()),
+                eq("Réservation refusée"),
+                anyString());
     }
 
     /**
@@ -155,9 +155,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAnnulee(reservation);
 
         verify(emailService).envoyerCourriel(
-            eq(passager.getEmail()),
-            eq("Réservation annulée"),
-            anyString());
+                eq(passager.getEmail()),
+                eq("Réservation annulée"),
+                anyString());
     }
 
     /**
@@ -168,9 +168,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailAnnonceModifiee(reservation);
 
         verify(emailService).envoyerCourriel(
-            eq(passager.getEmail()),
-            eq("Annonce modifiée"),
-            anyString());
+                eq(passager.getEmail()),
+                eq("Annonce modifiée"),
+                anyString());
     }
 
     /**
@@ -181,9 +181,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailAnnonceSupprimee(reservation);
 
         verify(emailService).envoyerCourriel(
-            eq(passager.getEmail()),
-            eq("Annonce supprimée"),
-            anyString());
+                eq(passager.getEmail()),
+                eq("Annonce supprimée"),
+                anyString());
     }
 
     /**
@@ -194,9 +194,9 @@ class MessagerieServiceTest {
         messagerieService.envoyerEmailReservationAnnuleeConducteur(reservation);
 
         verify(emailService).envoyerCourriel(
-            eq(conducteur.getEmail()),
-            eq("Un passager a annulé sa réservation"),
-            anyString());
+                eq(conducteur.getEmail()),
+                eq("Un passager a annulé sa réservation"),
+                anyString());
     }
 
     /**
@@ -718,5 +718,47 @@ class MessagerieServiceTest {
 
         assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
         verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    @Test
+    void testEnvoyerMessageMessagerieIntrouvable() {
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> messagerieService.envoyerMessage(
+                        1L,
+                        conducteur.getId(),
+                        "Bonjour"));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    @Test
+    void testEnvoyerMessageSupprimeEspacesInutiles() {
+        Messagerie messagerie = new Messagerie();
+        messagerie.setConducteur(conducteur);
+        messagerie.setPassager(passager);
+        messagerie.setActive(true);
+
+        when(messagerieRepository.findById(1L))
+                .thenReturn(Optional.of(messagerie));
+
+        Message messageSauvegarde = new Message();
+        when(messageRepository.save(any(Message.class)))
+                .thenReturn(messageSauvegarde);
+
+        messagerieService.envoyerMessage(
+                1L,
+                conducteur.getId(),
+                "   Bonjour test   ");
+
+        ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
+        verify(messageRepository).save(captor.capture());
+
+        Message message = captor.getValue();
+        assertEquals("Bonjour test", message.getContenu());
     }
 }
