@@ -16,6 +16,12 @@ export const serverRoutes: ServerRoute[] = [
   },
 
   {
+    path: 'messagerie/reservation/:reservationId',
+    renderMode: RenderMode.Client,
+  },
+
+  {
+    
     path: '**',
     renderMode: RenderMode.Prerender,
   },
