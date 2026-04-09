@@ -17,6 +17,10 @@ import { MdpOubliePageComponent } from './authentification/composants-intelligen
 import { ReinitialisationMdpPageComponent } from './authentification/composants-intelligents/reinitialisation-mdp-page-component/reinitialisation-mdp-page-component';
 import { NotificationPageComponent } from './notification/composants-intelligents/notification-page-component/notification-page-component';
 import { MessagePageComponent } from './messagerie/composants-intelligents/message-page-component/message-page-component';
+import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
+import { provenanceGuard } from './guards/provenance-guard';
+import { reinitialisationGuard } from './guards/reinitialisation-guard';
+
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
