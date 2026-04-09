@@ -107,6 +107,7 @@ export const routes: Routes = [
     path: 'messagerie/reservation/:reservationId',
     component: MessagePageComponent,
     canActivate: [authentificationGuard],
+    data: { renderMode: 'client' }
   },
   {
     path: 'conducteur/messages',
