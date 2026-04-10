@@ -13,7 +13,7 @@ Ce projet est une application Web de covoiturage simple et accessible à tous ay
 
 ## Fonctionnalité
 
-L'application offre les fonctionnalités déjà implémentées suivantes:
+L'application offre les fonctionnalités/features déjà implémentées suivantes:
 
 - Créer un compte
 - Se connecter
@@ -29,6 +29,11 @@ L'application offre les fonctionnalités déjà implémentées suivantes:
 - Afficher la politique d'annulation
 - Afficher l'historique des trajets
 - Évaluer un conducteur/passager
+- Afficher la politique de confidentialité
+- Afficher le profil
+- Modifier le profil
+- Envoyer un message
+- Réinitialiser le mot de passe
 
 ## Technologie
 
@@ -91,8 +96,10 @@ Pour l'exécution des tests dans le backend, vous devez lancer la commande `mvn 
 ## Guide d'utilisation
 
 Un conducteur ayant accès à l'application peut publier des annonces, voir la liste de ses annonces, voir les réservations,
-accepter ou refuser une demande de réservation, Modifier une annonce avant les 72h, consulter la politique d'annulation et de modification, et également afficher l'historique de ses trajets.
+accepter ou refuser une demande de réservation, Modifier une annonce avant les 72h, consulter la politique d'annulation et de modification, gérer son profil, et également afficher l'historique de ses trajets.
 
 Un passager a la possibilité de recherches des trajets, sélectionner une annonce, réserver une place, consulter le statut de sa réservation (en attente ou acceptée), et également afficher l'historique de ses trajets.
 
-Un Visiteur a la possibilité de créer un compte, puis de se connecter.
+Tous les utilisateurs passagers authentifiés peuvent envoyer un message à travers l'application au conducteur avec qui ils ont une réservation acceptée, et vice versa pour le conducteur avec ses passagers.
+
+Un Visiteur ou un utilisateur non connecté a la possibilité de : créer un compte, se connecter, réinitialiser son mot de passe, rechercher des trajets existants, gérer son profil, mais également consulter la politique de confidentialité de l'application.
