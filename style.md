@@ -8,7 +8,7 @@
 
 ## Langue
 
-Le français sera utilisé pour la nomenclature des fonctions, des variables, des branches, pour la documentation ainsi que les commentaires.
+Le français sera privilégié pour la nomenclature des fonctions, des variables, des branches, pour la documentation ainsi que les commentaires. Néanmoins, l'anglais sera également toléré.
 
 ## Style des noms de fonctions, fichiers, classes, et variables
 

@@ -25,7 +25,7 @@ export class AuthentificationPageComponent {
       this.messageErreur = '';
       const reponse = await this.authService
         .connecterUtilisateur(
-          userCredentials.courriel,
+          userCredentials.identifiant,
           userCredentials.motDePasse,
         )
         .toPromise();
@@ -34,7 +34,7 @@ export class AuthentificationPageComponent {
       console.log('Tentative de connexion avec:', userCredentials);
     } catch (e: unknown) {
       if (e instanceof HttpErrorResponse) {
-        this.messageErreur = 'Courriel ou mot de passe invalide';
+        this.messageErreur = 'Identifiant ou mot de passe invalide';
       } else {
         this.messageErreur = 'Problème de connexion';
       }

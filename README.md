@@ -81,12 +81,6 @@ ng serve
 
 Le frontend démarrera à l'adresse suivante [http://localhost:4200](http://localhost:4200)
 
-_Note sur les ports :_ Si le port 4200 est déjà utilisé, Angular vous proposera d'en utiliser un autre automatiquement. Vous pouvez également spécifier un port manuellement avec la commande :
-
-```
-ng serve --port [NUMERO_DU_PORT]
-```
-
 La nouvelle adresse s'affichera dans votre terminal.
 
 ## Tests et exécution
