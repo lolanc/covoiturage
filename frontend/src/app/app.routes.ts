@@ -20,6 +20,8 @@ import { MessagePageComponent } from './messagerie/composants-intelligents/messa
 import { LienInvalideComponent } from './authentification/composants-presentation/lien-invalide-component/lien-invalide-component';
 import { provenanceGuard } from './guards/provenance-guard';
 import { reinitialisationGuard } from './guards/reinitialisation-guard';
+import { PolitiqueConfidentialite } from './politiques/composants-presentation/politique-confidentialite/politique-confidentialite';
+
 
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
@@ -108,6 +110,8 @@ export const routes: Routes = [
     component: MessagePageComponent,
     canActivate: [authentificationGuard],
   },
+  { path: 'politique-confidentialite', 
+    component: PolitiqueConfidentialite },
   {
     path: 'conducteur/messages',
     loadComponent: () =>

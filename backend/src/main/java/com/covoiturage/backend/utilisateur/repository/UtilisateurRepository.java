@@ -10,4 +10,7 @@ public interface UtilisateurRepository
     Utilisateur findByEmail(String email);
 
     Utilisateur findByNomUtilisateur(String nomUtilisateur);
+
+    Utilisateur findByEmailOrNomUtilisateur(String email,
+        String nomUtilisateur);
 }

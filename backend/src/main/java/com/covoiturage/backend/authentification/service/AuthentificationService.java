@@ -72,11 +72,12 @@ public class AuthentificationService {
     }
 
     public ReponseConnexion connecter(RequeteConnexion requete) {
-        String courriel = requete.getCourriel().toLowerCase();
+        String identifiant = requete.getIdentifiant().toLowerCase();
 
-        Utilisateur utilisateur = utilisateurRepository.findByEmail(courriel);
+        Utilisateur utilisateur = utilisateurRepository
+            .findByEmailOrNomUtilisateur(identifiant, identifiant);
         if (utilisateur == null) {
-            throw new RuntimeException("Courriel ou mot de passe invalide");
+            throw new RuntimeException("Identifiant ou mot de passe invalide");
         }
 
         logger.info("Utilisateur trouvé : " + utilisateur.getEmail());
@@ -84,12 +85,12 @@ public class AuthentificationService {
             .matches(requete.getMotDePasse(), utilisateur.getMotDePasse());
 
         if (!motDePasseValide) {
-            throw new RuntimeException("Courriel ou mot de passe invalide");
+            throw new RuntimeException("Identifiant ou mot de passe invalide");
         }
 
         logger.info("Mot de passe valide pour l'utilisateur : "
             + utilisateur.getEmail());
-        String token = jwtService.genererToken(courriel);
+        String token = jwtService.genererToken(utilisateur.getEmail());
         return new ReponseConnexion("Connexion réussie", token);
     }
 
