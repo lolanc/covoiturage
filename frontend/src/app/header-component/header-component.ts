@@ -93,9 +93,17 @@ export class HeaderComponent implements OnInit {
   ngOnInit(): void {
     this.urlActuelle = this.routeur.url;
 
-    this.messageNotificationService.unreadMessages$.subscribe((count) =>{
+    this.messageNotificationService.unreadMessages$.subscribe((count) => {
       this.unreadMessagesCount = count;
     });
+
+    if (this.authentificationService.estConnecte()) {
+      this.authentificationService.getUserDetails().subscribe({
+        next: (user) => {
+          this.utilisateurDetails = user;
+        },
+      });
+    }
   }
   
 
