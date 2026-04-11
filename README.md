@@ -95,11 +95,16 @@ Pour l'exécution des tests dans le backend, vous devez lancer la commande `mvn 
 
 ## Guide d'utilisation
 
-Un conducteur ayant accès à l'application peut publier des annonces, voir la liste de ses annonces, voir les réservations,
-accepter ou refuser une demande de réservation, Modifier une annonce avant les 72h, consulter la politique d'annulation et de modification, gérer son profil, et également afficher l'historique de ses trajets.
+L’application propose différentes fonctionnalités selon le rôle de l’utilisateur.
 
-Un passager a la possibilité de recherches des trajets, sélectionner une annonce, réserver une place, consulter le statut de sa réservation (en attente ou acceptée), et également afficher l'historique de ses trajets.
+### Conducteur
 
-Tous les utilisateurs passagers authentifiés peuvent envoyer un message à travers l'application au conducteur avec qui ils ont une réservation acceptée, et vice versa pour le conducteur avec ses passagers.
+Le conducteur peut publier et gérer ses annonces, consulter les réservations associées et traiter les demandes (acceptation ou refus). Il peut modifier ses annonces jusqu’à 72 heures avant le départ, consulter les politiques d’annulation, gérer son profil et accéder à l’historique de ses trajets. Il peut également évaluer ses passagers après un trajet et communiquer avec eux via la messagerie intégrée.
 
-Un Visiteur ou un utilisateur non connecté a la possibilité de : créer un compte, se connecter, réinitialiser son mot de passe, rechercher des trajets existants, gérer son profil, mais également consulter la politique de confidentialité de l'application.
+### Passager
+
+Le passager peut rechercher des trajets, consulter les annonces disponibles et réserver une place. Il peut suivre le statut de ses réservations, annuler une réservation, consulter son historique de trajets, évaluer les conducteurs après un trajet et échanger avec eux via la messagerie lorsque la réservation est acceptée.
+
+### Visiteur (non authentifié)
+
+Un utilisateur non connecté peut rechercher des trajets, créer un compte, se connecter et réinitialiser son mot de passe. Il peut également consulter la politique de confidentialité de l’application.
