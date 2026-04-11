@@ -5,12 +5,11 @@ import {
 } from '../../composants-presentation/authentification-formulaire-component/authentification-formulaire-component';
 import { AuthentificationService } from '../../services/authentification.service';
 import { Router } from '@angular/router';
-import { FooterComponent } from '../../../footer-component/footer-component';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-authentification-page-component',
-  imports: [AuthentificationFormulaireComponent, FooterComponent],
+  imports: [AuthentificationFormulaireComponent],
   templateUrl: './authentification-page-component.html',
   styleUrl: './authentification-page-component.css',
 })
@@ -26,7 +25,7 @@ export class AuthentificationPageComponent {
       this.messageErreur = '';
       const reponse = await this.authService
         .connecterUtilisateur(
-          userCredentials.courriel,
+          userCredentials.identifiant,
           userCredentials.motDePasse,
         )
         .toPromise();
@@ -35,7 +34,7 @@ export class AuthentificationPageComponent {
       console.log('Tentative de connexion avec:', userCredentials);
     } catch (e: unknown) {
       if (e instanceof HttpErrorResponse) {
-        this.messageErreur = 'Courriel ou mot de passe invalide';
+        this.messageErreur = 'Identifiant ou mot de passe invalide';
       } else {
         this.messageErreur = 'Problème de connexion';
       }

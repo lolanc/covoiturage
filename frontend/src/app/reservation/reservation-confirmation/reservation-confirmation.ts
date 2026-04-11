@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { AnnonceService } from '../../annonce/services/annonce.service';
 import { HeaderComponent } from '../../header-component/header-component';
-import { FooterComponent } from '../../footer-component/footer-component';
 import { ReservationService } from '../service/reservation-service';
 import { AuthentificationService, Utilisateur } from '../../authentification/services/authentification.service';
 
@@ -14,7 +13,6 @@ import { AuthentificationService, Utilisateur } from '../../authentification/ser
     CommonModule,
     FormsModule,
     HeaderComponent,
-    FooterComponent,
     RouterLink,
   ],
   providers: [ReservationService],
@@ -27,13 +25,13 @@ export class ReservationConfirmation implements OnInit {
   annonce: any;
   utilisateur:  Utilisateur | null = null;
   estProprietaire: boolean = false;
-  private reservationService = inject(ReservationService);
+  private readonly reservationService = inject(ReservationService);
 
   constructor(
     private readonly router: Router,
-    private route: ActivatedRoute,
-    private annonceService: AnnonceService,
-    private authentificationService: AuthentificationService
+    private readonly route: ActivatedRoute,
+    private readonly annonceService: AnnonceService,
+    private readonly authentificationService: AuthentificationService
   ) {}
 
   ngOnInit() {

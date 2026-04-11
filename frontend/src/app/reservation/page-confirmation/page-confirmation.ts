@@ -1,19 +1,18 @@
-import { Component } from '@angular/core';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../header-component/header-component';
-import { FooterComponent } from '../../footer-component/footer-component';
 
 @Component({
   selector: 'app-page-confirmation',
-  imports: [RouterLink , HeaderComponent, FooterComponent],
+  imports: [RouterLink, HeaderComponent],
   templateUrl: './page-confirmation.html',
   styleUrl: './page-confirmation.css',
 })
-export class PageConfirmation {
+export class PageConfirmation implements OnInit {
   nomConducteur: any;
   prenomConducteur: any;
   utilisateur: any;
-  constructor(private router: Router) {
+  constructor(private readonly router: Router) {
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras.state as {
       utilisateur: any;

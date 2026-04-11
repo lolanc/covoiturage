@@ -3,12 +3,11 @@ import { Router } from '@angular/router';
 import { CreerCompteFormulaireComponent } from '../../composants-presentation/creer-compte-formulaire-component/creer-compte-formulaire-component';
 import { Inscription } from '../../models/authentification.model';
 import { AuthentificationService } from '../../services/authentification.service';
-import { FooterComponent } from '../../../footer-component/footer-component';
 
 @Component({
   selector: 'app-creer-compte-component',
   standalone: true,
-  imports: [CreerCompteFormulaireComponent, FooterComponent],
+  imports: [CreerCompteFormulaireComponent],
   templateUrl: './creer-compte-component.html',
   styleUrl: './creer-compte-component.css',
 })
