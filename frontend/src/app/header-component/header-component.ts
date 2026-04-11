@@ -2,12 +2,12 @@ import {
   Component,
   EventEmitter,
   HostBinding,
-  OnDestroy,
   OnInit,
   Output,
 } from '@angular/core';
 import { Router, NavigationEnd, RouterLink } from '@angular/router';
-import { filter, Subscription } from 'rxjs';
+import { filter, Subscription, forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import {
   Car,
   ChevronDown,
@@ -29,6 +29,8 @@ import {
 } from '../authentification/services/authentification.service';
 import { MessageCircle } from 'lucide-angular';
 import { MessageNotificationService } from '../messagerie/service/message-notification-service';
+import { ReservationService } from '../reservation/service/reservation-service';
+import { MessageService } from '../messagerie/service/message-service';
 
 @Component({
   selector: 'app-header-component',
@@ -50,10 +52,11 @@ export class HeaderComponent implements OnInit {
     user: User,
     userPlus: UserPlus,
     x: X,
-    messageCircle: MessageCircle
-   
+    messageCircle: MessageCircle,
   };
+
   unreadMessagesCount = 0;
+
   menusDeroulants = {
     conducteur: false,
     passager: false,
@@ -77,6 +80,8 @@ export class HeaderComponent implements OnInit {
     private readonly routeur: Router,
     private readonly authentificationService: AuthentificationService,
     private readonly messageNotificationService: MessageNotificationService,
+    private readonly reservationService: ReservationService,
+    private readonly messageService: MessageService,
   ) {
     this.navigationSubscription = this.routeur.events
       .pipe(
@@ -93,19 +98,113 @@ export class HeaderComponent implements OnInit {
   ngOnInit(): void {
     this.urlActuelle = this.routeur.url;
 
-    this.messageNotificationService.unreadMessages$.subscribe((count) => {
-      this.unreadMessagesCount = count;
-    });
+    this.messageNotificationService.unreadMessages$.subscribe(
+      (count: number) => {
+        this.unreadMessagesCount = count;
+      },
+    );
 
     if (this.authentificationService.estConnecte()) {
       this.authentificationService.getUserDetails().subscribe({
-        next: (user) => {
-          this.utilisateurDetails = user;
+        next: (utilisateur: Utilisateur) => {
+          this.utilisateurDetails = utilisateur;
+          this.chargerIndicateurMessages(utilisateur.id);
+        },
+        error: () => {
+          this.utilisateurDetails = null;
+          this.unreadMessagesCount = 0;
+          this.messageNotificationService.setUnreadMessagesCount(0);
         },
       });
+    } else {
+      this.utilisateurDetails = null;
     }
   }
-  
+
+  private chargerIndicateurMessages(conducteurId: number): void {
+    this.reservationService
+      .obtenirReservationsAccepteesConducteur(conducteurId)
+      .subscribe({
+        next: (reservations: any[]) => {
+          if (!reservations || reservations.length === 0) {
+            this.unreadMessagesCount = 0;
+            this.messageNotificationService.setUnreadMessagesCount(0);
+            return;
+          }
+
+          const requetesMessageries = reservations.map((reservation: any) =>
+            this.messageService
+              .obtenirMessagerieParReservation(reservation.idReservation)
+              .pipe(
+                catchError(() => of(null)),
+                map((messagerie: any) => ({
+                  reservationId: reservation.idReservation,
+                  messagerie,
+                })),
+              ),
+          );
+
+          forkJoin(requetesMessageries).subscribe((resultats) => {
+            const requetesMessages = resultats
+              .filter((resultat: any) => resultat?.messagerie?.id)
+              .map((resultat: any) =>
+                this.messageService
+                  .obtenirMessagesParMessagerie(resultat.messagerie.id)
+                  .pipe(
+                    catchError(() => of([])),
+                    map((messages: any[]) => ({
+                      reservationId: resultat.reservationId,
+                      messages,
+                    })),
+                  ),
+              );
+
+            if (requetesMessages.length === 0) {
+              this.unreadMessagesCount = 0;
+              this.messageNotificationService.setUnreadMessagesCount(0);
+              return;
+            }
+
+            forkJoin(requetesMessages).subscribe((conversations) => {
+              let totalNonLus = 0;
+
+              conversations.forEach((conversation: any) => {
+                const derniereLecture = this.recupererDerniereLecture(
+                  conversation.reservationId,
+                );
+
+                const nonLus = conversation.messages.filter(
+                  (message: any) =>
+                    message.expediteur?.id !== conducteurId &&
+                    message.dateHeureEnvoi &&
+                    (!derniereLecture ||
+                      message.dateHeureEnvoi > derniereLecture),
+                ).length;
+
+                totalNonLus += nonLus;
+              });
+
+              this.unreadMessagesCount = totalNonLus;
+              this.messageNotificationService.setUnreadMessagesCount(
+                totalNonLus,
+              );
+            });
+          });
+        },
+        error: () => {
+          this.unreadMessagesCount = 0;
+          this.messageNotificationService.setUnreadMessagesCount(0);
+        },
+      });
+  }
+
+  private getCleLecture(conversationId: number): string {
+    return `conversation_lue_${conversationId}`;
+  }
+
+  private recupererDerniereLecture(conversationId: number): string | null {
+    return localStorage.getItem(this.getCleLecture(conversationId));
+  }
 
   private routeNormalisee(): string {
     return this.urlActuelle.split('?')[0].split('#')[0];
@@ -113,8 +212,11 @@ export class HeaderComponent implements OnInit {
 
   basculerMenu(type: keyof typeof this.menusDeroulants): void {
     Object.keys(this.menusDeroulants).forEach((cle) => {
-      if (cle !== type)
-        this.menusDeroulants[cle as keyof typeof this.menusDeroulants] = false;
+      if (cle !== type) {
+        this.menusDeroulants[
+          cle as keyof typeof this.menusDeroulants
+        ] = false;
+      }
     });
     this.menusDeroulants[type] = !this.menusDeroulants[type];
   }
@@ -161,8 +263,8 @@ export class HeaderComponent implements OnInit {
   }
 
   obtenirInitiales(): string {
-    if (!this.utilisateurDetails) {
-      return 'U';
+    if (!this.utilisateurConnecte() || !this.utilisateurDetails) {
+      return '';
     }
 
     const prenom = this.utilisateurDetails.prenom || '';
@@ -171,6 +273,6 @@ export class HeaderComponent implements OnInit {
     const initialePrenom = prenom.charAt(0).toUpperCase();
     const initialeNom = nom.charAt(0).toUpperCase();
 
-    return (initialePrenom + initialeNom) || 'U';
+    return (initialePrenom + initialeNom) || '';
   }
 }

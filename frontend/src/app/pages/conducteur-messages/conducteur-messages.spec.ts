@@ -8,6 +8,7 @@ import { AuthentificationService } from '../../authentification/services/authent
 import { MessageNotificationService } from '../../messagerie/service/message-notification-service';
 import { provideHttpClient } from '@angular/common/http';
 
+
 describe('ConducteurMessagesComponent', () => {
   let component: ConducteurMessagesComponent;
   let fixture: ComponentFixture<ConducteurMessagesComponent>;
@@ -25,6 +26,7 @@ describe('ConducteurMessagesComponent', () => {
         provideHttpClient(),
       ],
     }).compileComponents();
+
 
     fixture = TestBed.createComponent(ConducteurMessagesComponent);
     component = fixture.componentInstance;
