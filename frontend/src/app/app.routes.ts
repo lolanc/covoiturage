@@ -23,6 +23,7 @@ import { reinitialisationGuard } from './guards/reinitialisation-guard';
 import { PolitiqueConfidentialite } from './politiques/composants-presentation/politique-confidentialite/politique-confidentialite';
 
 
+
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
@@ -116,7 +117,8 @@ export const routes: Routes = [
     path: 'conducteur/messages',
     loadComponent: () =>
       import('./pages/conducteur-messages/conducteur-messages')
-        .then(m => m.ConducteurMessagesComponent)
+        .then(m => m.ConducteurMessagesComponent),
+    canActivate: [authentificationGuard],    
   },
   { path: '**', redirectTo: '' },
 ];

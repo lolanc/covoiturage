@@ -357,7 +357,34 @@ public class MessagerieService {
         message.setDateHeureEnvoi(LocalDateTime.now());
         message.setLu(false);
 
-        return messageRepository.save(message);
+        Message messageSave = messageRepository.save(message);
+        try {
+            Reservation reservation = messageSave.getMessagerie().getReservation();
+
+            Utilisateur destinataire;
+            String prenomDestinataire;
+
+            if (messageSave.getExpediteur().getId().equals(
+                    messagerie.getConducteur().getId())) {
+                destinataire = messagerie.getPassager();
+                prenomDestinataire = messagerie.getPassager().getPrenom();
+            } else {
+                destinataire = messagerie.getConducteur();
+                prenomDestinataire = messagerie.getConducteur().getPrenom();
+            }
+
+            String expediteurNom = messageSave.getExpediteur().getPrenom();
+
+            envoyerEmailNouveauMessage(
+                    reservation,
+                    destinataire.getEmail(),
+                    prenomDestinataire,
+                    expediteurNom,
+                    messageSave.getContenu());
+        } catch (Exception e) {
+            System.out.println("Email non envoye : " + e.getMessage());
+        }
+        return messageSave;
     }
 
     /**
@@ -395,6 +422,50 @@ public class MessagerieService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Cette messagerie est inactive.");
+        }
+    }
+
+    /**
+     * Envoie un courriel pour receptio d'un message.
+     *
+     * @param reservation   la reservation concernee
+     * @param expediteurNom le nom de l'expediteur
+     * @param contenu       contenu du message
+     * @return message créé
+     */
+    @Async
+    public void envoyerEmailNouveauMessage(
+            Reservation reservation,
+            String emailDestinataire,
+            String prenomDestinataire,
+            String expediteurNom,
+            String contenuMessage) {
+
+        String template = chargerTemplate(
+                "templates/courriels/gabarit-nouveau-message.html");
+
+        String contenu = template
+                .replace("{{prenom}}", prenomDestinataire)
+                .replace("{{depart}}", reservation.getAnnonce().getLieuDepart())
+                .replace("{{arrivee}}", reservation.getAnnonce().getLieuArrivee())
+                .replace("{{date}}",
+                        reservation.getAnnonce().getDateHeureDepart()
+                                .format(FORMAT_DATE))
+                .replace("{{expediteur}}", expediteurNom)
+                .replace("{{message}}", contenuMessage)
+                .replace("{{lien}}",
+                        "http://localhost:4200/messagerie/reservation/"
+                                + reservation.getIdReservation());
+        try {
+            emailService.envoyerCourriel(
+                    emailDestinataire,
+                    "Nouveau message sur ton trajet",
+                    contenu);
+
+        } catch (
+
+        Exception e) {
+            throw new RuntimeException("Erreur envoi email", e);
         }
     }
 
