@@ -1,6 +1,16 @@
+# Angular / Node
 node_modules/
 dist/
 .angular/
 
+# Java / Maven
+target/
+*.class
+build/
+openJdk-*/
+
+# OS
 .DS_Store
+
+# IDE
 .vscode/
