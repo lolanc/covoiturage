@@ -8,6 +8,7 @@ import {
   Utilisateur,
 } from '../../authentification/services/authentification.service';
 import { MessageNotificationService } from '../../messagerie/service/message-notification-service';
+import { ViewChild, ElementRef } from '@angular/core';
 
 @Component({
   selector: 'app-conducteur-messages',
@@ -21,6 +22,9 @@ export class ConducteurMessagesComponent implements OnInit {
   conversationSelectionnee: any = null;
   nouveauMessage = '';
   conducteurId: number | null = null;
+
+  @ViewChild('zoneMessages')
+    zoneMessages?: ElementRef<HTMLDivElement>;
 
   constructor(
     private readonly reservationService: ReservationService,
@@ -151,6 +155,7 @@ export class ConducteurMessagesComponent implements OnInit {
 
                 if (this.conversationSelectionnee?.id === conversation.id) {
                   this.conversationSelectionnee = { ...conversation };
+                  this.defilerEnBas();
                 }
 
                 this.mettreAJourCompteurGlobal();
@@ -285,5 +290,13 @@ export class ConducteurMessagesComponent implements OnInit {
       day: '2-digit',
       month: 'short',
     }) + ' ' + heure;
+  }
+  private defilerEnBas(): void {
+    setTimeout(() => {
+      if (this.zoneMessages?.nativeElement) {
+        const element = this.zoneMessages.nativeElement;
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 50);
   }
 }

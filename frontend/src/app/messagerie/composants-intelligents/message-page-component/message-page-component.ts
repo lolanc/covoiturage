@@ -2,9 +2,8 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   OnInit,
-  AfterViewInit,
   inject,
-  ViewChildren,
+  ViewChild,
   QueryList,
   ElementRef,
 } from '@angular/core';
@@ -28,14 +27,14 @@ import {
   templateUrl: './message-page-component.html',
   styleUrl: './message-page-component.css',
 })
-export class MessagePageComponent implements OnInit, AfterViewInit {
+export class MessagePageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly messageService = inject(MessageService);
   private readonly authentificationService =
     inject(AuthentificationService);
 
-  @ViewChildren('messageItem')
-    messageItems!: QueryList<ElementRef>;
+  @ViewChild('zoneMessages')
+    zoneMessages?: ElementRef<HTMLDivElement>;
 
   messagerie?: Messagerie;
   messages: (Message & { estMoi?: boolean; expediteurId?: number })[] = [];
@@ -67,12 +66,6 @@ export class MessagePageComponent implements OnInit, AfterViewInit {
         this.erreur =
           "Impossible de récupérer l'utilisateur connecté.";
       },
-    });
-  }
-
-  ngAfterViewInit(): void {
-    this.messageItems.changes.subscribe(() => {
-      this.defilerVersDernierMessage();
     });
   }
 
@@ -202,12 +195,9 @@ export class MessagePageComponent implements OnInit, AfterViewInit {
 
   private defilerVersDernierMessage(): void {
     setTimeout(() => {
-      const dernierMessage = this.messageItems?.last;
-      if (dernierMessage) {
-        dernierMessage.nativeElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'end',
-        });
+      if (this.zoneMessages?.nativeElement) {
+        const element = this.zoneMessages.nativeElement;
+        element.scrollTop = element.scrollHeight;
       }
     }, 50);
   }

@@ -112,7 +112,8 @@ export const routes: Routes = [
     path: 'conducteur/messages',
     loadComponent: () =>
       import('./pages/conducteur-messages/conducteur-messages')
-        .then(m => m.ConducteurMessagesComponent)
+        .then(m => m.ConducteurMessagesComponent),
+    canActivate: [authentificationGuard],    
   },
   { path: '**', redirectTo: '' },
 ];

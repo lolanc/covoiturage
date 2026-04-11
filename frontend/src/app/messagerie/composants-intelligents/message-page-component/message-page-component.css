@@ -45,6 +45,7 @@
   flex-direction: column;
   min-height: 0;
   background: #f8fafc;
+  
 }
 
 .liste-messages {
@@ -56,7 +57,7 @@
   flex-direction: column;
   gap: 14px;
   background: #f8fafc;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   scrollbar-color: #cbd5e1 transparent;
 }
 
@@ -116,9 +117,11 @@
 }
 
 .zone-saisie {
+  margin-top: auto;
   border-top: 1px solid #e5e7eb;
   padding: 14px 18px;
   background: #ffffff;
+  flex-shrink: 0;
 }
 
 .aucun-message {
