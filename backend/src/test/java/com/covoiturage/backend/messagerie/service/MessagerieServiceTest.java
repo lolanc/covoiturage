@@ -237,8 +237,9 @@ class MessagerieServiceTest {
          */
         @Test
         void testCreerMessageriePourReservation() {
-                when(messagerieRepository.existsByReservationId(
-                                reservation.getIdReservation())).thenReturn(false);
+                when(messagerieRepository.findByReservationId(
+                                reservation.getIdReservation()))
+                                .thenReturn(Optional.empty());
 
                 messagerieService.creerMessageriePourReservation(reservation);
 
@@ -261,8 +262,11 @@ class MessagerieServiceTest {
          */
         @Test
         void testCreerMessageriePourReservationSansDoublon() {
-                when(messagerieRepository.existsByReservationId(
-                                reservation.getIdReservation())).thenReturn(true);
+                Messagerie messagerieExistante = new Messagerie();
+
+                when(messagerieRepository.findByReservationId(
+                                reservation.getIdReservation()))
+                                .thenReturn(Optional.of(messagerieExistante));
 
                 messagerieService.creerMessageriePourReservation(reservation);
 

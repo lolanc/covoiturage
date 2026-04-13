@@ -225,6 +225,10 @@ public class MessagerieService {
      */
 
     public Messagerie creerMessageriePourReservation(Reservation reservation) {
+        if (reservation == null) {
+            throw new RuntimeException("La réservation ne peut pas être nulle.");
+        }
+
         return messagerieRepository.findByReservationId(
                 reservation.getIdReservation())
                 .orElseGet(() -> {
@@ -237,7 +241,6 @@ public class MessagerieService {
 
                     return messagerieRepository.save(messagerie);
                 });
-
     }
 
     /**
