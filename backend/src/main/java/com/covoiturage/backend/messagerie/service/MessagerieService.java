@@ -18,6 +18,7 @@ import com.covoiturage.backend.messagerie.repository.MessageRepository;
 import com.covoiturage.backend.messagerie.repository.MessagerieRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.reservation.repository.ReservationRepository;
 
 /**
  * Service responsable de la génération et de l'envoi des courriels,
@@ -29,6 +30,7 @@ public class MessagerieService {
     private final EmailService emailService;
     private final MessagerieRepository messagerieRepository;
     private final MessageRepository messageRepository;
+    private final ReservationRepository reservationRepository;
 
     private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
             .ofPattern("dd/MM/yyyy à HH:mm");
@@ -43,10 +45,12 @@ public class MessagerieService {
     public MessagerieService(
             EmailService emailService,
             MessagerieRepository messagerieRepository,
-            MessageRepository messageRepository) {
+            MessageRepository messageRepository,
+            ReservationRepository reservationRepository) {
         this.emailService = emailService;
         this.messagerieRepository = messagerieRepository;
         this.messageRepository = messageRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     /**
@@ -216,19 +220,19 @@ public class MessagerieService {
      *
      * @param reservation réservation acceptée
      */
-    public void creerMessageriePourReservation(Reservation reservation) {
-        if (messagerieRepository.existsByReservationId(
-                reservation.getIdReservation())) {
-            return;
-        }
+    public Messagerie creerMessageriePourReservation(Reservation reservation) {
+        return messagerieRepository.findByReservationId(
+                reservation.getIdReservation())
+                .orElseGet(() -> {
+                    Messagerie messagerie = new Messagerie();
+                    messagerie.setReservation(reservation);
+                    messagerie.setConducteur(
+                            reservation.getAnnonce().getConducteur());
+                    messagerie.setPassager(reservation.getPassager());
+                    messagerie.setActive(true);
 
-        Messagerie messagerie = new Messagerie();
-        messagerie.setReservation(reservation);
-        messagerie.setConducteur(reservation.getAnnonce().getConducteur());
-        messagerie.setPassager(reservation.getPassager());
-        messagerie.setActive(true);
-
-        messagerieRepository.save(messagerie);
+                    return messagerieRepository.save(messagerie);
+                });
     }
 
     /**
@@ -252,10 +256,17 @@ public class MessagerieService {
      * @return messagerie trouvée
      */
     public Messagerie obtenirMessagerieParReservation(Long reservationId) {
+
         return messagerieRepository.findByReservationId(reservationId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Messagerie introuvable pour cette réservation."));
+                .orElseGet(() -> {
+                    Reservation reservation = reservationRepository
+                            .findById(reservationId)
+                            .orElseThrow(() -> new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Réservation introuvable."));
+
+                    return creerMessageriePourReservation(reservation);
+                });
     }
 
     /**
