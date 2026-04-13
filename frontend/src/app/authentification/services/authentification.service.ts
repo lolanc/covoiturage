@@ -61,14 +61,14 @@ export class AuthentificationService {
         }),
       );
   }
-  connecterUtilisateur(courriel: string, motDePasse: string): any {
+  connecterUtilisateur(identifiant: string, motDePasse: string): any {
     return this.http
       .post<{
         message: string;
         token: string;
       }>(
         `${environnement.backendUrl}/api/auth/connexion`,
-        { courriel, motDePasse },
+        { identifiant, motDePasse },
         { withCredentials: true },
       )
       .pipe(

@@ -17,29 +17,34 @@
       *ngIf="!chargement && !erreur && messagerie"
       class="contenu-messagerie"
     >
-      <div class="liste-messages" #ZoneMessages>
+
+      <div class="liste-messages" #zoneMessages>
+
         <div *ngIf="messages.length === 0" class="aucun-message">
           Aucun message pour le moment.
         </div>
 
         <div
-  *ngFor="let message of messages"
-  class="message-wrapper"
-  [class.message-moi]="message.estMoi"
-  [class.message-autre]="!message.estMoi"
->
-  <div
-    class="message-bubble"
-    [style.margin-left]="message.estMoi ? 'auto' : '0'"
-    [style.margin-right]="message.estMoi ? '0' : 'auto'"
-  >
-    <p>{{ message.contenu }}</p>
 
-    <span *ngIf="message.dateHeureEnvoi">
-      {{ formatterDateMessage(message.dateHeureEnvoi) }}
-    </span>
-  </div>
-</div>
+          *ngFor="let message of messages"
+          class="message-wrapper"
+          [class.message-moi]="message.estMoi"
+          [class.message-autre]="!message.estMoi"
+        >
+          <div
+            class="message-bubble"
+            [style.margin-left]="message.estMoi ? 'auto' : '0'"
+            [style.margin-right]="message.estMoi ? '0' : 'auto'"
+          >
+            <p>{{ message.contenu }}</p>
+
+            <span *ngIf="message.dateHeureEnvoi">
+              {{ formatterDateMessage(message.dateHeureEnvoi) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
 
       <div class="zone-saisie" *ngIf="messagerie.active">
         <app-message-formulaire-component

@@ -26,17 +26,18 @@
   </div>
   <h2>Connexion</h2>
   <p>
-    Bienvenue sur GoRide. Veuillez saisir votre courriel et votre mot de passe.
+    Bienvenue sur GoRide. Veuillez saisir votre identifiant et votre mot de passe.
   </p>
   <form (ngSubmit)="onSubmit()" [formGroup]="authForm">
     <div class="form-group">
       <div class="identifiant-container">
-        <label for="courriel">Votre courriel:</label>
+        <label for="identifiant">Courriel ou nom d'utilisateur:</label>
         <input
           type="text"
-          id="courriel"
-          name="courriel"
-          formControlName="courriel"
+          id="identifiant"
+          name="identifiant"
+          placeholder="courriel ou nom d'utilisateur"
+          formControlName="identifiant"
           required
         />
       </div>
@@ -52,6 +53,7 @@
           type="password"
           id="motDePasse"
           name="motDePasse"
+          placeholder="mot de passe"
           formControlName="motDePasse"
           required
         />

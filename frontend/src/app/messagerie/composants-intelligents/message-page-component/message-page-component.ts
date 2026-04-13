@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   OnInit,
-  AfterViewInit,
+
   inject,
-  ViewChildren,
-  QueryList,
+  ViewChild,
+
+  
   ElementRef,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -28,14 +29,18 @@ import {
   templateUrl: './message-page-component.html',
   styleUrl: './message-page-component.css',
 })
-export class MessagePageComponent implements OnInit, AfterViewInit {
+
+export class MessagePageComponent implements OnInit {
+
   private readonly route = inject(ActivatedRoute);
   private readonly messageService = inject(MessageService);
   private readonly authentificationService =
     inject(AuthentificationService);
 
-  @ViewChildren('messageItem')
-    messageItems!: QueryList<ElementRef>;
+
+  @ViewChild('zoneMessages')
+    zoneMessages?: ElementRef<HTMLDivElement>;
+
 
   messagerie?: Messagerie;
   messages: (Message & { estMoi?: boolean; expediteurId?: number })[] = [];
@@ -70,11 +75,6 @@ export class MessagePageComponent implements OnInit, AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    this.messageItems.changes.subscribe(() => {
-      this.defilerVersDernierMessage();
-    });
-  }
 
   chargerMessagerieParReservation(reservationId: number): void {
     this.erreur = '';
@@ -202,12 +202,11 @@ export class MessagePageComponent implements OnInit, AfterViewInit {
 
   private defilerVersDernierMessage(): void {
     setTimeout(() => {
-      const dernierMessage = this.messageItems?.last;
-      if (dernierMessage) {
-        dernierMessage.nativeElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'end',
-        });
+
+      if (this.zoneMessages?.nativeElement) {
+        const element = this.zoneMessages.nativeElement;
+        element.scrollTop = element.scrollHeight;
+
       }
     }, 50);
   }

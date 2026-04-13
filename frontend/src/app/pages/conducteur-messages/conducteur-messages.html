@@ -43,7 +43,9 @@
       </div>
     </div>
 
-    <div class="messages-container"  #messageConainer>
+
+    <div class="messages-container" #zoneMessages>
+
       <div
         *ngFor="let message of conversationSelectionnee.messages"
         class="message-wrapper"
@@ -52,14 +54,17 @@
       >
         <div class="message-bubble">
           <p>{{ message.contenu }}</p>
-          <span>{{formatterDateMessage (message.heure) }}</span>
+
+          <span>{{ formatterDateMessage(message.heure) }}</span>
+
         </div>
       </div>
 
       <p *ngIf="conversationSelectionnee.messages.length === 0" class="aucun-message">
         Aucun message dans cette conversation.
       </p>
-      <div #ancre></div>
+
+
     </div>
 
     <form class="barre-envoi" (ngSubmit)="envoyerMessage()">

@@ -33,6 +33,7 @@ import com.covoiturage.backend.messagerie.model.Messagerie;
 import com.covoiturage.backend.messagerie.repository.MessageRepository;
 import com.covoiturage.backend.messagerie.repository.MessagerieRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
+import com.covoiturage.backend.reservation.repository.ReservationRepository;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
 
 /**
@@ -53,6 +54,9 @@ class MessagerieServiceTest {
 
         @Mock
         private MessageRepository messageRepository;
+
+        @Mock
+        private ReservationRepository reservationRepository;
 
         @InjectMocks
         private MessagerieService messagerieService;

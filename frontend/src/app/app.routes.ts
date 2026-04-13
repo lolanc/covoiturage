@@ -21,6 +21,10 @@ import { LienInvalideComponent } from './authentification/composants-presentatio
 import { provenanceGuard } from './guards/provenance-guard';
 import { reinitialisationGuard } from './guards/reinitialisation-guard';
 
+import { PolitiqueConfidentialite } from './politiques/composants-presentation/politique-confidentialite/politique-confidentialite';
+
+
+
 export const routes: Routes = [
   { path: '', component: AnnonceRechercheComponent },
   { path: 'rechercher', component: AnnonceRechercheComponent },
@@ -108,11 +112,18 @@ export const routes: Routes = [
     component: MessagePageComponent,
     canActivate: [authentificationGuard],
   },
+
+  { path: 'politique-confidentialite', 
+    component: PolitiqueConfidentialite },
+
   {
     path: 'conducteur/messages',
     loadComponent: () =>
       import('./pages/conducteur-messages/conducteur-messages')
-        .then(m => m.ConducteurMessagesComponent)
+
+        .then(m => m.ConducteurMessagesComponent),
+    canActivate: [authentificationGuard],    
+
   },
   { path: '**', redirectTo: '' },
 ];

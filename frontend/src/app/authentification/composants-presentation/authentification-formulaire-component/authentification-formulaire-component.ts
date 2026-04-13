@@ -1,4 +1,4 @@
-import { Component, Input, output } from '@angular/core';
+import { Component, Input, OnInit, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -7,7 +7,7 @@ import {Car,LucideAngularModule} from 'lucide-angular';
 import { CommonModule } from '@angular/common';
 
 export interface UserCredentials {
-  courriel: string;
+  identifiant: string;
   motDePasse: string;
 }
 
@@ -19,7 +19,7 @@ export interface UserCredentials {
   styleUrl: './authentification-formulaire-component.css',
 })
 
-export class AuthentificationFormulaireComponent {
+export class AuthentificationFormulaireComponent implements OnInit {
   readonly icones = {
     car: Car
   };
@@ -30,26 +30,26 @@ export class AuthentificationFormulaireComponent {
   @Input() messageErreur: string = '';
 
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private readonly formBuilder: FormBuilder) {}
   ngOnInit() {
     this.authForm = this.formBuilder.group({
-      courriel: ['', [Validators.required, Validators.email]],
+      identifiant: ['', [Validators.required]],
       motDePasse: ['', Validators.required]
     });
   }
   
   onSubmit() {
     if (this.authForm.valid) {
-      console.log(this.authForm.get('courriel')?.value);
-      const courriel = this.authForm.get('courriel')?.value;
+      console.log(this.authForm.get('identifiant')?.value);
+      const identifiant = this.authForm.get('identifiant')?.value;
       const motDePasse = this.authForm.get('motDePasse')?.value;
-      this.login.emit({ courriel, motDePasse });
+      this.login.emit({ identifiant, motDePasse });
     }
   }
 
   showIdentifiantError(){
-    return this.authForm.get('courriel')?.invalid && this.authForm
-      .get('courriel')?.touched;
+    return this.authForm.get('identifiant')?.invalid && this.authForm
+      .get('identifiant')?.touched;
   }
 
   showPasswordError(){

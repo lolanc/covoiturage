@@ -18,6 +18,7 @@ import com.covoiturage.backend.messagerie.repository.MessageRepository;
 import com.covoiturage.backend.messagerie.repository.MessagerieRepository;
 import com.covoiturage.backend.reservation.model.Reservation;
 import com.covoiturage.backend.utilisateur.model.Utilisateur;
+import com.covoiturage.backend.reservation.repository.ReservationRepository;
 
 /**
  * Service responsable de la génération et de l'envoi des courriels,
@@ -29,6 +30,8 @@ public class MessagerieService {
     private final EmailService emailService;
     private final MessagerieRepository messagerieRepository;
     private final MessageRepository messageRepository;
+
+    private final ReservationRepository reservationRepository;
 
     private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
             .ofPattern("dd/MM/yyyy à HH:mm");
@@ -43,10 +46,14 @@ public class MessagerieService {
     public MessagerieService(
             EmailService emailService,
             MessagerieRepository messagerieRepository,
-            MessageRepository messageRepository) {
+            MessageRepository messageRepository,
+            ReservationRepository reservationRepository) {
+
         this.emailService = emailService;
         this.messagerieRepository = messagerieRepository;
         this.messageRepository = messageRepository;
+        this.reservationRepository = reservationRepository;
+
     }
 
     /**
@@ -216,19 +223,21 @@ public class MessagerieService {
      *
      * @param reservation réservation acceptée
      */
-    public void creerMessageriePourReservation(Reservation reservation) {
-        if (messagerieRepository.existsByReservationId(
-                reservation.getIdReservation())) {
-            return;
-        }
 
-        Messagerie messagerie = new Messagerie();
-        messagerie.setReservation(reservation);
-        messagerie.setConducteur(reservation.getAnnonce().getConducteur());
-        messagerie.setPassager(reservation.getPassager());
-        messagerie.setActive(true);
+    public Messagerie creerMessageriePourReservation(Reservation reservation) {
+        return messagerieRepository.findByReservationId(
+                reservation.getIdReservation())
+                .orElseGet(() -> {
+                    Messagerie messagerie = new Messagerie();
+                    messagerie.setReservation(reservation);
+                    messagerie.setConducteur(
+                            reservation.getAnnonce().getConducteur());
+                    messagerie.setPassager(reservation.getPassager());
+                    messagerie.setActive(true);
 
-        messagerieRepository.save(messagerie);
+                    return messagerieRepository.save(messagerie);
+                });
+
     }
 
     /**
@@ -252,10 +261,18 @@ public class MessagerieService {
      * @return messagerie trouvée
      */
     public Messagerie obtenirMessagerieParReservation(Long reservationId) {
+
         return messagerieRepository.findByReservationId(reservationId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Messagerie introuvable pour cette réservation."));
+                .orElseGet(() -> {
+                    Reservation reservation = reservationRepository
+                            .findById(reservationId)
+                            .orElseThrow(() -> new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Réservation introuvable."));
+
+                    return creerMessageriePourReservation(reservation);
+                });
+
     }
 
     /**
@@ -357,7 +374,35 @@ public class MessagerieService {
         message.setDateHeureEnvoi(LocalDateTime.now());
         message.setLu(false);
 
-        return messageRepository.save(message);
+        Message messageSave = messageRepository.save(message);
+        try {
+            Reservation reservation = messageSave.getMessagerie().getReservation();
+
+            Utilisateur destinataire;
+            String prenomDestinataire;
+
+            if (messageSave.getExpediteur().getId().equals(
+                    messagerie.getConducteur().getId())) {
+                destinataire = messagerie.getPassager();
+                prenomDestinataire = messagerie.getPassager().getPrenom();
+            } else {
+                destinataire = messagerie.getConducteur();
+                prenomDestinataire = messagerie.getConducteur().getPrenom();
+            }
+
+            String expediteurNom = messageSave.getExpediteur().getPrenom();
+
+            envoyerEmailNouveauMessage(
+                    reservation,
+                    destinataire.getEmail(),
+                    prenomDestinataire,
+                    expediteurNom,
+                    messageSave.getContenu());
+        } catch (Exception e) {
+            System.out.println("Email non envoye : " + e.getMessage());
+        }
+        return messageSave;
+
     }
 
     /**
@@ -399,6 +444,52 @@ public class MessagerieService {
     }
 
     /**
+     * 
+     * Envoie un courriel pour receptio d'un message.
+     *
+     * @param reservation   la reservation concernee
+     * @param expediteurNom le nom de l'expediteur
+     * @param contenu       contenu du message
+     * @return message créé
+     */
+    @Async
+    public void envoyerEmailNouveauMessage(
+            Reservation reservation,
+            String emailDestinataire,
+            String prenomDestinataire,
+            String expediteurNom,
+            String contenuMessage) {
+
+        String template = chargerTemplate(
+                "templates/courriels/gabarit-nouveau-message.html");
+
+        String contenu = template
+                .replace("{{prenom}}", prenomDestinataire)
+                .replace("{{depart}}", reservation.getAnnonce().getLieuDepart())
+                .replace("{{arrivee}}", reservation.getAnnonce().getLieuArrivee())
+                .replace("{{date}}",
+                        reservation.getAnnonce().getDateHeureDepart()
+                                .format(FORMAT_DATE))
+                .replace("{{expediteur}}", expediteurNom)
+                .replace("{{message}}", contenuMessage)
+                .replace("{{lien}}",
+                        "http://localhost:4200/messagerie/reservation/"
+                                + reservation.getIdReservation());
+        try {
+            emailService.envoyerCourriel(
+                    emailDestinataire,
+                    "Nouveau message sur ton trajet",
+                    contenu);
+
+        } catch (
+
+        Exception e) {
+            throw new RuntimeException("Erreur envoi email", e);
+        }
+    }
+
+    /**
+     * 
      * Remplace les variables d'un template HTML avec les données d'une
      * réservation.
      *

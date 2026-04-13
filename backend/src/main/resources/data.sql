@@ -16,53 +16,55 @@ INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_de
 VALUES (1, 1, 'Montréal', 'Québec', '2026-01-10 08:00:00', 4, 0, 25.0, '2026-01-01 10:00:00', 'Trajet direct par l autoroute 20.');
 
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-01-15 10:00:00', 3, 0, 28.0, '2026-01-05 10:00:00', 'Arrêt possible à Berthierville.');
+VALUES (2, 1, 'Laval', 'Trois-Rivières', '2026-04-15 10:00:00', 3, 0, 28.0, '2026-01-05 10:00:00', 'Arrêt possible à Berthierville.');
 
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (3, 4, 'Québec', 'Montréal', '2026-01-20 09:00:00', 3, 0, 30.0, '2026-01-10 10:00:00', 'Véhicule climatisé.');
+VALUES (3, 4, 'Québec', 'Montréal', '2026-04-20 09:00:00', 3, 0, 30.0, '2026-01-10 10:00:00', 'Véhicule climatisé.');
 
 -- ========== RÉSERVATIONS ACCEPTÉES ==========
 -- Annonce 1 (Olivier conducteur)
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (1, 1, 2, 'ACCEPTEE', 1, '2026-01-02 10:00:00', '2026-01-02 11:00:00');
+VALUES (1, 1, 2, 'ACCEPTEE', 1, '2026-05-02 10:00:00', '2026-01-02 11:00:00');
 
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (2, 1, 3, 'ACCEPTEE', 1, '2026-01-02 12:00:00', '2026-01-02 13:00:00');
+VALUES (2, 1, 3, 'ACCEPTEE', 1, '2026-05-02 12:00:00', '2026-01-02 13:00:00');
 
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (3, 1, 5, 'ACCEPTEE', 1, '2026-01-02 14:00:00', '2026-01-02 15:00:00');
+VALUES (3, 1, 5, 'ACCEPTEE', 1, '2026-05-02 14:00:00', '2026-01-02 15:00:00');
 
 -- Annonce 2 (Olivier conducteur)
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (4, 2, 3, 'ACCEPTEE', 1, '2026-01-06 10:00:00', '2026-01-06 11:00:00');
+VALUES (4, 2, 3, 'ACCEPTEE', 1, '2026-06-06 10:00:00', '2026-05-06 11:00:00');
 
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (5, 2, 5, 'ACCEPTEE', 1, '2026-01-06 12:00:00', '2026-01-06 13:00:00');
+VALUES (5, 2, 5, 'ACCEPTEE', 1, '2026-05-06 12:00:00', '2026-05-06 13:00:00');
 
 -- Annonce 3 (Marie conducteur)
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (6, 3, 1, 'ACCEPTEE', 1, '2026-01-11 10:00:00', '2026-01-11 11:00:00');
+VALUES (6, 3, 1, 'ACCEPTEE', 1, '2026-07-11 10:00:00', '2026-05-11 11:00:00');
 
 INSERT INTO reservation (id_reservation, id_annonce, id_passager, statut, nombre_places, date_heure_reservation, date_heure_decision)
-VALUES (7, 3, 2, 'ACCEPTEE', 1, '2026-01-11 12:00:00', '2026-01-11 13:00:00');
+VALUES (7, 3, 2, 'ACCEPTEE', 1, '2026-08-11 12:00:00', '2026-05-11 13:00:00');
 
 -- ========== ANNONCES FUTURES (pour Mes annonces / Recherche / Mes réservations) ==========
 
 -- Annonce 4 : Olivier conducteur, Montréal → Québec, 5 avril (1 place restante sur 4)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (4, 1, 'Montréal', 'Québec', '2026-04-05 08:00:00', 4, 1, 25.0, '2026-03-20 10:00:00', 'Trajet direct autoroute 20. Départ ponctuel.');
+VALUES (4, 1, 'Montréal', 'Québec', '2026-05-05 08:00:00', 4, 1, 25.0, '2026-03-20 10:00:00', 'Trajet direct autoroute 20. Départ ponctuel.');
 
 -- Annonce 5 : Olivier conducteur, Montréal → Sherbrooke, 12 avril (2 places restantes sur 3)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (5, 1, 'Montréal', 'Sherbrooke', '2026-04-12 09:30:00', 3, 2, 20.0, '2026-03-21 08:00:00', 'Arrêt possible à Magog sur demande.');
+VALUES (5, 1, 'Montréal', 'Sherbrooke', '2026-05-12 09:30:00', 3, 2, 20.0, '2026-03-21 08:00:00', 'Arrêt possible à Magog sur demande.');
 
 -- Annonce 6 : Marie conductrice, Québec → Montréal, 8 avril (2 places restantes sur 4)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (6, 4, 'Québec', 'Montréal', '2026-04-08 07:30:00', 4, 2, 28.0, '2026-03-22 09:00:00', 'Véhicule climatisé. Musique douce.');
+VALUES (6, 4, 'Québec', 'Montréal', '2026-05-08 07:30:00', 4, 2, 28.0, '2026-03-22 09:00:00', 'Véhicule climatisé. Musique douce.');
 
 -- Annonce 7 : Pierre conducteur, Laval → Ottawa, 20 avril (3 places disponibles)
 INSERT INTO annonce (id, id_conducteur, lieu_depart, lieu_arrivee, date_heure_depart, nombre_places_total, nombre_places_restantes, prix_par_place, date_heure_creation, description)
-VALUES (7, 5, 'Laval', 'Ottawa', '2026-04-20 06:00:00', 3, 3, 35.0, '2026-03-22 14:00:00', 'Départ très tôt. Bagages limités.');
+VALUES (7, 5, 'Laval', 'Ottawa', '2026-05-20 06:00:00', 3, 3, 35.0, '2026-03-22 14:00:00', 'Départ très tôt. Bagages limités.');
+
+
 
 -- ========== RÉSERVATIONS FUTURES ==========
 -- Annonce 4 (Olivier conducteur) — Annie, Pierre et Marie acceptées, Ramatoulaye en attente
