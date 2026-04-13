@@ -171,4 +171,5 @@ class AuthentificationServiceTest {
         verify(utilisateurRepositoryMock).save(utilisateur);
         verify(reinitialisationRepositoryMock).delete(reinit);
     }
+
 }
